@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.log.LogEntry
 import java.text.SimpleDateFormat
@@ -46,8 +47,8 @@ class LogViewerViewModel : ViewModel() {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), LogViewState(emptyList(), emptyList()))
 
-    fun clear() {
-        AppLog.clear()
+    suspend fun clearLogs() {
+        withContext(Dispatchers.IO) { AppLog.clear() }
         filter.update { it.copy(refresh = it.refresh + 1) }
     }
 

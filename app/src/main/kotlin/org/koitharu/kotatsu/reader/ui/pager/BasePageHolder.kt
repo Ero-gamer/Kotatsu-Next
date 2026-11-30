@@ -101,6 +101,7 @@ abstract class BasePageHolder<B : ViewBinding>(
     private val animTime: TextView? by lazy { itemView.findViewById(R.id.text_anim_time) }
     private val animSpeedButton: TextView? by lazy { itemView.findViewById(R.id.button_anim_speed) }
     private var animSpeed = 1f
+    private var lastPlaybackSettings = readerSettingsProducer.value
     private var animTimeSecond = -1L
     private var animAdvanced = false
     private var visibleEnough = true
@@ -291,7 +292,25 @@ abstract class BasePageHolder<B : ViewBinding>(
             colorFilterChanged && viewModel.state.value is PageState.Shown -> onReady()
         }
         ssiv.applyDownSampling(isResumed())
-        if (isAnimatedPage) updateToggle()
+        val previous = lastPlaybackSettings
+        lastPlaybackSettings = settings
+        if (isAnimatedPage) {
+            animDrawable?.let {
+                if (previous.animatedSpeed != settings.animatedSpeed) {
+                    animSpeed = settings.animatedSpeed
+                    it.speed = animSpeed
+                }
+                it.loopLimit = settings.animatedLoops
+            }
+            if (previous.isAnimatedImagesEnabled != settings.isAnimatedImagesEnabled ||
+                previous.isAnimatedAutoplay != settings.isAnimatedAutoplay ||
+                previous.isMemorySaver != settings.isMemorySaver
+            ) {
+                applyPlayback()
+            } else {
+                updateToggle()
+            }
+        }
     }
 
     fun reloadImage() {
@@ -654,6 +673,8 @@ abstract class BasePageHolder<B : ViewBinding>(
     }
 
     private fun showStatic(state: PageState.Loaded) {
+        if (isAnimatedPage) resetAnimated()
+        ssiv.isVisible = true
         applyAutoBackground(state)
         levelsUri = (state.source as? ImageSource.Uri)?.uri
         bindingInfo.textViewStatus.setText(R.string.loading_)
@@ -672,17 +693,17 @@ abstract class BasePageHolder<B : ViewBinding>(
      * so wrong extensions and animated WebP/AVIF/APNG/JXL are routed correctly.
      */
     private fun routeLoaded(state: PageState.Loaded) {
+        animatedJob?.cancel()
         val uri = (state.source as? ImageSource.Uri)?.uri
         val page = boundData
         if (uri == null || page == null || !settings.isAnimatedImagesEnabled || animatedView == null) {
             showStatic(state)
             return
         }
-        animatedJob?.cancel()
         animatedJob = lifecycleScope.launch {
             val animated = withContext(Dispatchers.IO) { isAnimatedContent(uri) }
             if (viewModel.state.value !== state) return@launch
-            if (animated) {
+            if (animated && settings.isAnimatedImagesEnabled) {
                 showAnimated(page, state)
                 bindingInfo.layoutProgress.isGone = true
             } else {

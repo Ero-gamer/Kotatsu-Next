@@ -50,6 +50,7 @@ import org.koitharu.kotatsu.list.ui.adapter.ListItemType
 import org.koitharu.kotatsu.list.ui.adapter.MangaListAdapter
 import org.koitharu.kotatsu.list.ui.adapter.MangaListListener
 import org.koitharu.kotatsu.list.ui.adapter.TypedListSpacingDecoration
+import org.koitharu.kotatsu.list.ui.model.EmptyState
 import org.koitharu.kotatsu.list.ui.model.ListHeader
 import org.koitharu.kotatsu.list.ui.model.ListModel
 import org.koitharu.kotatsu.list.ui.model.MangaListModel
@@ -203,6 +204,8 @@ abstract class MangaListFragment :
     @CallSuper
     override fun onRefresh() {
         requireViewBinding().swipeRefreshLayout.isRefreshing = true
+        // Refresh can reset pagination, so explicitly end selection before replacing the results.
+        selectionController?.clear()
         viewModel.onRefresh()
     }
 
@@ -211,13 +214,13 @@ abstract class MangaListFragment :
         checkpoint?.onContentChanged(list)
         spanSizeLookup.invalidateCache()
         // Selected titles that left the list (removed elsewhere, filtered out) must not stay selected.
-        // A list without any manga is a loading/error placeholder, not a reason to drop the selection.
+        // Keep selection through loading/error placeholders, but prune it when the result is confirmed empty.
         selectionController?.let { controller ->
             val ids = HashSet<Long>()
             for (item in list) {
                 if (item is MangaListModel) ids.add(item.id)
             }
-            if (ids.isNotEmpty()) controller.retainAll(ids)
+            if (ids.isNotEmpty() || list.any { it is EmptyState }) controller.retainAll(ids)
         }
         viewBinding?.recyclerView?.let {
             paginationListener?.postInvalidate(it)

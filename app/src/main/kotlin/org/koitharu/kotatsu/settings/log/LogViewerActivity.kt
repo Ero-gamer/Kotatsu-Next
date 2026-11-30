@@ -105,8 +105,10 @@ class LogViewerActivity : BaseActivity<ActivityLogViewerBinding>() {
         }
 
         R.id.action_clear -> {
-            viewModel.clear()
-            Toast.makeText(this, R.string.log_cleared, Toast.LENGTH_SHORT).show()
+            lifecycleScope.launch {
+                viewModel.clearLogs()
+                Toast.makeText(this@LogViewerActivity, R.string.log_cleared, Toast.LENGTH_SHORT).show()
+            }
             true
         }
 
@@ -194,6 +196,11 @@ class LogViewerActivity : BaseActivity<ActivityLogViewerBinding>() {
     }
 
     private fun copy(text: String) {
+        if (text.length > MAX_CLIPBOARD_CHARS) {
+            Toast.makeText(this, R.string.log_copy_too_large, Toast.LENGTH_SHORT).show()
+            lifecycleScope.launch { LogShare.share(this@LogViewerActivity) }
+            return
+        }
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.log_viewer), text))
         Toast.makeText(this, R.string.log_copied, Toast.LENGTH_SHORT).show()
@@ -202,6 +209,9 @@ class LogViewerActivity : BaseActivity<ActivityLogViewerBinding>() {
     private companion object {
 
         const val MAX_COPY_ROWS = 3000
+
+        // Binder shares a 1 MiB buffer across transactions; leave room for parcel overhead and other calls.
+        const val MAX_CLIPBOARD_CHARS = 128 * 1024
         val LEVEL_NAMES = arrayOf("V verbose", "D debug", "I info", "W warning", "E error")
     }
 }

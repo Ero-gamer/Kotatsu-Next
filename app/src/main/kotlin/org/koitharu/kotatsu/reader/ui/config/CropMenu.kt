@@ -33,8 +33,7 @@ object CropMenu {
         }
         val scope = if (viewModel.isWebtoonReading()) R.string.crop_scope_webtoon else R.string.crop_scope_pages
         MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.crop_borders)
-            .setMessage(scope)
+            .setTitle("${context.getString(R.string.crop_borders)}\n${context.getString(scope)}")
             .setSingleChoiceItems(labels, checked) { dialog, which ->
                 viewModel.setCropOverride(
                     when (which) {

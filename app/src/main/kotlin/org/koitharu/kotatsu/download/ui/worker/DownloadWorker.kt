@@ -43,7 +43,9 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -150,6 +152,7 @@ class DownloadWorker @AssistedInject constructor(
     private val currentState: DownloadState
         get() = checkNotNull(lastPublishedState)
 
+    private val pauseStateMutex = Mutex()
     private val etaEstimator = RealtimeEtaEstimator()
 
     // pages in flight <= readyGate (bounds temp files); network <= pageGate; splitting/encoding <= processGate
@@ -173,11 +176,13 @@ class DownloadWorker @AssistedInject constructor(
                     // Pause and resume show in the notification at once, even while a page is still downloading
                     val watcher = launch {
                         pausingHandle.pausedFlow.collect { isPaused ->
-                            val state = lastPublishedState
-                            if (state != null && !state.isFinalState && state.errorMessage == null &&
-                                state.isPaused != isPaused
-                            ) {
-                                publishState(state.copy(isPaused = isPaused, eta = -1L, isStuck = false))
+                            pauseStateMutex.withLock {
+                                val state = lastPublishedState
+                                if (state != null && !state.isFinalState && state.errorMessage == null &&
+                                    state.isPaused != isPaused
+                                ) {
+                                    publishState(state.copy(isPaused = isPaused, eta = -1L, isStuck = false))
+                                }
                             }
                         }
                     }
@@ -446,15 +451,17 @@ class DownloadWorker @AssistedInject constructor(
                     if (pausingHandle.skipAllErrors()) {
                         return null
                     }
-                    publishState(
-                        currentState.copy(
-                            isPaused = true,
-                            error = e,
-                            errorMessage = e.getDisplayMessage(applicationContext.resources),
-                            eta = -1L,
-                            isStuck = false,
-                        ),
-                    )
+                    pauseStateMutex.withLock {
+                        publishState(
+                            currentState.copy(
+                                isPaused = true,
+                                error = e,
+                                errorMessage = e.getDisplayMessage(applicationContext.resources),
+                                eta = -1L,
+                                isStuck = false,
+                            ),
+                        )
+                    }
                     countDown = MAX_FAILSAFE_ATTEMPTS
                     pausingHandle.pause()
                     try {
@@ -463,7 +470,9 @@ class DownloadWorker @AssistedInject constructor(
                             return null
                         }
                     } finally {
-                        publishState(currentState.copy(isPaused = false, error = null, errorMessage = null))
+                        pauseStateMutex.withLock {
+                            publishState(currentState.copy(isPaused = false, error = null, errorMessage = null))
+                        }
                     }
                 } else {
                     countDown--

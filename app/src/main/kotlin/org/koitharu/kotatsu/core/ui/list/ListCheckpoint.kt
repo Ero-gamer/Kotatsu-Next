@@ -74,7 +74,6 @@ class ListCheckpoint(
             return
         }
         if (firstPosition < MIN_DISTANCE) {
-            settings.setListCheckpoint(scope, "")
             return
         }
         val items = (rv.adapter as? BaseListAdapter<*>)?.items ?: return

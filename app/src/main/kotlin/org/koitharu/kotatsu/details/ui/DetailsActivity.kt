@@ -220,7 +220,10 @@ class DetailsActivity :
         viewModel.scrobblingInfo.observe(this, ::onScrobblingInfoChanged)
         viewModel.localSize.observe(this, ::onLocalSizeChanged)
         viewModel.relatedManga.observe(this, ::onRelatedMangaChanged)
-        viewModel.favouriteCategories.observe(this, ::onFavoritesChanged)
+        viewModel.favouriteCategories.observe(this) { categories ->
+            onFavoritesChanged(categories.orEmpty())
+            invalidateOptionsMenu()
+        }
         val menuInvalidator = MenuInvalidator(this)
         viewModel.isStatsAvailable.observe(this, menuInvalidator)
         viewModel.remoteManga.observe(this, menuInvalidator)
@@ -259,7 +262,7 @@ class DetailsActivity :
 
             R.id.chip_favorite -> {
                 val manga = viewModel.getMangaOrNull() ?: return
-                if (settings.isQuickFavouriteEnabled && viewModel.favouriteCategories.value.isEmpty()) {
+                if (settings.isQuickFavouriteEnabled && viewModel.favouriteCategories.value?.isEmpty() == true) {
                     viewModel.quickFavourite(settings.defaultFavouriteCategoryId)
                 } else {
                     router.showFavoriteDialog(manga)

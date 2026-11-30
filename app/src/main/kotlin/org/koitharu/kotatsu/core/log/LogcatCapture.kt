@@ -8,7 +8,7 @@ import android.os.Process
  */
 internal class LogcatCapture(
     private val sink: (level: Int, tag: String, message: String) -> Unit,
-    private val onActive: (Boolean) -> Unit,
+    private val onActive: (LogcatCapture, Boolean) -> Unit,
 ) : Thread("applog-logcat") {
 
     @Volatile
@@ -29,7 +29,7 @@ internal class LogcatCapture(
                 .start()
             process = p
             if (stopped) return
-            onActive(true)
+            onActive(this, true)
             p.inputStream.bufferedReader().use { reader ->
                 while (!stopped) {
                     val line = reader.readLine() ?: break
@@ -41,7 +41,7 @@ internal class LogcatCapture(
                 sink(5, "applog", "[$name] logcat capture ended: $e")
             }
         } finally {
-            onActive(false)
+            onActive(this, false)
             process?.destroy()
         }
     }

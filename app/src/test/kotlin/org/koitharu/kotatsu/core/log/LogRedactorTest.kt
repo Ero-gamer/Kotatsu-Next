@@ -14,6 +14,29 @@ class LogRedactorTest {
     }
 
     @Test
+    fun masksCompleteCredentialKeysInQueries() {
+        assertEquals(
+            "?auth_token=***&csrf_token=***&user_token=***&access_token=***&token=***&other_user_token=visible",
+            LogRedactor.redact("?auth_token=a&csrf_token=b&user_token=c&access_token=d&token=e&other_user_token=visible"),
+        )
+    }
+
+    @Test
+    fun masksQuotedValuesIncludingWhitespaceAndEscapedQuotes() {
+        assertEquals(
+            """{"auth_token": "***", 'csrf_token': '***', "page": 2}""",
+            LogRedactor.redact("""{"auth_token": "a \"quoted\" value", 'csrf_token': 'a \'quoted\' value', "page": 2}"""),
+        )
+    }
+
+    @Test
+    fun masksUnterminatedQuotedValues() {
+        val out = LogRedactor.redact("token=\"secret with spaces\nnext line")
+        assertFalse(out.contains("secret with spaces"))
+        assertEquals("next line", out.substringAfter('\n'))
+    }
+
+    @Test
     fun masksCookieAndAuthorizationHeaders() {
         val out = LogRedactor.redact("Cookie: sid=zzz; a=b\nAuthorization: Bearer qqq")
         assertFalse(out.contains("zzz"))

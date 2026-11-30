@@ -7,7 +7,7 @@ import java.util.ArrayDeque
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Bounded in-memory ring of the current run, plus read access to the log files that Kermit's `RollingFileLogWriter`
+ * Bounded in-memory ring of the current run, plus read access to the log files that [FileLineWriter]
  * writes ([FILE_NAME].log, [FILE_NAME]-1.log, ...). No thread and no open file of its own.
  */
 internal class LogStore(val dir: File) {
@@ -48,12 +48,12 @@ internal class LogStore(val dir: File) {
         return ArrayList(result)
     }
 
-    /**
-     * Empties the ring and the files. The current file is truncated, not deleted: the writer keeps it open in append
-     * mode, so it simply continues at the new end (a deleted file would swallow everything written afterwards).
-     */
-    fun clear() {
+    fun clearRing() {
         synchronized(ring) { ring.clear() }
+        total.incrementAndGet()
+    }
+
+    fun clearFiles() {
         for (i in 1 until MAX_FILES) file(i).delete()
         try {
             val current = file(0)
@@ -61,7 +61,6 @@ internal class LogStore(val dir: File) {
         } catch (_: IOException) {
             // nothing more can be done
         }
-        total.incrementAndGet()
     }
 
     private fun parseFile(f: File, sink: (LogEntry) -> Unit) {
@@ -92,7 +91,7 @@ internal class LogStore(val dir: File) {
         emit()
     }
 
-    private fun file(index: Int) = File(dir, if (index == 0) "$FILE_NAME.log" else "$FILE_NAME-$index.log")
+    fun file(index: Int) = File(dir, if (index == 0) "$FILE_NAME.log" else "$FILE_NAME-$index.log")
 
     companion object {
 

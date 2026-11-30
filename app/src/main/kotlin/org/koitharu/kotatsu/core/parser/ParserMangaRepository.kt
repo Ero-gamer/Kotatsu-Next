@@ -111,7 +111,7 @@ class ParserMangaRepository(
 
     /** Logs source calls (tag `source`) with their duration while the logger runs; free otherwise. */
     private suspend inline fun <T> traced(op: String, block: () -> T): T {
-        if (!AppLog.isLoggable(AppLog.DEBUG, "source")) return block()
+        if (!AppLog.isLoggable(AppLog.WARN, "source")) return block()
         val name = source.name
         val start = System.currentTimeMillis()
         try {

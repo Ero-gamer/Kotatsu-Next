@@ -116,7 +116,7 @@ class DetailsViewModel @Inject constructor(
 
     val favouriteCategories = interactor.observeFavourite(mangaId)
         .withErrorHandling()
-        .stateIn(viewModelScope + Dispatchers.Default, SharingStarted.Eagerly, emptySet())
+        .stateIn(viewModelScope + Dispatchers.Default, SharingStarted.Eagerly, null)
 
     val isStatsAvailable = statsRepository.observeHasStats(mangaId)
         .withErrorHandling()

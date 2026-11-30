@@ -5,7 +5,13 @@ set -x
 APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
 BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
 PKG=$("$ANDROID_HOME/build-tools/$BT/aapt2" dump packagename "$APK")
-mkdir -p profile-out
+mkdir -p profile-out || exit 1
+collect_logcat() {
+  local status=$?
+  adb logcat -d > profile-out/logcat.txt 2>&1 || true
+  exit "$status"
+}
+trap collect_logcat EXIT
 adb root; sleep 3
 adb install -r -t "$APK" || exit 1
 adb shell cmd package compile -m verify -f "$PKG"
@@ -29,5 +35,13 @@ APKPATH=$(adb shell pm path "$PKG" | head -1 | cut -d: -f2 | tr -d '\r')
 adb shell /apex/com.android.art/bin/profman --dump-classes-and-methods \
   --profile-file=/data/misc/profiles/cur/0/"$PKG"/primary.prof --apk="$APKPATH" --dex-location="$APKPATH" \
   > profile-out/profile.txt 2> profile-out/profman.err
+profman_status=$?
 wc -l profile-out/profile.txt; head -5 profile-out/profile.txt; head -5 profile-out/profman.err
+if (( profman_status != 0 )); then
+  exit "$profman_status"
+fi
+if [[ ! -s profile-out/profile.txt ]]; then
+  echo "profman produced an empty baseline profile" >&2
+  exit 1
+fi
 echo "=====PROFILE-BEGIN"; cat profile-out/profile.txt; echo "=====PROFILE-END"

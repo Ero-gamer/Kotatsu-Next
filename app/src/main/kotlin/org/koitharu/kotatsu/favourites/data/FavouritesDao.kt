@@ -24,6 +24,7 @@ import org.koitharu.kotatsu.core.db.entity.TagEntity
 import org.koitharu.kotatsu.core.db.sourceCondition
 import org.koitharu.kotatsu.core.parser.bundle.ActiveParsers
 import org.koitharu.kotatsu.favourites.domain.model.Cover
+import org.koitharu.kotatsu.history.data.HistoryEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.domain.ListSortOrder
 import org.koitharu.kotatsu.list.domain.ReadingProgress.Companion.PROGRESS_COMPLETED
@@ -311,7 +312,7 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
 
     @Transaction
     // Also watches what a filter can read (categories, tags), so the filtered list updates when those change
-    @RawQuery(observedEntities = [FavouriteEntity::class, FavouriteCategoryEntity::class, MangaEntity::class, MangaTagsEntity::class, TagEntity::class])
+    @RawQuery(observedEntities = [FavouriteEntity::class, FavouriteCategoryEntity::class, MangaEntity::class, MangaTagsEntity::class, TagEntity::class, HistoryEntity::class])
     protected abstract fun observeAllImpl(query: SupportSQLiteQuery): Flow<List<FavouriteManga>>
 
     @RawQuery

@@ -6,7 +6,9 @@ import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.ui.BasePreferenceFragment
@@ -52,8 +54,11 @@ class LoggerSettingsFragment : BasePreferenceFragment(R.string.logger) {
         }
 
         KEY_CLEAR -> {
-            AppLog.clear()
-            Toast.makeText(preference.context, R.string.log_cleared, Toast.LENGTH_SHORT).show()
+            val context = preference.context
+            viewLifecycleOwner.lifecycleScope.launch {
+                withContext(Dispatchers.IO) { AppLog.clear() }
+                Toast.makeText(context, R.string.log_cleared, Toast.LENGTH_SHORT).show()
+            }
             true
         }
 

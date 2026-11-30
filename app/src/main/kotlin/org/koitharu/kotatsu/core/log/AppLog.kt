@@ -23,15 +23,12 @@ import co.touchlab.kermit.LogWriter
 import co.touchlab.kermit.LogcatWriter
 import co.touchlab.kermit.MutableLoggerConfig
 import co.touchlab.kermit.Severity
-import co.touchlab.kermit.SimpleFormatter
 import co.touchlab.kermit.chunked
-import co.touchlab.kermit.io.RollingFileLogWriter
-import co.touchlab.kermit.io.RollingFileLogWriterConfig
 import co.touchlab.kermit.mutableLoggerConfigInit
 import com.davemorrissey.labs.subscaleview.SsivLog
-import kotlinx.io.files.Path
 import org.koitharu.kotatsu.BuildConfig
 import java.io.File
+import java.io.IOException
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.util.Date
@@ -46,7 +43,7 @@ import java.util.zip.ZipOutputStream
  * HTTP calls and activity lifecycle. Credentials are masked by [LogRedactor] before a line is stored.
  *
  * Built on Kermit (https://github.com/touchlab/Kermit): [BaseLogger] dispatches every line to three writers: [RingWriter]
- * (memory, for the viewer), Kermit's `RollingFileLogWriter` (rotating files) and Kermit's `LogcatWriter` (logcat).
+ * (memory, for the viewer), [FileLineWriter] (rotating files) and Kermit's `LogcatWriter` (logcat).
  */
 object AppLog {
 
@@ -93,8 +90,12 @@ object AppLog {
     private var kermitConfig: MutableLoggerConfig? = null
     private var logger: BaseLogger? = null
 
-    // Kermit's file writer cannot be closed (it owns one idle daemon thread): created once, reused after a pause
-    private var fileWriter: LogWriter? = null
+    private val dispatchLock = Any()
+    private val clearLock = Any()
+
+    // Reuse the file writer across pauses so all disk operations stay on the same worker.
+    @Volatile
+    private var fileWriter: FileLineWriter? = null
     private var capture: LogcatCapture? = null
     private var hooksInstalled = false
     private var exitReasonsLogged = false
@@ -186,7 +187,9 @@ object AppLog {
         try {
             val target = logger ?: return
             val text = prepare(if (throwable == null) message else message + '\n' + stackTraceOf(throwable))
-            target.log(levelToSeverity(priority), safeTag(tag), null, "[${Thread.currentThread().name}] $text")
+            synchronized(dispatchLock) {
+                target.log(levelToSeverity(priority), safeTag(tag), null, "[${Thread.currentThread().name}] $text")
+            }
         } catch (_: Exception) {
             // the logger must never break the app
         }
@@ -231,11 +234,21 @@ object AppLog {
         return store?.readFiles(limit).orEmpty()
     }
 
-    fun clear() {
-        store?.clear()
+    /** Clears the ring and waits for disk truncation. Call off the main thread. */
+    fun clear() = synchronized(clearLock) {
+        val s = store ?: return@synchronized
+        val completion = synchronized(dispatchLock) {
+            val writer = fileWriter
+            val pending = writer?.enqueueClear()
+            s.clearRing()
+            if (writer == null) s.clearFiles()
+            pending
+        }
+        completion?.get()
+        Unit
     }
 
-    /** Kermit's file writer is asynchronous: gives it a moment to write what was just logged. Never call on the UI thread. */
+    /** Gives the file worker a moment to write what was just logged. Never call on the UI thread. */
     private fun waitForWriter() {
         if (running && fileWriter != null) {
             try {
@@ -254,18 +267,7 @@ object AppLog {
         return try {
             s.dir.mkdirs()
             val mb = (prefs(context).getString(KEY_FILE_MB, "5")?.toIntOrNull() ?: 5).coerceIn(1, 50)
-            val rolling = RollingFileLogWriter(
-                config = RollingFileLogWriterConfig(
-                    logFileName = LogStore.FILE_NAME,
-                    logFilePath = Path(s.dir.path),
-                    rollOnSize = mb * 1024L * 1024L,
-                    maxLogFiles = LogStore.MAX_FILES,
-                    logTag = false,
-                    prependTimestamp = false,
-                ),
-                messageStringFormatter = SimpleFormatter,
-            )
-            FileLineWriter(rolling).also { fileWriter = it }
+            FileLineWriter(s, mb * 1024L * 1024L).also { fileWriter = it }
         } catch (_: Exception) {
             null
         }
@@ -278,16 +280,21 @@ object AppLog {
         val files = s.files()
         if (files.isEmpty()) return null
         val dir = File(context.cacheDir, "logs").apply { mkdirs() }
-        val zip = File(dir, "applog.zip")
-        ZipOutputStream(zip.outputStream().buffered()).use { z ->
-            z.putNextEntry(ZipEntry("device.txt"))
-            z.write(deviceInfo().toByteArray())
-            z.closeEntry()
-            for (f in files) {
-                z.putNextEntry(ZipEntry(f.name))
-                f.inputStream().use { it.copyTo(z) }
+        val zip = File.createTempFile("applog-", ".zip", dir)
+        try {
+            ZipOutputStream(zip.outputStream().buffered()).use { z ->
+                z.putNextEntry(ZipEntry("device.txt"))
+                z.write(deviceInfo().toByteArray())
                 z.closeEntry()
+                for (f in files) {
+                    z.putNextEntry(ZipEntry(f.name))
+                    f.inputStream().use { it.copyTo(z) }
+                    z.closeEntry()
+                }
             }
+        } catch (e: IOException) {
+            zip.delete()
+            throw e
         }
         return zip
     }
@@ -332,9 +339,18 @@ object AppLog {
             if (capture == null) {
                 val c = LogcatCapture(
                     sink = { level, tag, message ->
-                        if (running) logger?.log(levelToSeverity(level), safeTag(tag), null, prepare(message))
+                        if (running && tag !in mutedTags) {
+                            val text = prepare(message)
+                            synchronized(dispatchLock) {
+                                logger?.log(levelToSeverity(level), safeTag(tag), null, text)
+                            }
+                        }
                     },
-                    onActive = { logcatActive = it },
+                    onActive = { owner, active ->
+                        synchronized(this) {
+                            if (capture === owner) logcatActive = active
+                        }
+                    },
                 )
                 capture = c
                 c.start()
@@ -356,7 +372,7 @@ object AppLog {
             try {
                 if (running) {
                     log(ERROR, "crash", "FATAL EXCEPTION in thread ${thread.name}", error)
-                    waitForWriter() // the file writer is asynchronous: give it a moment before the process dies
+                    waitForWriter() // give the asynchronous file writer a moment before the process dies
                 }
             } catch (_: Throwable) {
                 // never hide the original crash
