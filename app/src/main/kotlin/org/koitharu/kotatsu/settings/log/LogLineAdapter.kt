@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.util.ext.getThemeColor
 import org.koitharu.kotatsu.databinding.ItemLogLineBinding
+import androidx.appcompat.R as appcompatR
 import com.google.android.material.R as materialR
 
 class LogLineAdapter(
@@ -16,7 +17,7 @@ class LogLineAdapter(
     private val onLongClick: (String) -> Unit,
 ) : RecyclerView.Adapter<LogLineAdapter.Holder>() {
 
-    private val colorError = context.getThemeColor(materialR.attr.colorError)
+    private val colorError = context.getThemeColor(appcompatR.attr.colorError)
     private val colorWarn = ContextCompat.getColor(context, R.color.warning)
     private val colorNormal = context.getThemeColor(materialR.attr.colorOnSurface)
     private val colorDim = context.getThemeColor(materialR.attr.colorOnSurfaceVariant)
