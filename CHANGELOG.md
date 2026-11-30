@@ -25,6 +25,8 @@ marked "device test" still need a run on a real phone.
 - **Image viewer logs** (tag `ssiv`): the image viewer library now has an optional log sink; while the logger runs,
   tile decodes (native or Skia, with timings), JPEG fallbacks, ready/loaded events, tile failures and GPU/scaler
   warnings land in the log. Needs the library build `f231cb0b56` (branch `logging-hook` of the library repo). Device test.
+- **Fonts**: Google Sans and Noto Sans are subset to Latin, Greek, Cyrillic, punctuation, symbols and every character
+  used in the app's translations (4.7 to 2.1 MB and 2.0 to 1.3 MB); other scripts fall back to the system font. Variable axes kept.
 - **Baseline profile**: recorded on an emulator by a GitHub workflow (startup, main screens, settings: about 24,000
   methods and classes) and merged with the hand-written rules; the release build compiles them ahead of time.
 - **Logs for the download and optimize pipeline**: why a page was split, converted or kept as downloaded (already
