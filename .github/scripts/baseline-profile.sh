@@ -30,4 +30,4 @@ adb shell /apex/com.android.art/bin/profman --dump-classes-and-methods \
   --profile-file=/data/misc/profiles/cur/0/"$PKG"/primary.prof --apk="$APKPATH" --dex-location="$APKPATH" \
   > profile-out/profile.txt 2> profile-out/profman.err
 wc -l profile-out/profile.txt; head -5 profile-out/profile.txt; head -5 profile-out/profman.err
-adb logcat -d -t 300 > profile-out/logcat.txt
+echo "=====PROFILE-BEGIN"; cat profile-out/profile.txt; echo "=====PROFILE-END"
