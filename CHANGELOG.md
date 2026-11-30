@@ -22,6 +22,11 @@ marked "device test" still need a run on a real phone.
   values hidden), database open/create (`db`), download cancel/stop, and in Full mode a main-thread watchdog
   (`watchdog`) that logs the stack when the UI freezes for over 2 s. File writes now go through a bounded queue so
   a slow disk never blocks the app; dropped lines are counted. Device test.
+- **Image viewer logs** (tag `ssiv`): the image viewer library now has an optional log sink; while the logger runs,
+  tile decodes (native or Skia, with timings), JPEG fallbacks, ready/loaded events, tile failures and GPU/scaler
+  warnings land in the log. Needs the library build `f231cb0b56` (branch `logging-hook` of the library repo). Device test.
+- **Baseline profile**: recorded on an emulator by a GitHub workflow (startup, main screens, settings: about 24,000
+  methods and classes) and merged with the hand-written rules; the release build compiles them ahead of time.
 - **Logs for the download and optimize pipeline**: why a page was split, converted or kept as downloaded (already
   small, WebP not smaller, too large, native WebP encoder unavailable), failed requests and retries, per-archive
   optimize results. Needed to tell a skipped page from a failed one. Device test.
