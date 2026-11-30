@@ -136,7 +136,7 @@ abstract class BasePageHolder<B : ViewBinding>(
     private val animDrawable: NativeAnimatedDrawable?
         get() {
             val shown = animatedView?.drawable
-            return shown as? NativeAnimatedDrawable ?: ((shown as? CrossfadeDrawable)?.end as? NativeAnimatedDrawable)
+            return shown as? NativeAnimatedDrawable ?: (shown as? CrossfadeDrawable)?.end as? NativeAnimatedDrawable
         }
     private var animatedJob: Job? = null
     private var backgroundJob: Job? = null
