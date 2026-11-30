@@ -7,6 +7,8 @@ import androidx.core.view.children
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koitharu.kotatsu.core.prefs.ReaderAnimation
 import org.koitharu.kotatsu.core.ui.BaseFragment
 import org.koitharu.kotatsu.core.ui.widgets.ZoomControl
@@ -15,6 +17,10 @@ import org.koitharu.kotatsu.core.util.ext.isAnimationsEnabled
 import org.koitharu.kotatsu.core.util.ext.observe
 import org.koitharu.kotatsu.reader.ui.ReaderState
 import org.koitharu.kotatsu.reader.ui.ReaderViewModel
+import kotlin.coroutines.resume
+
+/** The longest a restored page is waited for to be laid out. */
+private const val LAYOUT_WAIT_MS = 1000L
 
 abstract class BaseReaderFragment<B : ViewBinding> :
     BaseFragment<B>(),
@@ -66,6 +72,38 @@ abstract class BaseReaderFragment<B : ViewBinding> :
 
     protected fun requireAdapter() = checkNotNull(readerAdapter) {
         "Adapter was not created or already destroyed"
+    }
+
+    /**
+     * Waits until the jump to the restored page has been laid out. Reporting the page before that lets the
+     * viewmodel prepend a neighbouring chapter (instant when its pages are cached) while the jump is still
+     * pending: the list then lays out at the old raw position, showing the other chapter under this title.
+     * A view that never lays out (hidden, zero size) does not hold the reader up for more than a moment.
+     */
+    protected suspend fun View.awaitLayout() {
+        if (isLaidOut && !isLayoutRequested) return
+        withTimeoutOrNull(LAYOUT_WAIT_MS) {
+            suspendCancellableCoroutine<Unit> { cont ->
+                val listener = object : View.OnLayoutChangeListener {
+                    override fun onLayoutChange(
+                        v: View,
+                        left: Int,
+                        top: Int,
+                        right: Int,
+                        bottom: Int,
+                        oldLeft: Int,
+                        oldTop: Int,
+                        oldRight: Int,
+                        oldBottom: Int,
+                    ) {
+                        v.removeOnLayoutChangeListener(this)
+                        if (cont.isActive) cont.resume(Unit)
+                    }
+                }
+                addOnLayoutChangeListener(listener)
+                cont.invokeOnCancellation { removeOnLayoutChangeListener(listener) }
+            }
+        }
     }
 
     protected fun isAnimationEnabled(): Boolean = context?.isAnimationsEnabled == true && viewModel.pageAnimation.value != ReaderAnimation.NONE

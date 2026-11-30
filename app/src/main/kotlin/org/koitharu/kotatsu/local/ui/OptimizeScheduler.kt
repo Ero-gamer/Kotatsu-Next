@@ -1,7 +1,6 @@
 package org.koitharu.kotatsu.local.ui
 
 import android.content.Context
-import androidx.core.net.toFile
 import androidx.core.net.toUri
 import androidx.work.Constraints
 import androidx.work.OneTimeWorkRequest
@@ -15,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.core.db.MangaDatabase
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.download.ui.worker.PausingReceiver
 import org.koitharu.kotatsu.local.data.CbzMaintenance
 import org.koitharu.kotatsu.local.data.isZipArchive
@@ -55,9 +55,18 @@ class OptimizeScheduler @Inject constructor(
 
             else -> local.manga.chapters.orEmpty()
                 .filter { it.id in chapterIds }
-                .mapNotNull { chapter -> runCatching { chapter.url.toUri().toFile() }.getOrNull() }
-                .filter { it.isZipArchive }
+                .mapNotNull { chapter ->
+                    // A local chapter's url is the manga folder with the chapter's archive name as the fragment
+                    // (file:///.../Manga#001.cbz), so toFile() alone gives the folder, never the archive
+                    val fragment = runCatching { chapter.url.toUri().fragment }.getOrNull()
+                    if (fragment.isNullOrEmpty()) null else File(root, fragment)
+                }
+                .filter { it.isFile && it.isZipArchive }
+                .filter { runCatching { it.canonicalFile.startsWith(root.canonicalFile) }.getOrDefault(false) }
                 .distinct()
+                .also { found ->
+                    AppLog.d("optimize") { "archivesOf: ${chapterIds.size} chapters -> ${found.size} archives in ${root.name}" }
+                }
         }
     }
 

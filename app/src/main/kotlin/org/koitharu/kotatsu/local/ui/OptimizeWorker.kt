@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.core.db.MangaDatabase
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.util.Throttler
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.download.ui.worker.PausingHandle
@@ -78,6 +79,7 @@ class OptimizeWorker @AssistedInject constructor(
             } catch (e: Exception) {
                 // Unexpected (e.g. database) error: do not leave the row queued forever.
                 e.printStackTraceDebug()
+                AppLog.e("optimize", "run failed", e)
                 dao.finish(taskId, OptimizeTaskEntity.STATE_FAILED, 0, 0, 0, 0L, System.currentTimeMillis())
                 Result.failure()
             }
@@ -101,6 +103,7 @@ class OptimizeWorker @AssistedInject constructor(
         workDir.mkdirs()
         var total = OptimizeStats()
         var finished = false
+        AppLog.i("optimize") { "run start: $count archives, options=${job.options}" }
         try {
             for ((index, file) in job.files.withIndex()) {
                 currentCoroutineContext().ensureActive()
@@ -120,12 +123,16 @@ class OptimizeWorker @AssistedInject constructor(
                     throw e
                 } catch (e: Exception) {
                     e.printStackTraceDebug() // one bad archive must not stop the run
+                    AppLog.e("optimize", "failed: ${file.name}", e)
                     OptimizeStats(archives = 1, failedArchives = 1)
                 }
                 total += stats
                 dao.updateProgress(taskId, index + 1, total.changedArchives, total.failedArchives, total.bytesSaved)
             }
             finished = true
+            AppLog.i("optimize") {
+                "run done: archives=$count changed=${total.changedArchives} failed=${total.failedArchives} saved=${total.bytesSaved} B"
+            }
             val state = if (total.failedArchives > 0 && total.changedArchives == 0) {
                 OptimizeTaskEntity.STATE_FAILED
             } else {

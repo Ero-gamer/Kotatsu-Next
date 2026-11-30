@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<string-array name="log_modes">
+		<item>@string/log_mode_normal</item>
+		<item>@string/log_mode_full</item>
+	</string-array>
+
+	<string-array name="log_mode_values" translatable="false">
+		<item>normal</item>
+		<item>full</item>
+	</string-array>
+
+	<string-array name="log_file_sizes" translatable="false">
+		<item>1 MB</item>
+		<item>2 MB</item>
+		<item>5 MB</item>
+		<item>10 MB</item>
+		<item>20 MB</item>
+	</string-array>
+
+	<string-array name="log_file_size_values" translatable="false">
+		<item>1</item>
+		<item>2</item>
+		<item>5</item>
+		<item>10</item>
+		<item>20</item>
+	</string-array>
+
+	<string-array name="log_auto_pause_entries">
+		<item>@string/log_auto_pause_off</item>
+		<item>@string/log_auto_pause_15</item>
+		<item>@string/log_auto_pause_30</item>
+		<item>@string/log_auto_pause_60</item>
+		<item>@string/log_auto_pause_120</item>
+	</string-array>
+
+	<string-array name="log_auto_pause_values" translatable="false">
+		<item>0</item>
+		<item>15</item>
+		<item>30</item>
+		<item>60</item>
+		<item>120</item>
+	</string-array>
+
+</resources>

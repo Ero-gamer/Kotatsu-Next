@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.reader.domain
 
+import org.koitharu.kotatsu.core.log.AppLog
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
@@ -534,6 +535,7 @@ constructor(
             }
         }
         return slots.withSlot(page.id) {
+            AppLog.d("reader.page") { "load ${page.id} prefetch=$isPrefetch skipCache=$skipCache" }
             val pageUrl = getPageUrl(page, refresh = skipCache)
             check(pageUrl.isNotBlank()) { "Cannot obtain full image url for $page" }
             if (!skipCache && pageUrl != checkedUrl) {
@@ -559,6 +561,7 @@ constructor(
                     if (isPrefetch) {
                         downloadSlowdownDispatcher.delay(page.source)
                     }
+                    AppLog.d("reader.page") { "download ${page.id} $pageUrl" }
                     val request = createPageRequest(pageUrl, page.source)
                     imageProxyInterceptor
                         .interceptPageRequest(request, okHttp)

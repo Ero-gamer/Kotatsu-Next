@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.core.parser
 
+import org.koitharu.kotatsu.core.log.AppLog
 import kotlinx.coroutines.Dispatchers
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -69,11 +70,13 @@ class ParserMangaRepository(
         order: SortOrder?,
         filter: MangaListFilter?,
     ): List<Manga> = withMirrors {
-        parser.getList(offset, order ?: defaultSortOrder, filter ?: MangaListFilter.EMPTY)
+        traced("list offset=$offset") {
+            parser.getList(offset, order ?: defaultSortOrder, filter ?: MangaListFilter.EMPTY)
+        }
     }
 
     override suspend fun getPagesImpl(chapter: MangaChapter): List<MangaPage> = withMirrors {
-        parser.getPages(chapter)
+        traced("pages chapter=${chapter.id}") { parser.getPages(chapter) }
     }
 
     override suspend fun getPageUrl(page: MangaPage): String = withMirrors {
@@ -91,7 +94,7 @@ class ParserMangaRepository(
     override suspend fun getRelatedMangaImpl(seed: Manga): List<Manga> = parser.getRelatedManga(seed)
 
     override suspend fun getDetailsImpl(manga: Manga): Manga = withMirrors {
-        parser.getDetails(manga)
+        traced("details manga=${manga.id}") { parser.getDetails(manga) }
     }
 
     fun getAuthProvider(): MangaParserAuthProvider? = parser.authorizationProvider
@@ -105,6 +108,21 @@ class ParserMangaRepository(
     fun isSlowdownEnabled(): Boolean = getConfig().isSlowdownEnabled
 
     fun getConfig() = parser.config as SourceSettings
+
+    /** Logs source calls (tag `source`) with their duration while the logger runs; free otherwise. */
+    private suspend inline fun <T> traced(op: String, block: () -> T): T {
+        if (!AppLog.isLoggable(AppLog.DEBUG, "source")) return block()
+        val name = source.name
+        val start = System.currentTimeMillis()
+        try {
+            return block().also { AppLog.d("source") { "$name $op ok ${System.currentTimeMillis() - start} ms" } }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            AppLog.w("source", "$name $op failed after ${System.currentTimeMillis() - start} ms", e)
+            throw e
+        }
+    }
 
     private suspend fun <T : Any> withMirrors(block: suspend () -> T): T {
         if (!mirrorSwitcher.isEnabled) {

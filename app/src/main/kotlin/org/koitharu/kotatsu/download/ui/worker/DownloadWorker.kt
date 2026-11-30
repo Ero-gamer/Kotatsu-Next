@@ -34,6 +34,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -62,6 +63,7 @@ import org.koitharu.kotatsu.core.image.TallImageSplitter
 import org.koitharu.kotatsu.core.image.WebpEncoding
 import org.koitharu.kotatsu.core.image.WebpPolicy
 import org.koitharu.kotatsu.core.image.WideImageSplitter
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.model.ids
 import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.network.MangaHttpClient
@@ -142,6 +144,9 @@ class DownloadWorker @AssistedInject constructor(
 
     @Volatile
     private var lastPublishedState: DownloadState? = null
+
+    @Volatile
+    private var isFinished = false
     private val currentState: DownloadState
         get() = checkNotNull(lastPublishedState)
 
@@ -164,13 +169,31 @@ class DownloadWorker @AssistedInject constructor(
                 pausingHandle.pause()
             }
             withContext(pausingHandle) {
-                // Process-wide cap: different manga would otherwise all download at once (RAM, sockets, CPU).
-                downloadGate.withPermit {
-                    downloadMangaImpl(manga, task, downloadedIds)
+                coroutineScope {
+                    // Pause and resume show in the notification at once, even while a page is still downloading
+                    val watcher = launch {
+                        pausingHandle.pausedFlow.collect { isPaused ->
+                            val state = lastPublishedState
+                            if (state != null && !state.isFinalState && state.errorMessage == null &&
+                                state.isPaused != isPaused
+                            ) {
+                                publishState(state.copy(isPaused = isPaused, eta = -1L, isStuck = false))
+                            }
+                        }
+                    }
+                    try {
+                        // Process-wide cap: different manga would otherwise all download at once (RAM, sockets, CPU).
+                        downloadGate.withPermit {
+                            downloadMangaImpl(manga, task, downloadedIds)
+                        }
+                    } finally {
+                        watcher.cancel()
+                    }
                 }
             }
             Result.success(currentState.toWorkData())
         } catch (_: CancellationException) {
+            AppLog.i(TAG, "download cancelled or stopped by the system")
             withContext(NonCancellable) {
                 val notification = notificationFactory.create(currentState.copy(isStopped = true))
                 notificationManager.notify(id.hashCode(), notification)
@@ -180,6 +203,7 @@ class DownloadWorker @AssistedInject constructor(
             )
         } catch (e: Exception) {
             e.printStackTraceDebug()
+            AppLog.e(TAG, "download failed", e)
             Result.failure(
                 currentState.copy(
                     error = e,
@@ -189,6 +213,9 @@ class DownloadWorker @AssistedInject constructor(
                 ).toWorkData(),
             )
         } finally {
+            // A late progress update from a page still winding down would post the notification again, with
+            // nothing left to answer its buttons
+            isFinished = true
             notificationManager.cancel(id.hashCode())
         }
     }
@@ -231,6 +258,14 @@ class DownloadWorker @AssistedInject constructor(
             val webpAuto = settings.isWebpQualityAuto
             val convertWebp = settings.isConvertToWebpOnDownload && WebpEncoding.isNativeAvailable
             val dualSplit = settings.dualPageSplit
+            AppLog.i(TAG) {
+                "start \"${subject.title.take(60)}\": splitTall=$splitTall dualSplit=$dualSplit " +
+                    "convertToWebp=${settings.isConvertToWebpOnDownload} nativeWebp=${WebpEncoding.isNativeAvailable} " +
+                    "webpAuto=$webpAuto quality=$splitQuality"
+            }
+            if (settings.isConvertToWebpOnDownload && !WebpEncoding.isNativeAvailable) {
+                AppLog.w(TAG, "Convert to WebP is on but the native WebP encoder is unavailable: pages are kept as downloaded")
+            }
             var output: LocalMangaOutput? = null
             try {
                 if (manga.isLocal) {
@@ -287,27 +322,17 @@ class DownloadWorker @AssistedInject constructor(
                                         processGate.withPermit {
                                             val parts = if (splitTall || dualSplit != AppSettings.DUAL_SPLIT_OFF || convertWebp) {
                                                 withContext(Dispatchers.IO) {
-                                                    val info = ImageFormatProbe.probe(file)
-                                                    if (splitTall && TallImageSplitter.needsSplit(info)) {
-                                                        TallImageSplitter.split(
-                                                            source = file,
-                                                            target = TallImageSplitter.targetFor(file, info, splitQuality, webpAuto),
-                                                        ) {
-                                                            destination.createTempFile("webp").also { tempFiles += it }
-                                                        }?.let { PageParts(it, isSingle = false) }
-                                                    } else if (dualSplit != AppSettings.DUAL_SPLIT_OFF && WideImageSplitter.needsSplit(info)) {
-                                                        WideImageSplitter.split(
-                                                            source = file,
-                                                            target = TallImageSplitter.targetFor(file, info, splitQuality, webpAuto),
-                                                            rightToLeft = dualSplit == AppSettings.DUAL_SPLIT_RTL,
-                                                        ) {
-                                                            destination.createTempFile("webp").also { tempFiles += it }
-                                                        }?.let { PageParts(it, isSingle = false) }
-                                                    } else if (convertWebp && info.format != ImageFormat.WEBP && PageConverter.isConvertible(info)) {
-                                                        convertPage(file, info, splitQuality, webpAuto, destination, tempFiles)
-                                                    } else {
-                                                        null
-                                                    }
+                                                    splitOrConvert(
+                                                        file = file,
+                                                        pageNumber = pageIndex + 1,
+                                                        destination = destination,
+                                                        tempFiles = tempFiles,
+                                                        splitTall = splitTall,
+                                                        dualSplit = dualSplit,
+                                                        convertWebp = convertWebp,
+                                                        splitQuality = splitQuality,
+                                                        webpAuto = webpAuto,
+                                                    )
                                                 }
                                             } else {
                                                 null
@@ -369,6 +394,7 @@ class DownloadWorker @AssistedInject constructor(
                             localStorageChanges.emit(LocalMangaParser(output.rootFile).getManga(withDetails = false))
                         }.onFailure(Throwable::printStackTraceDebug)
                     }
+                    AppLog.i(TAG) { "chapter ${chapterIndex + 1}/${chapters.size} done (${pages.size} pages)" }
                     publishState(currentState.copy(downloadedChapters = currentState.downloadedChapters + 1))
                 }
                 publishState(currentState.copy(isIndeterminate = true, eta = -1L, isStuck = false))
@@ -408,6 +434,7 @@ class DownloadWorker @AssistedInject constructor(
             try {
                 return block()
             } catch (e: IOException) {
+                AppLog.w(TAG) { "request failed (attempt ${MAX_FAILSAFE_ATTEMPTS - countDown + 1}): ${e.javaClass.simpleName}: ${e.message}" }
                 if (e is TooManyRequestExceptions) pageGate.onRateLimited()
                 val attempt = MAX_FAILSAFE_ATTEMPTS - countDown
                 val retryDelay = retryDelayFor(
@@ -477,6 +504,64 @@ class DownloadWorker @AssistedInject constructor(
     /** Pages produced from one downloaded page: split parts (numbered `_01`...) or one converted page. */
     private class PageParts(val files: List<File>, val isSingle: Boolean)
 
+    /**
+     * Splits a tall / wide page or converts it to WebP, per the download settings; null keeps the page as downloaded.
+     * Every decision is written to the in-app logger (when it runs) so a page that stayed as it was can be explained.
+     */
+    private fun splitOrConvert(
+        file: File,
+        pageNumber: Int,
+        destination: File,
+        tempFiles: MutableCollection<File>,
+        splitTall: Boolean,
+        dualSplit: Int,
+        convertWebp: Boolean,
+        splitQuality: Int,
+        webpAuto: Boolean,
+    ): PageParts? {
+        val info = ImageFormatProbe.probe(file)
+        AppLog.d(TAG) { "page $pageNumber: ${info.format} ${info.width}x${info.height} ${file.length()} B" }
+        if (splitTall && TallImageSplitter.needsSplit(info)) {
+            val parts = TallImageSplitter.split(
+                source = file,
+                target = TallImageSplitter.targetFor(file, info, splitQuality, webpAuto),
+            ) {
+                destination.createTempFile("webp").also { tempFiles += it }
+            }
+            if (parts == null) {
+                AppLog.w(TAG, "page $pageNumber: tall split failed, page kept as downloaded")
+            } else {
+                AppLog.d(TAG) { "page $pageNumber: tall split into ${parts.size} parts" }
+            }
+            return parts?.let { PageParts(it, isSingle = false) }
+        }
+        if (dualSplit != AppSettings.DUAL_SPLIT_OFF && WideImageSplitter.needsSplit(info)) {
+            val parts = WideImageSplitter.split(
+                source = file,
+                target = TallImageSplitter.targetFor(file, info, splitQuality, webpAuto),
+                rightToLeft = dualSplit == AppSettings.DUAL_SPLIT_RTL,
+            ) {
+                destination.createTempFile("webp").also { tempFiles += it }
+            }
+            if (parts == null) {
+                AppLog.w(TAG, "page $pageNumber: dual-page split failed, page kept as downloaded")
+            } else {
+                AppLog.d(TAG) { "page $pageNumber: dual-page split into ${parts.size} parts" }
+            }
+            return parts?.let { PageParts(it, isSingle = false) }
+        }
+        if (!convertWebp) return null
+        if (info.format == ImageFormat.WEBP) {
+            AppLog.d(TAG) { "page $pageNumber: already WebP, kept" }
+            return null
+        }
+        if (!PageConverter.isConvertible(info)) {
+            AppLog.d(TAG) { "page $pageNumber: kept, cannot convert (${PageConverter.skipReason(info)})" }
+            return null
+        }
+        return convertPage(file, info, splitQuality, webpAuto, destination, tempFiles, pageNumber)
+    }
+
     /** One WebP page of the same size, or null to keep the page as downloaded (cannot encode, or not smaller). */
     private fun convertPage(
         file: File,
@@ -485,17 +570,27 @@ class DownloadWorker @AssistedInject constructor(
         auto: Boolean,
         destination: File,
         tempFiles: MutableCollection<File>,
+        pageNumber: Int,
     ): PageParts? {
         val target = WebpPolicy.target(auto, info.format, PageConverter.sourceQuality(file, info), fallbackQuality)
-        val bytes = PageConverter.convert(file, info, target) ?: return null
+        val bytes = PageConverter.convert(file, info, target)
+        if (bytes == null) {
+            AppLog.d(TAG) { "page $pageNumber: kept as downloaded (not converted, see the convert lines above)" }
+            return null
+        }
         // AVIF / JXL are smaller than WebP, but WebP decodes faster and in regions: accepted even when bigger.
         val mayGrow = info.format == ImageFormat.AVIF || info.format == ImageFormat.JXL
-        if (!mayGrow && bytes.size.toLong() >= file.length()) return null
+        if (!mayGrow && bytes.size.toLong() >= file.length()) {
+            AppLog.d(TAG) { "page $pageNumber: kept, WebP ${bytes.size} B is not smaller than the original ${file.length()} B" }
+            return null
+        }
         val out = destination.createTempFile("webp").also { tempFiles += it }
         return try {
             out.writeBytes(bytes)
+            AppLog.d(TAG) { "page $pageNumber: converted ${file.length()} B -> ${bytes.size} B ($target)" }
             PageParts(listOf(out), isSingle = true)
-        } catch (ignored: IOException) {
+        } catch (e: IOException) {
+            AppLog.w(TAG, "page $pageNumber: cannot write the converted page", e)
             out.delete()
             null
         }
@@ -571,12 +666,20 @@ class DownloadWorker @AssistedInject constructor(
     )
 
     private suspend fun publishState(state: DownloadState) {
+        if (isFinished) {
+            return
+        }
         val previousState = currentState
         lastPublishedState = state
         if (previousState.isParticularProgress && state.isParticularProgress) {
             etaEstimator.onProgressChanged(state.progress, state.max)
         } else {
             etaEstimator.reset()
+            notificationThrottler.reset()
+        }
+        if (previousState.isPaused != state.isPaused || previousState.errorMessage != state.errorMessage) {
+            // Pause, resume and errors must never be swallowed by the progress throttle: the notification would keep
+            // showing the old buttons while the download is in another state
             notificationThrottler.reset()
         }
         val notification = notificationFactory.create(state)

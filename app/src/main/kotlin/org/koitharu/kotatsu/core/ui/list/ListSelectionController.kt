@@ -54,6 +54,15 @@ class ListSelectionController(
         notifySelectionChanged()
     }
 
+    /** Drops selected ids that are no longer in the list, finishing the selection if none remain. */
+    fun retainAll(validIds: Set<Long>) {
+        if (focusedItemId != null || decoration.checkedItemsCount == 0) return
+        val stale = decoration.checkedItemsIds.toSet().filterNot { it in validIds }
+        if (stale.isEmpty()) return
+        stale.forEach { decoration.setItemIsChecked(it, false) }
+        notifySelectionChanged()
+    }
+
     fun addAll(ids: Collection<Long>) {
         if (ids.isEmpty()) {
             return

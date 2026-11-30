@@ -268,6 +268,8 @@ dependencies {
     implementation(libs.okhttp.tls)
     implementation(libs.okhttp.dnsoverhttps)
     implementation(libs.okio)
+    implementation(libs.kermit)
+    implementation(libs.kermit.io)
     implementation(libs.kotlinx.serialization.json)
 
     implementation(libs.adapterdelegates)

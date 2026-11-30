@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.core
 
+import android.content.SharedPreferences
 import android.app.Application
 import android.content.Context
 import android.os.Build
@@ -24,6 +25,7 @@ import org.conscrypt.Conscrypt
 import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.db.MangaDatabase
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.os.AppValidator
 import org.koitharu.kotatsu.core.os.RomCompat
 import org.koitharu.kotatsu.core.parser.bundle.ParsersUpdater
@@ -80,12 +82,22 @@ open class BaseApp :
             .setWorkerFactory(workerFactory)
             .build()
 
+    // held strongly: SharedPreferences keeps its listeners weakly
+    private val settingsLogListener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+        if (key != null && AppLog.isLoggable(AppLog.INFO, "settings")) {
+            val secret = SECRET_KEY.containsMatchIn(key)
+            AppLog.i("settings", "changed: $key=${if (secret) "***" else prefs.all[key]?.toString()?.take(80)}")
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         PlatformRegistry.applicationContext = this // TODO replace with OkHttp.initialize
         if (ACRA.isACRASenderServiceProcess()) {
             return
         }
+        settings.subscribe(settingsLogListener)
+        AppLog.attach(this) // only remembers the context: the logger stays off until started in Debug settings
         // Before anything gets to ask which sources there are: the answer is in the parsers kept from the last run
         parsersUpdater.start(this)
         AppCompatDelegate.setDefaultNightMode(settings.theme)
@@ -156,3 +168,5 @@ open class BaseApp :
         }
     }
 }
+
+private val SECRET_KEY = Regex("pass|token|login|cookie|auth|secret|key|proxy", RegexOption.IGNORE_CASE)

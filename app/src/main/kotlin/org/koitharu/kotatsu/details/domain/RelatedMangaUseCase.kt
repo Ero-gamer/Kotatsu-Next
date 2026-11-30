@@ -23,7 +23,7 @@ import javax.inject.Inject
  *
  * The source's own related list comes first. Plenty of parsers link nothing, so when it comes up short the row
  * is filled from this manga's tags: first the reader's own stored suggestions that share them (free, already on
- * the device), then one search of this manga's source for its least common tags.
+ * the device), then one search of this manga's source for its least common tags if that is still under a handful.
  */
 class RelatedMangaUseCase @Inject constructor(
     private val mangaRepositoryFactory: MangaRepository.Factory,
@@ -67,8 +67,8 @@ class RelatedMangaUseCase @Inject constructor(
             .onFailure { it.printStackTraceDebug() }
             .getOrDefault(emptyList())
         add(likeByTags(tagged, stored, rarity))
-        // A search of the source competes with what the reader came for, on the same site: only with nothing at all
-        if (picked.isEmpty()) {
+        // A search of the source costs a request to the site the reader is on: only when the row would look empty
+        if (picked.size < MIN_RESULTS) {
             add(sourceByTags(tagged, rarity))
         }
         picked.values.take(LIMIT).toList().ifEmpty { null }
