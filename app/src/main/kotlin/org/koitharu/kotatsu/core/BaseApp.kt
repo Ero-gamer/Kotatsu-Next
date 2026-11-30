@@ -1,8 +1,8 @@
 package org.koitharu.kotatsu.core
 
-import android.content.SharedPreferences
 import android.app.Application
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import androidx.annotation.WorkerThread
 import androidx.appcompat.app.AppCompatDelegate

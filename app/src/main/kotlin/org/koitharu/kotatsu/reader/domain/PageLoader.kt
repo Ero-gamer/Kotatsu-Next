@@ -1,6 +1,5 @@
 package org.koitharu.kotatsu.reader.domain
 
-import org.koitharu.kotatsu.core.log.AppLog
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
@@ -46,6 +45,7 @@ import org.koitharu.kotatsu.core.image.BitmapDecoderCompat
 import org.koitharu.kotatsu.core.image.ImageFormatProbe
 import org.koitharu.kotatsu.core.image.ImageInfo
 import org.koitharu.kotatsu.core.image.ImageInspector
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.network.CommonHeaders
 import org.koitharu.kotatsu.core.network.MangaHttpClient
 import org.koitharu.kotatsu.core.network.imageproxy.ImageProxyInterceptor

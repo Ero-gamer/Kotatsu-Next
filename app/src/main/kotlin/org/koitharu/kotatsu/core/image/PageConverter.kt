@@ -76,10 +76,14 @@ object PageConverter {
     /** Why [isConvertible] says no, for the logs. */
     fun skipReason(info: ImageInfo): String = when {
         !isConvertibleFormat(info) -> if (info.animated) "animated" else "format ${info.format}"
+
         info.format != ImageFormat.AVIF && info.format != ImageFormat.JXL && info.bitDepth > 8 -> "bit depth ${info.bitDepth}"
+
         info.orientation > 1 -> "EXIF orientation ${info.orientation}"
+
         info.width !in 1..WebpEncoding.MAX_DIMENSION || info.height !in 1..WebpEncoding.MAX_DIMENSION ->
             "${info.width}x${info.height} exceeds the ${WebpEncoding.MAX_DIMENSION} px WebP limit"
+
         else -> "${info.width}x${info.height} needs more than ${MAX_BITMAP_BYTES / (1024 * 1024)} MB to decode"
     }
 

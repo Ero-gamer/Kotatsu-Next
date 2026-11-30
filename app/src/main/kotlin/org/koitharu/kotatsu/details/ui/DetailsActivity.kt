@@ -595,7 +595,9 @@ class DetailsActivity :
         val collapsible = tags.size > TAGS_COLLAPSED_COUNT + 2
         val shown = when {
             !collapsible -> tags
+
             isTagsExpanded -> tags + ChipsView.ChipModel(titleResId = R.string.collapse, data = TagsToggle)
+
             else -> tags.take(TAGS_COLLAPSED_COUNT) + ChipsView.ChipModel(
                 title = getString(R.string.more) + " (+" + (tags.size - TAGS_COLLAPSED_COUNT) + ")",
                 data = TagsToggle,

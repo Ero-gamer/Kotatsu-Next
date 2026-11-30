@@ -31,8 +31,7 @@ class LogLineAdapter(
 
     class Holder(val binding: ItemLogLineBinding) : RecyclerView.ViewHolder(binding.root)
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        Holder(ItemLogLineBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(ItemLogLineBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun getItemCount() = rows.size
 

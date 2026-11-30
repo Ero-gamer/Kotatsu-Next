@@ -1,6 +1,5 @@
 package org.koitharu.kotatsu.core
 
-import org.koitharu.kotatsu.core.log.CoilAppLogger
 import android.app.Application
 import android.content.Context
 import android.os.Build
@@ -44,6 +43,7 @@ import org.koitharu.kotatsu.core.image.CbzFetcher
 import org.koitharu.kotatsu.core.image.MangaSourceHeaderInterceptor
 import org.koitharu.kotatsu.core.image.codecs.NativeAnimatedDecoder
 import org.koitharu.kotatsu.core.image.codecs.NativeStillDecoder
+import org.koitharu.kotatsu.core.log.CoilAppLogger
 import org.koitharu.kotatsu.core.network.MangaHttpClient
 import org.koitharu.kotatsu.core.network.imageproxy.ImageProxyInterceptor
 import org.koitharu.kotatsu.core.os.AppShortcutManager

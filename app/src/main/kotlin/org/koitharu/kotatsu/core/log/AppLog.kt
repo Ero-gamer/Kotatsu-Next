@@ -397,8 +397,7 @@ object AppLog {
 
                 override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
 
-                override fun onActivityDestroyed(activity: Activity) =
-                    lifecycle(activity, if (activity.isChangingConfigurations) "destroyed (config change)" else "destroyed")
+                override fun onActivityDestroyed(activity: Activity) = lifecycle(activity, if (activity.isChangingConfigurations) "destroyed (config change)" else "destroyed")
 
                 private fun lifecycle(activity: Activity, event: String) {
                     d("ui.nav") { "${activity.javaClass.simpleName} $event" }

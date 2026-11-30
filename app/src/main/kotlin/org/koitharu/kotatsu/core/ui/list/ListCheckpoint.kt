@@ -186,8 +186,7 @@ class ListCheckpoint(
         onLoadMore?.invoke()
     }
 
-    private fun indexOf(items: List<ListModel>, mangaId: Long) =
-        items.indexOfFirst { it is MangaListModel && it.id == mangaId }
+    private fun indexOf(items: List<ListModel>, mangaId: Long) = items.indexOfFirst { it is MangaListModel && it.id == mangaId }
 
     private data class Checkpoint(
         val mangaId: Long,
