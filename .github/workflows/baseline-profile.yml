@@ -51,3 +51,19 @@ jobs:
         with:
           name: profile-out
           path: profile-out
+
+  verify-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          java-version: '21.0.13+9.0.LTS'
+          distribution: 'temurin'
+          cache: 'gradle'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Minified release build (R8 + baseline profile)
+        run: ./gradlew assembleRelease --no-daemon -Pssiv.rust=false
