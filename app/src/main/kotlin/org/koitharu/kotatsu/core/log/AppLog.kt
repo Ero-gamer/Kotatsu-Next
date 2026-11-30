@@ -28,6 +28,7 @@ import co.touchlab.kermit.chunked
 import co.touchlab.kermit.io.RollingFileLogWriter
 import co.touchlab.kermit.io.RollingFileLogWriterConfig
 import co.touchlab.kermit.mutableLoggerConfigInit
+import com.davemorrissey.labs.subscaleview.SsivLog
 import kotlinx.io.files.Path
 import org.koitharu.kotatsu.BuildConfig
 import java.io.File
@@ -133,6 +134,7 @@ object AppLog {
         config.logWriterList = writers
         prefs(application).registerOnSharedPreferenceChangeListener(prefListener)
         running = true
+        SsivLog.sink = SsivLog.Sink { priority, tag, message, error -> log(priority, "ssiv", "$tag: $message", error) }
         applyConfig()
         installHooks(application)
         val pauseMin = prefs(application).getString(KEY_AUTO_PAUSE, "0")?.toIntOrNull() ?: 0
@@ -158,6 +160,7 @@ object AppLog {
         i("applog", "=== logger paused ===")
         running = false
         minPriority = Int.MAX_VALUE
+        SsivLog.sink = null
         mainHandler.removeCallbacks(autoPause)
         capture?.cancel()
         capture = null
@@ -321,6 +324,7 @@ object AppLog {
         s.capacity = if (full) RING_FULL else RING_NORMAL
         config.minSeverity = if (full) Severity.Verbose else Severity.Info
         minPriority = if (full) VERBOSE else INFO
+        SsivLog.minPriority = minPriority
         mutedTags = prefs(application).getString(KEY_MUTED_TAGS, "").orEmpty()
             .split(',', ' ', ';', '\n').map { it.trim() }.filterTo(HashSet<String>()) { it.isNotEmpty() }
         if (full) {
