@@ -2,7 +2,7 @@
 <resources>
 	<!-- Themes imported from DropSauce: Shana, Erza, Lime (Remon), Amber, Sky -->
 	<!-- Shana -->
-	<color name="shana_primary">#FA1E4E</color>
+	<color name="shana_primary">#E0103B</color>
 	<color name="shana_onPrimary">#FFFFFF</color>
 	<color name="shana_primaryContainer">#7F0026</color>
 	<color name="shana_onPrimaryContainer">#FFD9DD</color>

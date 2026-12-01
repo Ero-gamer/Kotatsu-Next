@@ -1094,8 +1094,9 @@ constructor(
         prefs.edit {
             clear()
             putAll(normalizeImportedPreferences(imported))
-            for (key in BACKUP_LOCAL_KEYS) {
-                when (val v = current[key]) {
+            for ((key, v) in current) {
+                if (!isDeviceLocalKey(key)) continue
+                when (v) {
                     is Boolean -> putBoolean(key, v)
                     is Int -> putInt(key, v)
                     is Long -> putLong(key, v)
