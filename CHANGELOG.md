@@ -87,6 +87,7 @@ marked "device test" still need a run on a real phone.
 - Webtoon reader: Ctrl + wheel zoom is multiplicative; seam/misalignment fixes between pages.
 
 ### Fixed
+- Filter preview now shows the Cleanup filters (deband, denoise, line darkening, binarize): a CPU port of their GPU shaders runs in the same order as the reader chain.
 - Restoring a backup no longer erases this device's list scroll checkpoints; dark Shana primary now passes WCAG contrast (4.9:1) with white labels. Logger SSIV hook keeps exception details and no longer swallows errors.
 - Optimize images on selected chapters of a downloaded title always answered "No downloaded chapters found":
   a local chapter's address holds the archive name after the `#`, and only the folder was taken from it. The
