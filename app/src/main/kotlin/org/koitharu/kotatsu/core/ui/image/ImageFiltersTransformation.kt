@@ -364,8 +364,7 @@ class ImageFiltersTransformation(
 
         private fun binLuma(p: Int): Float = 0.2126f * red(p) + 0.7152f * green(p) + 0.0722f * blue(p)
 
-        private fun pack(original: Int, r: Float, g: Float, b: Float): Int =
-            (original and ALPHA_MASK) or (clamp255(r * 255f) shl 16) or (clamp255(g * 255f) shl 8) or clamp255(b * 255f)
+        private fun pack(original: Int, r: Float, g: Float, b: Float): Int = (original and ALPHA_MASK) or (clamp255(r * 255f) shl 16) or (clamp255(g * 255f) shl 8) or clamp255(b * 255f)
 
         private fun smoothstep(e0: Float, e1: Float, x: Float): Float {
             val t = ((x - e0) / (e1 - e0)).coerceIn(0f, 1f)
