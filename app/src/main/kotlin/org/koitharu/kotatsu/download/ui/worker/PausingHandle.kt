@@ -3,6 +3,7 @@ package org.koitharu.kotatsu.download.ui.worker
 import androidx.annotation.AnyThread
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
@@ -18,6 +19,10 @@ class PausingHandle : AbstractCoroutineContextElement(PausingHandle) {
     @get:AnyThread
     val isPaused: Boolean
         get() = paused.value
+
+    /** Changes as soon as pause or resume is pressed, not only when the download reaches its next check. */
+    val pausedFlow: StateFlow<Boolean>
+        get() = paused
 
     @AnyThread
     suspend fun awaitResumed() {

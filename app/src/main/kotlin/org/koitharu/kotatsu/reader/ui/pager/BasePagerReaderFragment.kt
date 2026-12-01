@@ -133,7 +133,10 @@ abstract class BasePagerReaderFragment :
             val position = pages.indexOfPosition(pendingState.chapterId, pendingState.page) ?: -1
             items.join()
             if (position != -1) {
-                requireViewBinding().pager.setCurrentItem(position, false)
+                with(requireViewBinding().pager) {
+                    setCurrentItem(position, false)
+                    awaitLayout()
+                }
                 notifyPageChanged(position)
             } else {
                 Snackbar.make(requireView(), R.string.not_found_404, Snackbar.LENGTH_SHORT)

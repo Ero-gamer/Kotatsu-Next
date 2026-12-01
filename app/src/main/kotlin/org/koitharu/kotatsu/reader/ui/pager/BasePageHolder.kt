@@ -4,7 +4,6 @@ import android.content.ComponentCallbacks2
 import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
 import android.content.res.Configuration
-import android.graphics.drawable.Animatable
 import android.net.Uri
 import android.view.View
 import android.widget.SeekBar
@@ -17,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.viewbinding.ViewBinding
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
+import coil3.transition.CrossfadeDrawable
 import com.davemorrissey.labs.subscaleview.DefaultOnImageEventListener
 import com.davemorrissey.labs.subscaleview.ImageSource
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
@@ -101,12 +101,13 @@ abstract class BasePageHolder<B : ViewBinding>(
     private val animTime: TextView? by lazy { itemView.findViewById(R.id.text_anim_time) }
     private val animSpeedButton: TextView? by lazy { itemView.findViewById(R.id.button_anim_speed) }
     private var animSpeed = 1f
+    private var lastPlaybackSettings = readerSettingsProducer.value
     private var animTimeSecond = -1L
     private var animAdvanced = false
     private var visibleEnough = true
     private val animListener = object : NativeAnimatedDrawable.Listener {
         override fun onStateChanged() {
-            if ((animatedView?.drawable as? Animatable)?.isRunning != true) AnimationGate.release(this@BasePageHolder)
+            if (animDrawable?.isRunning != true) AnimationGate.release(this@BasePageHolder)
             updateToggle()
         }
 
@@ -133,6 +134,11 @@ abstract class BasePageHolder<B : ViewBinding>(
     }
 
     // Animated-page state. [animChoice] is the user's explicit play/pause (null = follow the autoplay policy).
+    private val animDrawable: NativeAnimatedDrawable?
+        get() {
+            val shown = animatedView?.drawable
+            return shown as? NativeAnimatedDrawable ?: (shown as? CrossfadeDrawable)?.end as? NativeAnimatedDrawable
+        }
     private var animatedJob: Job? = null
     private var backgroundJob: Job? = null
 
@@ -180,10 +186,13 @@ abstract class BasePageHolder<B : ViewBinding>(
         bindingInfo.buttonErrorDetails.setOnClickListener(clickListener)
         animatedView?.run {
             allowAnimation = true
+            // A crossfade would wrap the animation in a CrossfadeDrawable: it hides the real drawable from the
+            // controls and scales/filters every frame a second time
+            crossfadeDurationFactor = 0f
             addImageRequestListener(
                 object : ImageRequest.Listener {
                     override fun onSuccess(request: ImageRequest, result: SuccessResult) {
-                        (drawable as? NativeAnimatedDrawable)?.let {
+                        animDrawable?.let {
                             it.listener = animListener
                             animSpeed = settings.animatedSpeed
                             it.speed = animSpeed
@@ -200,7 +209,7 @@ abstract class BasePageHolder<B : ViewBinding>(
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     if (!fromUser) return
                     animChoice = false
-                    (animatedView?.drawable as? NativeAnimatedDrawable)?.seekTo(progress)
+                    animDrawable?.seekTo(progress)
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) {
@@ -215,18 +224,18 @@ abstract class BasePageHolder<B : ViewBinding>(
         itemView.findViewById<View>(R.id.button_anim_prev)?.setOnClickListener { stepAnimation(-1) }
         itemView.findViewById<View>(R.id.button_anim_next)?.setOnClickListener { stepAnimation(1) }
         animSpeedButton?.setOnClickListener {
-            val native = animatedView?.drawable as? NativeAnimatedDrawable ?: return@setOnClickListener
+            val native = animDrawable ?: return@setOnClickListener
             animSpeed = ANIM_SPEEDS.firstOrNull { it > animSpeed + 0.01f } ?: ANIM_SPEEDS.first()
             native.speed = animSpeed
             updateToggle()
         }
         itemView.findViewById<View>(R.id.button_anim_save)?.setOnClickListener {
-            val frame = (animatedView?.drawable as? NativeAnimatedDrawable)?.snapshot() ?: return@setOnClickListener
+            val frame = animDrawable?.snapshot() ?: return@setOnClickListener
             val listener = context.findActivity() as? ReaderControlDelegate.OnInteractionListener
             if (listener != null) listener.onSaveFrameClick(frame) else frame.recycle()
         }
         animToggle?.setOnClickListener {
-            val running = (animatedView?.drawable as? Animatable)?.isRunning == true
+            val running = animDrawable?.isRunning == true
             animChoice = !running
             applyPlayback()
         }
@@ -283,7 +292,25 @@ abstract class BasePageHolder<B : ViewBinding>(
             colorFilterChanged && viewModel.state.value is PageState.Shown -> onReady()
         }
         ssiv.applyDownSampling(isResumed())
-        if (isAnimatedPage) updateToggle()
+        val previous = lastPlaybackSettings
+        lastPlaybackSettings = settings
+        if (isAnimatedPage) {
+            animDrawable?.let {
+                if (previous.animatedSpeed != settings.animatedSpeed) {
+                    animSpeed = settings.animatedSpeed
+                    it.speed = animSpeed
+                }
+                it.loopLimit = settings.animatedLoops
+            }
+            if (previous.isAnimatedImagesEnabled != settings.isAnimatedImagesEnabled ||
+                previous.isAnimatedAutoplay != settings.isAnimatedAutoplay ||
+                previous.isMemorySaver != settings.isMemorySaver
+            ) {
+                applyPlayback()
+            } else {
+                updateToggle()
+            }
+        }
     }
 
     fun reloadImage() {
@@ -399,7 +426,7 @@ abstract class BasePageHolder<B : ViewBinding>(
      */
     override fun onTrimMemory(level: Int) {
         ssiv.trimMemory(level)
-        if (level >= TRIM_MEMORY_RUNNING_LOW) (animatedView?.drawable as? NativeAnimatedDrawable)?.trimCache()
+        if (level >= TRIM_MEMORY_RUNNING_LOW) animDrawable?.trimCache()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) = Unit
@@ -501,14 +528,14 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     /** Starts or stops the current animation according to focus, settings and the user's choice. */
     private fun applyPlayback(fromScroll: Boolean = false) {
-        val drawable = animatedView?.drawable as? Animatable
+        val drawable = animDrawable
         if (drawable != null) {
             val wanted = wantsPlayback()
             // A scroll tick that changes nothing (already playing / already paused) must cost nothing.
             if (fromScroll && wanted == drawable.isRunning) return
             if (wanted) {
                 AnimationGate.claim(this) {
-                    (animatedView?.drawable as? Animatable)?.takeIf { it.isRunning }?.stop()
+                    animDrawable?.takeIf { it.isRunning }?.stop()
                     updateToggle()
                 }
                 if (!drawable.isRunning) drawable.start()
@@ -522,11 +549,11 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     private fun stepAnimation(delta: Int) {
         animChoice = false
-        (animatedView?.drawable as? NativeAnimatedDrawable)?.step(delta)
+        animDrawable?.step(delta)
     }
 
     private fun updateAnimTime() {
-        val native = animatedView?.drawable as? NativeAnimatedDrawable ?: return
+        val native = animDrawable ?: return
         val time = animTime?.takeIf { animControls?.isVisible == true } ?: return
         val second = native.elapsedMs(native.currentFrame) / 1000
         if (second == animTimeSecond) return
@@ -537,7 +564,7 @@ abstract class BasePageHolder<B : ViewBinding>(
     private fun formatClock(seconds: Long) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 
     private fun stopAnimated() {
-        (animatedView?.drawable as? Animatable)?.takeIf { it.isRunning }?.stop()
+        animDrawable?.takeIf { it.isRunning }?.stop()
         AnimationGate.release(this)
         updateToggle()
     }
@@ -551,7 +578,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         animAdvanced = false
         visibleEnough = true
         animatedView?.isVisible = false
-        (animatedView?.drawable as? NativeAnimatedDrawable)?.release()
+        animDrawable?.release()
         animatedView?.disposeImage()
         animToggle?.isVisible = false
         animSeek?.isVisible = false
@@ -565,7 +592,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         val button = animToggle ?: return
         button.isVisible = isAnimatedPage
         if (!isAnimatedPage) return
-        val native = animatedView?.drawable as? NativeAnimatedDrawable
+        val native = animDrawable
         animSeek?.let { seek ->
             seek.isVisible = native != null && native.frameCount > 1
             if (seek.isVisible) {
@@ -581,7 +608,7 @@ abstract class BasePageHolder<B : ViewBinding>(
                 updateAnimTime()
             }
         }
-        val running = (animatedView?.drawable as? Animatable)?.isRunning == true
+        val running = animDrawable?.isRunning == true
         if (lastToggleRunning == running) return
         lastToggleRunning = running
         button.setIconResource(if (running) R.drawable.ic_action_pause else R.drawable.ic_play)
@@ -646,6 +673,8 @@ abstract class BasePageHolder<B : ViewBinding>(
     }
 
     private fun showStatic(state: PageState.Loaded) {
+        if (isAnimatedPage) resetAnimated()
+        ssiv.isVisible = true
         applyAutoBackground(state)
         levelsUri = (state.source as? ImageSource.Uri)?.uri
         bindingInfo.textViewStatus.setText(R.string.loading_)
@@ -664,17 +693,17 @@ abstract class BasePageHolder<B : ViewBinding>(
      * so wrong extensions and animated WebP/AVIF/APNG/JXL are routed correctly.
      */
     private fun routeLoaded(state: PageState.Loaded) {
+        animatedJob?.cancel()
         val uri = (state.source as? ImageSource.Uri)?.uri
         val page = boundData
         if (uri == null || page == null || !settings.isAnimatedImagesEnabled || animatedView == null) {
             showStatic(state)
             return
         }
-        animatedJob?.cancel()
         animatedJob = lifecycleScope.launch {
             val animated = withContext(Dispatchers.IO) { isAnimatedContent(uri) }
             if (viewModel.state.value !== state) return@launch
-            if (animated) {
+            if (animated && settings.isAnimatedImagesEnabled) {
                 showAnimated(page, state)
                 bindingInfo.layoutProgress.isGone = true
             } else {

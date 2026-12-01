@@ -192,3 +192,16 @@ fn quality_codes() {
     assert_eq!(SourceQuality::Lossless.to_code(), 101);
     assert_eq!(SourceQuality::Unknown.to_code(), -1);
 }
+
+#[test]
+fn big_images_get_a_faster_effort_and_small_ones_keep_theirs() {
+    let lossy = WebpParams::lossy(98.0);
+    let small = ssivcodecs::webp::tuned_for_size(&lossy, 800, 1000);
+    assert_eq!((small.method, small.pass), (6, 10));
+    let big = ssivcodecs::webp::tuned_for_size(&lossy, 800, 3120);
+    assert_eq!((big.method, big.pass), (4, 1));
+    let huge = ssivcodecs::webp::tuned_for_size(&lossy, 4000, 4000);
+    assert_eq!(huge.method, 2);
+    let lossless = ssivcodecs::webp::tuned_for_size(&WebpParams::lossless(100, false), 800, 3120);
+    assert_eq!(lossless.quality, 60.0);
+}

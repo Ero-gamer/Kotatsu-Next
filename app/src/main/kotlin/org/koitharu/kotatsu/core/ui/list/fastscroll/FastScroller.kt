@@ -5,8 +5,11 @@ import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.Color
 import android.graphics.drawable.Drawable
+import android.os.Build
+import android.os.SystemClock
 import android.util.AttributeSet
 import android.util.TypedValue
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -41,6 +44,9 @@ import com.google.android.material.R as materialR
 
 private const val SCROLLBAR_HIDE_DELAY = 1000L
 private const val TRACK_SNAP_RANGE = 5
+
+/** Section ticks closer together than this merge into one, so flicking through hundreds of chapters doesn't buzz. */
+private const val SECTION_TICK_INTERVAL_MS = 80L
 
 @Suppress("MemberVisibilityCanBePrivate", "unused")
 class FastScroller
@@ -82,6 +88,10 @@ constructor(
     private var recyclerView: RecyclerView? = null
     private val scrollbarAnimator = ScrollbarAnimator(binding.scrollbar, scrollbarPaddingEnd)
     private val bubbleAnimator = BubbleAnimator(binding.bubble)
+
+    /** Section under the thumb during the current drag; null until the first one is known. */
+    private var dragSectionText: String? = null
+    private var lastSectionTickAt = 0L
 
     private var fastScrollListener: FastScrollListener? = null
     private var sectionIndexer: SectionIndexer? = null
@@ -208,6 +218,14 @@ constructor(
 
                 requestDisallowInterceptTouchEvent(true)
                 setHandleSelected(true)
+                dragSectionText = null
+                performHapticFeedback(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        HapticFeedbackConstants.GESTURE_START
+                    } else {
+                        HapticFeedbackConstants.VIRTUAL_KEY
+                    },
+                )
 
                 removeCallbacks(scrollbarHider)
                 showScrollbar()
@@ -593,6 +611,18 @@ constructor(
     }
 
     private fun bindBubble(text: CharSequence?) {
+        if (!text.isNullOrEmpty() && binding.thumb.isSelected) {
+            // A light tick each time a new section passes under the thumb
+            val section = text.toString()
+            val now = SystemClock.uptimeMillis()
+            if (dragSectionText != null && section != dragSectionText &&
+                now - lastSectionTickAt >= SECTION_TICK_INTERVAL_MS
+            ) {
+                lastSectionTickAt = now
+                performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            }
+            dragSectionText = section
+        }
         binding.bubble.text = text
         binding.bubble.alpha = if (text.isNullOrEmpty()) 0f else 1f
     }

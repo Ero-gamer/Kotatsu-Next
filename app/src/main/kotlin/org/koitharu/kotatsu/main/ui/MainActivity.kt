@@ -96,6 +96,10 @@ class MainActivity :
     MainNavigationDelegate.OnFragmentChangedListener,
     View.OnLayoutChangeListener,
     SearchView.TransitionListener {
+
+    // The main screen is where the Home button leads
+    override val isHomeActionAllowed: Boolean = false
+
     @Inject
     lateinit var settings: AppSettings
 

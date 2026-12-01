@@ -45,6 +45,7 @@ import org.koitharu.kotatsu.core.image.BitmapDecoderCompat
 import org.koitharu.kotatsu.core.image.ImageFormatProbe
 import org.koitharu.kotatsu.core.image.ImageInfo
 import org.koitharu.kotatsu.core.image.ImageInspector
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.network.CommonHeaders
 import org.koitharu.kotatsu.core.network.MangaHttpClient
 import org.koitharu.kotatsu.core.network.imageproxy.ImageProxyInterceptor
@@ -534,6 +535,7 @@ constructor(
             }
         }
         return slots.withSlot(page.id) {
+            AppLog.d("reader.page") { "load ${page.id} prefetch=$isPrefetch skipCache=$skipCache" }
             val pageUrl = getPageUrl(page, refresh = skipCache)
             check(pageUrl.isNotBlank()) { "Cannot obtain full image url for $page" }
             if (!skipCache && pageUrl != checkedUrl) {
@@ -559,6 +561,7 @@ constructor(
                     if (isPrefetch) {
                         downloadSlowdownDispatcher.delay(page.source)
                     }
+                    AppLog.d("reader.page") { "download ${page.id} $pageUrl" }
                     val request = createPageRequest(pageUrl, page.source)
                     imageProxyInterceptor
                         .interceptPageRequest(request, okHttp)

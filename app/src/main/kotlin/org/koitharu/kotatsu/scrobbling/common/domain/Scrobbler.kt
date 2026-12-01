@@ -146,6 +146,7 @@ abstract class Scrobbler(
             mangaId = mangaId,
             targetId = targetId,
             status = statuses.findKeyByValue(status),
+            supportedStatuses = statuses.keys.toSet(),
             chapter = chapter,
             comment = comment,
             rating = rating,

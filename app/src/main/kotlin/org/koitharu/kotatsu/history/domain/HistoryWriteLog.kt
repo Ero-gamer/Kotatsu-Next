@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.history.domain
 
 import android.util.Log
 import org.koitharu.kotatsu.BuildConfig
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.parsers.model.Manga
 
 /**
@@ -30,7 +31,7 @@ object HistoryWriteLog {
         force: Boolean,
         isNew: Boolean,
     ) {
-        Log.i(
+        emit(
             TAG,
             (if (isNew) "INSERT " else "UPDATE ") + manga.ref() +
                 " chapter=$chapterId page=$page percent=$percent force=$force\n    from ${caller()}",
@@ -44,7 +45,7 @@ object HistoryWriteLog {
         oldCount: Int,
         newCount: Int,
     ) {
-        Log.i(
+        emit(
             TAG,
             "PROGRESS " + manga.ref() +
                 " percent $oldPercent -> $newPercent, chapters $oldCount -> $newCount" +
@@ -57,11 +58,16 @@ object HistoryWriteLog {
         mangaId: Long,
         reason: String,
     ) {
-        Log.i(TAG, "DELETE id=$mangaId title=\"${title.orEmpty()}\" ($reason)\n    from ${caller()}")
+        emit(TAG, "DELETE id=$mangaId title=\"${title.orEmpty()}\" ($reason)\n    from ${caller()}")
     }
 
     fun skipped(manga: Manga) {
-        Log.i(TAG, "SKIP (incognito) " + manga.ref())
+        emit(TAG, "SKIP (incognito) " + manga.ref())
+    }
+
+    /** Into the in-app logger while it runs (then it also prints to logcat), plain logcat otherwise. */
+    private fun emit(tag: String, message: String) {
+        if (AppLog.isRunning) AppLog.i(tag, message) else Log.i(tag, message)
     }
 
     private fun Manga.ref() = "\"${title.take(60)}\" id=$id source=${source.name}"

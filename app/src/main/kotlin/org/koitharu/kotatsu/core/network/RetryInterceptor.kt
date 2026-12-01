@@ -3,6 +3,7 @@ package org.koitharu.kotatsu.core.network
 import okhttp3.Interceptor
 import okhttp3.Response
 import okhttp3.internal.closeQuietly
+import org.koitharu.kotatsu.core.log.AppLog
 import java.io.EOFException
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -46,6 +47,7 @@ class RetryInterceptor(
                 }
             }
             attempt++
+            AppLog.w("http") { "retry #$attempt ${request.method} ${request.url}" }
             try {
                 Thread.sleep(baseDelayMs shl (attempt - 1))
             } catch (e: InterruptedException) {

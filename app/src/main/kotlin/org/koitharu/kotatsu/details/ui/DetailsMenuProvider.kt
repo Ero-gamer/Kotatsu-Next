@@ -57,7 +57,7 @@ class DetailsMenuProvider(
         menu.findItem(R.id.action_stats).isVisible = viewModel.isStatsAvailable.value
         // Only for what the reader has no stake in yet: saving or reading it already says they are interested
         menu.findItem(R.id.action_not_interested).isVisible = manga != null &&
-            viewModel.favouriteCategories.value.isEmpty() && viewModel.history.value == null &&
+            viewModel.favouriteCategories.value?.isEmpty() == true && viewModel.history.value == null &&
             !viewModel.dismissedIndex.value.matches(manga)
     }
 

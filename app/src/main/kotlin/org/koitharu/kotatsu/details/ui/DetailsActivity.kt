@@ -142,6 +142,8 @@ class DetailsActivity :
     private val viewModel: DetailsViewModel by viewModels()
     private lateinit var menuProvider: DetailsMenuProvider
     private lateinit var infoBinding: LayoutDetailsTableBinding
+    private var allTags: Collection<ChipsView.ChipModel> = emptyList()
+    private var isTagsExpanded = false
 
     override val bottomSheet: View?
         get() = viewBinding.containerBottomSheet
@@ -154,6 +156,16 @@ class DetailsActivity :
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
         supportActionBar?.setDisplayShowTitleEnabled(false)
         viewBinding.chipFavorite.setOnClickListener(this)
+        viewBinding.chipFavorite.setOnLongClickListener {
+            // Quick favourite takes the tap, the full category picker stays on long press
+            val manga = viewModel.getMangaOrNull()
+            if (settings.isQuickFavouriteEnabled && manga != null) {
+                router.showFavoriteDialog(manga)
+                true
+            } else {
+                false
+            }
+        }
         infoBinding.textViewLocal.setOnClickListener(this)
         infoBinding.textViewSource.setOnClickListener(this)
         viewBinding.imageViewCover.setOnClickListener(this)
@@ -166,6 +178,16 @@ class DetailsActivity :
         viewBinding.textViewDescription.viewTreeObserver.addOnDrawListener(this)
         infoBinding.textViewAuthor.movementMethod = LinkMovementMethodCompat.getInstance()
         viewBinding.textViewDescription.movementMethod = LinkMovementMethodCompat.getInstance()
+        viewBinding.textViewDescription.setOnLongClickListener {
+            // Long press copies the description (the "no description" placeholder is not a description)
+            val text = viewBinding.textViewDescription.text?.toString()?.trim().orEmpty()
+            if (text.isEmpty() || text == getString(R.string.no_description)) {
+                false
+            } else {
+                copyToClipboard(getString(R.string.description), text)
+                true
+            }
+        }
         viewBinding.chipsTags.onChipClickListener = this
         TitleScrollCoordinator(viewBinding.textViewTitle).attach(viewBinding.scrollView)
         if (settings.isDescriptionExpanded) {
@@ -183,6 +205,7 @@ class DetailsActivity :
         val appRouter = router
         viewModel.mangaDetails.filterNotNull().observe(this, ::onMangaUpdated)
         viewModel.coverUrl.observe(this, ::loadCover)
+        viewModel.onQuickFavouriteBlocked.observeEvent(this, ::onQuickFavouriteBlocked)
         viewModel.onMangaRemoved.observeEvent(this, ::onMangaRemoved)
         viewModel.onError
             .filterNot { appRouter.isChapterPagesSheetShown() }
@@ -197,7 +220,10 @@ class DetailsActivity :
         viewModel.scrobblingInfo.observe(this, ::onScrobblingInfoChanged)
         viewModel.localSize.observe(this, ::onLocalSizeChanged)
         viewModel.relatedManga.observe(this, ::onRelatedMangaChanged)
-        viewModel.favouriteCategories.observe(this, ::onFavoritesChanged)
+        viewModel.favouriteCategories.observe(this) { categories ->
+            onFavoritesChanged(categories.orEmpty())
+            invalidateOptionsMenu()
+        }
         val menuInvalidator = MenuInvalidator(this)
         viewModel.isStatsAvailable.observe(this, menuInvalidator)
         viewModel.remoteManga.observe(this, menuInvalidator)
@@ -236,7 +262,11 @@ class DetailsActivity :
 
             R.id.chip_favorite -> {
                 val manga = viewModel.getMangaOrNull() ?: return
-                router.showFavoriteDialog(manga)
+                if (settings.isQuickFavouriteEnabled && viewModel.favouriteCategories.value?.isEmpty() == true) {
+                    viewModel.quickFavourite(settings.defaultFavouriteCategoryId)
+                } else {
+                    router.showFavoriteDialog(manga)
+                }
             }
 
             R.id.imageView_cover -> {
@@ -295,6 +325,11 @@ class DetailsActivity :
     }
 
     override fun onChipClick(chip: Chip, data: Any?) {
+        if (data === TagsToggle) {
+            isTagsExpanded = !isTagsExpanded
+            applyTags()
+            return
+        }
         val tag = data as? MangaTag ?: return
         router.showTagDialog(tag)
     }
@@ -489,6 +524,23 @@ class DetailsActivity :
         invalidateOptionsMenu()
     }
 
+    private fun onQuickFavouriteBlocked(categories: List<FavouriteCategory>) {
+        if (categories.isEmpty()) {
+            // Nothing to be a default yet: the usual dialog lets the user make a category
+            viewModel.getMangaOrNull()?.let { router.showFavoriteDialog(it) }
+            return
+        }
+        buildAlertDialog(this) {
+            setTitle(R.string.default_favourite_category)
+            setItems(categories.map { it.title }.toTypedArray()) { _, which ->
+                val category = categories.getOrNull(which) ?: return@setItems
+                settings.defaultFavouriteCategoryId = category.id
+                viewModel.quickFavourite(category.id)
+            }
+            setNegativeButton(android.R.string.cancel, null)
+        }.show()
+    }
+
     private fun onMangaRemoved(manga: Manga) {
         Toast.makeText(
             this,
@@ -532,8 +584,26 @@ class DetailsActivity :
     }
 
     private fun onTagsChanged(tags: Collection<ChipsView.ChipModel>) {
+        allTags = tags
+        applyTags()
+    }
+
+    /** Long tag lists show the first few and a "More" chip; the chip toggles the rest. */
+    private fun applyTags() {
+        val tags = allTags
         viewBinding.chipsTags.isVisible = tags.isNotEmpty()
-        viewBinding.chipsTags.setChips(tags)
+        val collapsible = tags.size > TAGS_COLLAPSED_COUNT + 2
+        val shown = when {
+            !collapsible -> tags
+
+            isTagsExpanded -> tags + ChipsView.ChipModel(titleResId = R.string.collapse, data = TagsToggle)
+
+            else -> tags.take(TAGS_COLLAPSED_COUNT) + ChipsView.ChipModel(
+                title = getString(R.string.more) + " (+" + (tags.size - TAGS_COLLAPSED_COUNT) + ")",
+                data = TagsToggle,
+            )
+        }
+        viewBinding.chipsTags.setChips(shown)
     }
 
     private fun loadCover(imageUrl: String?) {
@@ -633,5 +703,9 @@ class DetailsActivity :
     companion object {
 
         private const val FAV_LABEL_LIMIT = 16
+        private const val TAGS_COLLAPSED_COUNT = 10
+
+        /** Data of the chip that expands and collapses the tag list. */
+        private object TagsToggle
     }
 }

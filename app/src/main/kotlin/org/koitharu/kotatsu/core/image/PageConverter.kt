@@ -6,6 +6,7 @@ import android.graphics.ColorSpace
 import android.graphics.Rect
 import android.os.Build
 import org.koitharu.kotatsu.core.image.codecs.NativeImage
+import org.koitharu.kotatsu.core.log.AppLog
 import java.io.File
 import java.io.IOException
 
@@ -15,6 +16,7 @@ import java.io.IOException
  */
 object PageConverter {
 
+    private const val TAG = "convert"
     private const val MAX_BITMAP_BYTES = 64L * 1024 * 1024
     private const val TINY_LOSSLESS_BPP = 0.12
     private const val TINY_LOSSY_BPP = 0.2
@@ -37,22 +39,52 @@ object PageConverter {
 
     /** WebP bytes for [source], or null when it cannot be converted (the caller then keeps the original). */
     fun convert(source: File, info: ImageInfo, target: WebpTarget): ByteArray? {
-        if (isAlreadyTiny(source, info, target)) return null
+        val name = source.name
+        if (isAlreadyTiny(source, info, target)) {
+            AppLog.d(TAG) { "skip $name: already small (${source.length()} B for ${info.width}x${info.height}, ${info.format})" }
+            return null
+        }
         var bitmap: Bitmap? = null
         return try {
-            bitmap = decode(source, info) ?: return null
-            if (bitmap.width != info.width || bitmap.height != info.height) return null
+            bitmap = decode(source, info)
+            if (bitmap == null) {
+                AppLog.w(TAG, "decode returned nothing for $name (${info.format} ${info.width}x${info.height}), kept")
+                return null
+            }
+            if (bitmap.width != info.width || bitmap.height != info.height) {
+                AppLog.w(TAG, "decoded size ${bitmap.width}x${bitmap.height} differs from header ${info.width}x${info.height} for $name, kept")
+                return null
+            }
             val hasAlpha = info.hasAlpha == true && bitmap.hasAlpha()
-            WebpEncoding.encode(bitmap, hasAlpha, target)?.takeIf { it.isNotEmpty() }
-        } catch (_: IOException) {
+            val bytes = WebpEncoding.encode(bitmap, hasAlpha, target)?.takeIf { it.isNotEmpty() }
+            if (bytes == null) AppLog.w(TAG, "WebP encoder produced nothing for $name ($target), kept")
+            bytes
+        } catch (e: IOException) {
+            AppLog.w(TAG, "convert failed for $name", e)
             null
-        } catch (_: OutOfMemoryError) {
+        } catch (e: OutOfMemoryError) {
+            AppLog.w(TAG, "out of memory converting $name (${info.width}x${info.height}), kept", e)
             null
-        } catch (_: RuntimeException) {
+        } catch (e: RuntimeException) {
+            AppLog.w(TAG, "convert failed for $name", e)
             null
         } finally {
             bitmap?.recycle()
         }
+    }
+
+    /** Why [isConvertible] says no, for the logs. */
+    fun skipReason(info: ImageInfo): String = when {
+        !isConvertibleFormat(info) -> if (info.animated) "animated" else "format ${info.format}"
+
+        info.format != ImageFormat.AVIF && info.format != ImageFormat.JXL && info.bitDepth > 8 -> "bit depth ${info.bitDepth}"
+
+        info.orientation > 1 -> "EXIF orientation ${info.orientation}"
+
+        info.width !in 1..WebpEncoding.MAX_DIMENSION || info.height !in 1..WebpEncoding.MAX_DIMENSION ->
+            "${info.width}x${info.height} exceeds the ${WebpEncoding.MAX_DIMENSION} px WebP limit"
+
+        else -> "${info.width}x${info.height} needs more than ${MAX_BITMAP_BYTES / (1024 * 1024)} MB to decode"
     }
 
     /**

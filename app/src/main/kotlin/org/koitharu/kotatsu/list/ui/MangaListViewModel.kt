@@ -71,6 +71,7 @@ abstract class MangaListViewModel(
         merge(
             mangaDataRepository.observeOverridesTrigger(emitInitialState = true),
             mangaDataRepository.observeFavoritesTrigger(emitInitialState = true),
+            mangaDataRepository.observeTracksTrigger(),
             localStorageChanges.onStart { emit(null) },
         ),
         settings.observeChanges().filter { key ->

@@ -8,6 +8,8 @@ data class ScrobblingInfo(
     val mangaId: Long,
     val targetId: Long,
     val status: ScrobblingStatus?,
+    /** Statuses the tracker has (no re-reading on MAL or Kitsu). */
+    val supportedStatuses: Set<ScrobblingStatus>,
     val chapter: Int,
     val comment: String?,
     val rating: Float,
