@@ -227,6 +227,8 @@ class DetailsActivity :
         val menuInvalidator = MenuInvalidator(this)
         viewModel.isStatsAvailable.observe(this, menuInvalidator)
         viewModel.remoteManga.observe(this, menuInvalidator)
+        // "Not interested" is only offered while there is no reading history
+        viewModel.historyInfo.observe(this, menuInvalidator)
         viewModel.tags.observe(this, ::onTagsChanged)
         viewModel.chapters.observe(this, PrefetchObserver(this))
         viewModel.onDownloadStarted

@@ -2,11 +2,15 @@ package org.koitharu.kotatsu.settings
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.Preference
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.R
@@ -30,9 +34,17 @@ class LoggerSettingsFragment : BasePreferenceFragment(R.string.logger) {
         addPreferencesFromResource(R.xml.pref_logger)
     }
 
-    override fun onResume() {
-        super.onResume()
-        updateRunPreference()
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        // The logger can pause itself (auto-pause) or change mode while this screen is open
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    updateRunPreference()
+                    delay(RUN_POLL_MS)
+                }
+            }
+        }
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean = when (preference.key) {
@@ -79,6 +91,7 @@ class LoggerSettingsFragment : BasePreferenceFragment(R.string.logger) {
 
     private companion object {
 
+        const val RUN_POLL_MS = 1000L
         const val KEY_RUN = "log_run"
         const val KEY_OPEN = "log_open"
         const val KEY_SHARE = "log_share"

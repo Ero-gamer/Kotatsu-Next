@@ -41,6 +41,7 @@ class LogViewerViewModel : ViewModel() {
     // Lines of the files are read once per request: the files change with every flush
     private var fileCache: List<LogEntry>? = null
     private var fileCacheRefresh = -1
+    private var fileCacheRevision = -1L
 
     val state: StateFlow<LogViewState> = combine(filter, revisions()) { f, _ -> f }
         .map { build(it) }
@@ -61,9 +62,12 @@ class LogViewerViewModel : ViewModel() {
 
     private fun build(f: LogFilter): LogViewState {
         val source = if (f.previous) {
-            if (fileCache == null || fileCacheRefresh != f.refresh) {
+            val revision = AppLog.revision()
+            // Lines flushed while the previous logs are open must show up: re-read when the log has moved on
+            if (fileCache == null || fileCacheRefresh != f.refresh || fileCacheRevision != revision) {
                 fileCache = AppLog.readFiles()
                 fileCacheRefresh = f.refresh
+                fileCacheRevision = revision
             }
             fileCache.orEmpty()
         } else {

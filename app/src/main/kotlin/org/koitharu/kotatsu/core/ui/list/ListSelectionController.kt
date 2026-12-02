@@ -56,11 +56,12 @@ class ListSelectionController(
 
     /** Drops selected ids that are no longer in the list, finishing the selection if none remain. */
     fun retainAll(validIds: Set<Long>) {
-        if (focusedItemId != null || decoration.checkedItemsCount == 0) return
+        if (decoration.checkedItemsCount == 0) return
         val stale = decoration.checkedItemsIds.toSet().filterNot { it in validIds }
         if (stale.isEmpty()) return
         stale.forEach { decoration.setItemIsChecked(it, false) }
-        notifySelectionChanged()
+        // A context popup on one item owns the screen: prune the checked ids now, report once it closes
+        if (focusedItemId == null) notifySelectionChanged()
     }
 
     fun addAll(ids: Collection<Long>) {
@@ -78,7 +79,8 @@ class ListSelectionController(
 
     override fun saveState(): Bundle {
         val bundle = Bundle(1)
-        bundle.putLongArray(KEY_SELECTION, peekCheckedIds().toLongArray())
+        // Not the temporary context-popup focus: after recreation it would start a selection with no popup
+        bundle.putLongArray(KEY_SELECTION, decoration.checkedItemsIds.toLongArray())
         return bundle
     }
 

@@ -74,6 +74,8 @@ class ListCheckpoint(
             return
         }
         if (firstPosition < MIN_DISTANCE) {
+            // Back near the top: an older, deeper position must not be offered again
+            settings.clearListCheckpoint(scope)
             return
         }
         val items = (rv.adapter as? BaseListAdapter<*>)?.items ?: return

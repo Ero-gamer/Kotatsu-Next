@@ -53,7 +53,12 @@ internal class FileLineWriter(
     override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) {
         val sb = StringBuilder(message.length + 32)
         sb.append(stamp()).append(' ').append(levelLetter(severity.toLevel())).append('/').append(tag).append(' ')
-        if (message.indexOf('\n') >= 0) sb.append(message.replace("\n", "\n\t")) else sb.append(message)
+        if (message.indexOf('\n') >= 0 || message.indexOf('\r') >= 0) {
+            // A lone CR also ends a line for the reader: a crafted message must not forge an entry
+            sb.append(message.replace("\r\n", "\n").replace('\r', '\n').replace("\n", "\n\t"))
+        } else {
+            sb.append(message)
+        }
         if (!queue.offer(Command.Line(sb.toString()))) dropped.incrementAndGet()
     }
 

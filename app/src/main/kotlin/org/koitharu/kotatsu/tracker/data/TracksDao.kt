@@ -11,7 +11,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 import org.koitharu.kotatsu.core.db.MangaQueryBuilder
+import org.koitharu.kotatsu.core.db.entity.MangaEntity
+import org.koitharu.kotatsu.core.db.entity.MangaTagsEntity
 import org.koitharu.kotatsu.core.db.entity.MangaWithTags
+import org.koitharu.kotatsu.favourites.data.FavouriteEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 
 @Dao
@@ -133,7 +136,8 @@ abstract class TracksDao : MangaQueryBuilder.ConditionCallback {
     }
 
     @Transaction
-    @RawQuery(observedEntities = [TrackEntity::class])
+    // Also watches what a filter can read (favourites, tags, nsfw flag), so the list updates when those change
+    @RawQuery(observedEntities = [TrackEntity::class, MangaEntity::class, MangaTagsEntity::class, FavouriteEntity::class])
     protected abstract fun observeMangaImpl(query: SupportSQLiteQuery): Flow<List<MangaWithTrack>>
 
     override fun getCondition(option: ListFilterOption): String? = when (option) {

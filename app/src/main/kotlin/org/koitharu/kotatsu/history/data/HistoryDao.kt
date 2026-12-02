@@ -24,7 +24,9 @@ import org.koitharu.kotatsu.favourites.data.FavouriteEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.domain.ListSortOrder
 import org.koitharu.kotatsu.list.domain.ReadingProgress.Companion.PROGRESS_COMPLETED
+import org.koitharu.kotatsu.local.data.index.LocalMangaIndexEntity
 import org.koitharu.kotatsu.search.domain.ScreenFilterLog
+import org.koitharu.kotatsu.tracker.data.TrackEntity
 
 @Dao
 abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
@@ -137,7 +139,7 @@ abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
     abstract suspend fun findAllIds(): LongArray
 
     @Query(
-        "SELECT manga.source AS count FROM history LEFT JOIN manga ON manga.manga_id = history.manga_id GROUP BY manga.source ORDER BY COUNT(manga.source) DESC LIMIT :limit",
+        "SELECT manga.source AS count FROM history LEFT JOIN manga ON manga.manga_id = history.manga_id WHERE history.deleted_at = 0 GROUP BY manga.source ORDER BY COUNT(manga.source) DESC LIMIT :limit",
     )
     abstract suspend fun findPopularSources(limit: Int): List<String>
 
@@ -248,8 +250,8 @@ abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
     protected abstract suspend fun setDeletedAtNotFavorite(deletedAt: Long)
 
     @Transaction
-    // Also watches what a filter can read (favourites, tags), so the filtered list updates when those change
-    @RawQuery(observedEntities = [HistoryEntity::class, MangaEntity::class, MangaTagsEntity::class, TagEntity::class, FavouriteEntity::class, FavouriteCategoryEntity::class])
+    // Also watches what a filter can read (favourites, tags, new chapters, downloads), so the filtered list updates when those change
+    @RawQuery(observedEntities = [HistoryEntity::class, MangaEntity::class, MangaTagsEntity::class, TagEntity::class, FavouriteEntity::class, FavouriteCategoryEntity::class, TrackEntity::class, LocalMangaIndexEntity::class])
     protected abstract fun observeAllImpl(query: SupportSQLiteQuery): Flow<List<HistoryWithManga>>
 
     override fun getCondition(option: ListFilterOption): String? = when (option) {

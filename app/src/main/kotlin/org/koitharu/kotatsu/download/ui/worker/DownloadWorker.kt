@@ -247,14 +247,15 @@ class DownloadWorker @AssistedInject constructor(
         val chaptersToSkip = excludedIds.toMutableSet()
         val pausingReceiver = PausingReceiver(id, PausingHandle.current())
         mangaLock.withLock(manga) {
+            // Resolved before the receiver is registered: a missing storage throws, and nothing would unregister it
+            val destination = localMangaRepository.getOutputDir(manga, task.destination)
+            checkNotNull(destination) { applicationContext.getString(R.string.cannot_find_available_storage) }
             ContextCompat.registerReceiver(
                 applicationContext,
                 pausingReceiver,
                 PausingReceiver.createIntentFilter(id),
                 ContextCompat.RECEIVER_NOT_EXPORTED,
             )
-            val destination = localMangaRepository.getOutputDir(manga, task.destination)
-            checkNotNull(destination) { applicationContext.getString(R.string.cannot_find_available_storage) }
             val tempFiles = ConcurrentLinkedQueue<File>()
             val prefetchScope = CoroutineScope(currentCoroutineContext() + SupervisorJob(currentCoroutineContext()[Job]))
             val prefetchedPages = HashMap<Long, Deferred<List<MangaPage>?>>()
@@ -332,11 +333,13 @@ class DownloadWorker @AssistedInject constructor(
                                                         pageNumber = pageIndex + 1,
                                                         destination = destination,
                                                         tempFiles = tempFiles,
-                                                        splitTall = splitTall,
-                                                        dualSplit = dualSplit,
-                                                        convertWebp = convertWebp,
-                                                        splitQuality = splitQuality,
-                                                        webpAuto = webpAuto,
+                                                        settings = PageSettings(
+                                                            splitTall = splitTall,
+                                                            dualSplit = dualSplit,
+                                                            convertWebp = convertWebp,
+                                                            splitQuality = splitQuality,
+                                                            webpAuto = webpAuto,
+                                                        ),
                                                     )
                                                 }
                                             } else {
@@ -513,6 +516,15 @@ class DownloadWorker @AssistedInject constructor(
     /** Pages produced from one downloaded page: split parts (numbered `_01`...) or one converted page. */
     private class PageParts(val files: List<File>, val isSingle: Boolean)
 
+    /** The split / convert choices of one download, passed together to [splitOrConvert]. */
+    private data class PageSettings(
+        val splitTall: Boolean,
+        val dualSplit: Int,
+        val convertWebp: Boolean,
+        val splitQuality: Int,
+        val webpAuto: Boolean,
+    )
+
     /**
      * Splits a tall / wide page or converts it to WebP, per the download settings; null keeps the page as downloaded.
      * Every decision is written to the in-app logger (when it runs) so a page that stayed as it was can be explained.
@@ -522,12 +534,9 @@ class DownloadWorker @AssistedInject constructor(
         pageNumber: Int,
         destination: File,
         tempFiles: MutableCollection<File>,
-        splitTall: Boolean,
-        dualSplit: Int,
-        convertWebp: Boolean,
-        splitQuality: Int,
-        webpAuto: Boolean,
+        settings: PageSettings,
     ): PageParts? {
+        val (splitTall, dualSplit, convertWebp, splitQuality, webpAuto) = settings
         val info = ImageFormatProbe.probe(file)
         AppLog.d(TAG) { "page $pageNumber: ${info.format} ${info.width}x${info.height} ${file.length()} B" }
         if (splitTall && TallImageSplitter.needsSplit(info)) {

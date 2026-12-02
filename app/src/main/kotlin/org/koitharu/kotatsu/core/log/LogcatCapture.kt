@@ -1,6 +1,9 @@
 package org.koitharu.kotatsu.core.log
 
 import android.os.Process
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Reads this app's own logcat (allowed without root or adb) and feeds it to [sink] as (level, tag, "[tid] text").
@@ -17,6 +20,9 @@ internal class LogcatCapture(
     @Volatile
     private var stopped = false
 
+    // Only what is logged from now on: older lines are already in the log, and replaying them would duplicate them
+    private val startStamp = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
+
     init {
         isDaemon = true
         priority = Thread.MIN_PRIORITY
@@ -24,7 +30,7 @@ internal class LogcatCapture(
 
     override fun run() {
         try {
-            val p = ProcessBuilder("logcat", "-v", "threadtime", "--pid=${Process.myPid()}", "-T", "300")
+            val p = ProcessBuilder("logcat", "-v", "threadtime", "--pid=${Process.myPid()}", "-T", startStamp)
                 .redirectErrorStream(true)
                 .start()
             process = p

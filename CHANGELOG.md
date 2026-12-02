@@ -7,6 +7,22 @@ marked "device test" still need a run on a real phone.
 
 ## Unreleased (2026-11)
 
+### Added (alternative layouts)
+- **Appearance > Alternative screen layouts** (off by default): one master switch for screens that have an alternative layout. First one: the color correction screen keeps both previews pinned at the top while the controls scroll under them (portrait; landscape is unchanged). Switching it off returns every screen to the default layout. Device test needed.
+- With it on, sensitive tags (list in `res/raw/tags_warnlist`) get a warning-coloured chip in manga lists.
+
+### Fixed (logger and reader review pass)
+- **Logger**: redactor no longer masks words that merely contain "token"/"session"; the settings screen refreshes the
+  Start/Stop state every second (auto-pause); logcat capture starts at "now" instead of replaying 300 old lines;
+  the viewer re-reads files only when the log changed; low-contrast warning colour in light theme.
+- **Reader**: page list slicing off-by-one at the last page; a converted page stays marked converted after a reload;
+  layout wait uses the next draw pass; AVIF/JXL no longer skipped by the WebP size gate.
+- **Database**: deleting a favourite no longer rewrites the deletion time of already-deleted rows.
+- Details menu refreshes when reading history appears ("Not interested" hides at once).
+- Logger redacts `user:password@` in URLs; filtered Updates and History lists refresh when favourites, tags, downloads or new-chapter counts change; checked ids are pruned while a context popup is open; log rows have a 24dp minimum height.
+- Source request timing uses a monotonic clock. Removed the duplicate "Animated images" title in the reader sheet.
+- SSIV bumped to 1d1e669223 (trim before logging on GPU out-of-memory; sink contract documented).
+
 ### Added
 - **Logger** (Settings > Debug > Logger, debug and nightly builds), built on the Kermit logging library (dispatch,
   rolling file writer, logcat writer): an in-app log for bug reports that needs no root or adb. It is off until you tap "Start logging" and is off again after every app start; while stopped it
@@ -87,6 +103,7 @@ marked "device test" still need a run on a real phone.
 - Webtoon reader: Ctrl + wheel zoom is multiplicative; seam/misalignment fixes between pages.
 
 ### Fixed
+- Filter preview now shows the Cleanup filters (deband, denoise, line darkening, binarize): a CPU port of their GPU shaders runs in the same order as the reader chain.
 - Restoring a backup no longer erases this device's list scroll checkpoints; dark Shana primary now passes WCAG contrast (4.9:1) with white labels. Logger SSIV hook keeps exception details and no longer swallows errors.
 - Optimize images on selected chapters of a downloaded title always answered "No downloaded chapters found":
   a local chapter's address holds the archive name after the `#`, and only the folder was taken from it. The

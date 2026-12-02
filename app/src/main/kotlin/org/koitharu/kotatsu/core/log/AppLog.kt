@@ -280,6 +280,8 @@ object AppLog {
         val files = s.files()
         if (files.isEmpty()) return null
         val dir = File(context.cacheDir, "logs").apply { mkdirs() }
+        // Earlier shares are done with by now: do not let the archives pile up in the cache
+        dir.listFiles { f -> f.name.startsWith("applog-") && f.name.endsWith(".zip") }?.forEach { it.delete() }
         val zip = File.createTempFile("applog-", ".zip", dir)
         try {
             ZipOutputStream(zip.outputStream().buffered()).use { z ->

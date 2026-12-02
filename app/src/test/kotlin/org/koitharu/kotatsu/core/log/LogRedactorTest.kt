@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.core.log
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LogRedactorTest {
@@ -16,8 +17,8 @@ class LogRedactorTest {
     @Test
     fun masksCompleteCredentialKeysInQueries() {
         assertEquals(
-            "?auth_token=***&csrf_token=***&user_token=***&access_token=***&token=***&other_user_token=visible",
-            LogRedactor.redact("?auth_token=a&csrf_token=b&user_token=c&access_token=d&token=e&other_user_token=visible"),
+            "?auth_token=***&csrf_token=***&user_token=***&access_token=***&token=***&other_user_token=***&client_secret=***&x_api_key=***",
+            LogRedactor.redact("?auth_token=a&csrf_token=b&user_token=c&access_token=d&token=e&other_user_token=f&client_secret=g&x_api_key=h"),
         )
     }
 
@@ -41,6 +42,14 @@ class LogRedactorTest {
         val out = LogRedactor.redact("Cookie: sid=zzz; a=b\nAuthorization: Bearer qqq")
         assertFalse(out.contains("zzz"))
         assertFalse(out.contains("qqq"))
+    }
+
+    @Test
+    fun masksUrlUserInfo() {
+        val out = LogRedactor.redact("GET https://bob:hunter2@example.org/page/1.jpg failed")
+        assertFalse(out.contains("hunter2"))
+        assertFalse(out.contains("bob"))
+        assertTrue(out.contains("example.org/page/1.jpg"))
     }
 
     @Test

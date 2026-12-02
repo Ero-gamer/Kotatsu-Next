@@ -18,7 +18,7 @@ class LogLineAdapter(
 ) : RecyclerView.Adapter<LogLineAdapter.Holder>() {
 
     private val colorError = context.getThemeColor(appcompatR.attr.colorError)
-    private val colorWarn = ContextCompat.getColor(context, R.color.warning)
+    private val colorWarn = ContextCompat.getColor(context, R.color.log_warning)
     private val colorNormal = context.getThemeColor(materialR.attr.colorOnSurface)
     private val colorDim = context.getThemeColor(materialR.attr.colorOnSurfaceVariant)
 

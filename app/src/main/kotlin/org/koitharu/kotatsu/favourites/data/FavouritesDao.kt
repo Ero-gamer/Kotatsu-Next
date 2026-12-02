@@ -29,6 +29,7 @@ import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.domain.ListSortOrder
 import org.koitharu.kotatsu.list.domain.ReadingProgress.Companion.PROGRESS_COMPLETED
 import org.koitharu.kotatsu.search.domain.ScreenFilterLog
+import org.koitharu.kotatsu.tracker.data.TrackEntity
 
 @Dao
 abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
@@ -312,19 +313,19 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
 
     @Transaction
     // Also watches what a filter can read (categories, tags), so the filtered list updates when those change
-    @RawQuery(observedEntities = [FavouriteEntity::class, FavouriteCategoryEntity::class, MangaEntity::class, MangaTagsEntity::class, TagEntity::class, HistoryEntity::class])
+    @RawQuery(observedEntities = [FavouriteEntity::class, FavouriteCategoryEntity::class, MangaEntity::class, MangaTagsEntity::class, TagEntity::class, HistoryEntity::class, TrackEntity::class])
     protected abstract fun observeAllImpl(query: SupportSQLiteQuery): Flow<List<FavouriteManga>>
 
     @RawQuery
     protected abstract suspend fun findCoversImpl(query: SupportSQLiteQuery): List<Cover>
 
-    @Query("UPDATE favourites SET deleted_at = :deletedAt WHERE manga_id = :mangaId")
+    @Query("UPDATE favourites SET deleted_at = :deletedAt WHERE manga_id = :mangaId AND deleted_at = 0")
     protected abstract suspend fun setDeletedAt(
         mangaId: Long,
         deletedAt: Long,
     )
 
-    @Query("UPDATE favourites SET deleted_at = :deletedAt WHERE manga_id = :mangaId AND category_id = :categoryId")
+    @Query("UPDATE favourites SET deleted_at = :deletedAt WHERE manga_id = :mangaId AND category_id = :categoryId AND deleted_at = 0")
     protected abstract suspend fun setDeletedAt(
         categoryId: Long,
         mangaId: Long,

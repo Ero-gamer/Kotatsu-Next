@@ -9,6 +9,10 @@ import androidx.room.Transaction
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import org.koitharu.kotatsu.core.db.MangaQueryBuilder
+import org.koitharu.kotatsu.core.db.entity.MangaEntity
+import org.koitharu.kotatsu.core.db.entity.MangaTagsEntity
+import org.koitharu.kotatsu.core.db.entity.TagEntity
+import org.koitharu.kotatsu.favourites.data.FavouriteEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.tracker.data.TrackLogEntity
 import org.koitharu.kotatsu.tracker.data.TrackLogWithManga
@@ -62,7 +66,8 @@ abstract class TrackLogsDao : MangaQueryBuilder.ConditionCallback {
     abstract suspend fun count(): Int
 
     @Transaction
-    @RawQuery(observedEntities = [TrackLogEntity::class])
+    // Also watches what a filter can read, so the filtered list updates when those change
+    @RawQuery(observedEntities = [TrackLogEntity::class, MangaEntity::class, MangaTagsEntity::class, TagEntity::class, FavouriteEntity::class])
     protected abstract fun observeAllImpl(query: SupportSQLiteQuery): Flow<List<TrackLogWithManga>>
 
     override fun getCondition(option: ListFilterOption): String? = when (option) {
