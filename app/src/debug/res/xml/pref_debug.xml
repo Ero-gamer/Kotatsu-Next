@@ -8,6 +8,12 @@
 		android:key="runtime_stats"
 		android:title="@string/runtime_stats" />
 
+	<PreferenceScreen
+		android:fragment="org.koitharu.kotatsu.settings.LoggerSettingsFragment"
+		android:key="logger"
+		android:summary="@string/logger_summary"
+		android:title="@string/logger" />
+
 	<org.koitharu.kotatsu.settings.utils.SplitSwitchPreference
 		android:key="leak_canary"
 		android:persistent="false"

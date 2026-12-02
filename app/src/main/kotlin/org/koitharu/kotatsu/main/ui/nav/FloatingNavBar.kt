@@ -89,6 +89,8 @@ fun FloatingNavBar(
     if (items.isEmpty()) return
     val colorScheme = MaterialTheme.colorScheme
     val barColor = Color(colors.container)
+    // Six items do not fit the width with the selected label open, so the bar drops the label and tightens up.
+    val crowded = items.size > CROWDED_ITEM_COUNT
 
     Row(
         modifier = modifier.wrapContentWidth(),
@@ -116,7 +118,8 @@ fun FloatingNavBar(
                     FloatingNavItem(
                         item = item,
                         selected = item.id == selectedId,
-                        showLabel = showLabels,
+                        showLabel = showLabels && !crowded,
+                        crowded = crowded,
                         colors = colors,
                         onClick = {
                             if (item.id == selectedId) {
@@ -185,6 +188,7 @@ private fun FloatingNavItem(
     item: FloatingNavBarItem,
     selected: Boolean,
     showLabel: Boolean,
+    crowded: Boolean,
     colors: FloatingNavBarColors,
     onClick: () -> Unit,
 ) {
@@ -218,7 +222,7 @@ private fun FloatingNavItem(
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp),
+            modifier = Modifier.padding(horizontal = if (crowded) 10.dp else 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -263,6 +267,9 @@ private fun FloatingNavItem(
         }
     }
 }
+
+/** More items than this and the bar switches to its compact form. */
+private const val CROWDED_ITEM_COUNT = 5
 
 private val StateChecked = intArrayOf(android.R.attr.state_checked)
 private val StateUnchecked = intArrayOf(-android.R.attr.state_checked)

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent">
+
+	<com.google.android.material.appbar.AppBarLayout
+		android:id="@+id/appbar"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:fitsSystemWindows="false">
+
+		<com.google.android.material.appbar.MaterialToolbar
+			android:id="@+id/toolbar"
+			android:layout_width="match_parent"
+			android:layout_height="?attr/actionBarSize" />
+
+		<com.google.android.material.textfield.TextInputLayout
+			style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginHorizontal="12dp"
+			android:hint="@string/log_filter_hint">
+
+			<com.google.android.material.textfield.TextInputEditText
+				android:id="@+id/editSearch"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:imeOptions="actionSearch"
+				android:inputType="text"
+				android:maxLines="1" />
+
+		</com.google.android.material.textfield.TextInputLayout>
+
+		<HorizontalScrollView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:scrollbars="none">
+
+			<LinearLayout
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal"
+				android:paddingHorizontal="12dp"
+				android:paddingVertical="4dp">
+
+				<com.google.android.material.chip.Chip
+					android:id="@+id/chipLevel"
+					style="@style/Widget.Material3.Chip.Assist"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content" />
+
+				<com.google.android.material.chip.Chip
+					android:id="@+id/chipTags"
+					style="@style/Widget.Material3.Chip.Assist"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="8dp"
+					android:text="@string/log_tags" />
+
+				<com.google.android.material.chip.Chip
+					android:id="@+id/chipPrevious"
+					style="@style/Widget.Material3.Chip.Filter"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="8dp"
+					android:text="@string/log_previous" />
+
+				<com.google.android.material.chip.Chip
+					android:id="@+id/chipFollow"
+					style="@style/Widget.Material3.Chip.Filter"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="8dp"
+					android:checked="true"
+					android:text="@string/log_auto_scroll" />
+
+			</LinearLayout>
+
+		</HorizontalScrollView>
+
+	</com.google.android.material.appbar.AppBarLayout>
+
+	<androidx.recyclerview.widget.RecyclerView
+		android:id="@+id/recyclerView"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:clipToPadding="false"
+		android:scrollbars="vertical"
+		app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+		app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior"
+		tools:listitem="@layout/item_log_line" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

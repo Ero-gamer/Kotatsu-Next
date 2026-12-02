@@ -72,6 +72,7 @@ class DownloadsSettingsFragment :
         findPreference<Preference>(AppSettings.KEY_LOCAL_STORAGE)?.bindStorageName()
         findPreference<Preference>(AppSettings.KEY_LOCAL_MANGA_DIRS)?.bindDirectoriesCount()
         findPreference<Preference>(AppSettings.KEY_PAGES_SAVE_DIR)?.bindPagesDirectory()
+        updateFallbackQualityEnabled()
         settings.subscribe(this)
     }
 
@@ -97,7 +98,16 @@ class DownloadsSettingsFragment :
             AppSettings.KEY_PAGES_SAVE_DIR -> {
                 findPreference<Preference>(AppSettings.KEY_PAGES_SAVE_DIR)?.bindPagesDirectory()
             }
+
+            AppSettings.KEY_WEBP_QUALITY_AUTO -> {
+                updateFallbackQualityEnabled()
+            }
         }
+    }
+
+    /** The fallback quality slider only has an effect while "WebP quality: auto" is off. */
+    private fun updateFallbackQualityEnabled() {
+        findPreference<Preference>(AppSettings.KEY_TALL_SPLIT_QUALITY)?.isEnabled = !settings.isWebpQualityAuto
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean = when (preference.key) {

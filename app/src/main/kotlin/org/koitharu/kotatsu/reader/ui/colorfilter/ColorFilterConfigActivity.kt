@@ -723,12 +723,12 @@ class ColorFilterConfigActivity :
 
         if (!beforeImageReady) return
 
-        // The CPU preview is a documented approximation: one generic USM kernel driven by the
-        // strongest of the two sharpen filters. Denoise, line darkening, deband and binarize are GPU-only
-        // and not modelled in the preview.
+        // CPU preview: deband, denoise, line darken, sharpen (one generic USM kernel driven by the strongest
+        // of the two sharpen filters, an approximation), vibrance and binarize, in the GPU chain's order.
         val sharpening = maxOf(cf?.rcas ?: 0f, cf?.adaptiveSharpen ?: 0f)
-        val vibrance = cf?.vibrance ?: 0f
-        if (sharpening > 0.01f || vibrance > 0.01f) {
+        val needsCpu = sharpening > 0.01f || (cf?.vibrance ?: 0f) > 0.01f || (cf?.deband ?: 0f) > 0.01f ||
+            (cf?.denoise ?: 0f) > 0.01f || (cf?.binarize ?: 0f) > 0.01f || cf?.isLineDarkenEnabled == true
+        if (needsCpu) {
             applyAfterFilter(cf, sharpening)
         } else {
             previewJob?.cancel()
@@ -784,8 +784,14 @@ class ColorFilterConfigActivity :
                 val result = previewLock.withLock {
                     if (requestId != filterRequestId) return@withLock null
                     runCatching {
-                        ImageFiltersTransformation(sharpening, vibrance)
-                            .transform(source, Size.ORIGINAL)
+                        ImageFiltersTransformation(
+                            sharpening = sharpening,
+                            vibrance = vibrance,
+                            deband = cf?.deband ?: 0f,
+                            denoise = cf?.denoise ?: 0f,
+                            lineDarken = cf?.isLineDarkenEnabled == true,
+                            binarize = cf?.binarize ?: 0f,
+                        ).transform(source, Size.ORIGINAL)
                     }.getOrNull()
                 } ?: return@launch
 

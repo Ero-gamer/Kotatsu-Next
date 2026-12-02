@@ -83,10 +83,17 @@ class ScrobblingInfoSheet :
     }
 
     override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+        val status = ScrobblingStatus.entries.getOrNull(position)
+        val info = viewModel.scrobblingInfo.value.getOrNull(scrobblerIndex)
+        if (status != null && info != null && status !in info.supportedStatuses) {
+            // The tracker has no such status: back to what it has, instead of clearing it
+            parent?.setSelection(info.status?.ordinal ?: -1)
+            return
+        }
         viewModel.updateScrobbling(
             index = scrobblerIndex,
             rating = requireViewBinding().ratingBar.rating / requireViewBinding().ratingBar.numStars,
-            status = ScrobblingStatus.entries.getOrNull(position),
+            status = status,
         )
     }
 

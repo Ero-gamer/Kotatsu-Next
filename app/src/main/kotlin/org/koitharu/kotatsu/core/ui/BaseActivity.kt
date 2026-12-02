@@ -5,6 +5,9 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -14,6 +17,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
+import androidx.core.view.MenuProvider
 import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat
 import androidx.viewbinding.ViewBinding
@@ -88,9 +92,34 @@ abstract class BaseActivity<B : ViewBinding> :
         super.onCreate(savedInstanceState)
     }
 
+    /** Whether a Home button may be shown in the toolbar here; the main screen has nothing to go home to. */
+    protected open val isHomeActionAllowed: Boolean = true
+
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
         onBackPressedDispatcher.addCallback(actionModeDelegate)
+        addMenuProvider(HomeMenuProvider())
+    }
+
+    private inner class HomeMenuProvider : MenuProvider {
+
+        override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+            // A task root has no screen below it, so there is no "home" to return to
+            if (isHomeActionAllowed && !isTaskRoot && entryPoint.settings.isHomeButtonEnabled) {
+                menuInflater.inflate(R.menu.opt_home, menu)
+            }
+        }
+
+        override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+            if (menuItem.itemId != R.id.action_home) {
+                return false
+            }
+            startActivity(
+                AppRouter.homeIntent(this@BaseActivity)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            )
+            return true
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

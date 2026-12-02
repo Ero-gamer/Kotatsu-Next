@@ -26,34 +26,14 @@
 		android:clipToPadding="false"
 		android:orientation="vertical">
 
-		<LinearLayout
+		<TextView
+			android:id="@android:id/title"
 			android:layout_width="match_parent"
-			android:orientation="horizontal"
-			android:baselineAligned="true"
-			android:baselineAlignedChildIndex="0"
-			android:layout_height="wrap_content">
-
-			<TextView
-				android:id="@android:id/title"
-				android:layout_width="0dp"
-				android:layout_weight="1"
-				android:layout_height="wrap_content"
-				android:ellipsize="marquee"
-				android:labelFor="@id/seekbar"
-				android:singleLine="true"
-				android:textAppearance="?android:attr/textAppearanceListItem"
-				tools:ignore="LabelFor" />
-
-			<TextView
-				android:id="@android:id/summary"
-				style="@style/PreferenceSummaryTextStyle"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:singleLine="true"
-				android:textAlignment="viewStart"
-				android:textColor="?android:attr/textColorSecondary" />
-
-		</LinearLayout>
+			android:layout_height="wrap_content"
+			android:ellipsize="end"
+			android:labelFor="@id/slider"
+			android:maxLines="2"
+			android:textAppearance="?android:attr/textAppearanceListItem" />
 
 		<com.google.android.material.slider.Slider
 			android:id="@+id/slider"
@@ -64,5 +44,13 @@
 			android:paddingEnd="16dp"
 			app:labelBehavior="gone"
 			app:tickVisible="false" />
+		<!-- Under the slider and free to wrap: a long description used to squeeze the title out of the row -->
+		<TextView
+			android:id="@android:id/summary"
+			style="@style/PreferenceSummaryTextStyle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:textAlignment="viewStart"
+			android:textColor="?android:attr/textColorSecondary" />
 	</LinearLayout>
 </LinearLayout>

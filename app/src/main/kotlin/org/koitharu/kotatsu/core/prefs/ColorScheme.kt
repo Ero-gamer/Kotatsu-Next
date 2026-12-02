@@ -49,6 +49,13 @@ enum class ColorScheme(
     SAKURA_NOIR(R.style.ThemeOverlay_Kotatsu_SakuraNoir, R.string.theme_name_sakura_noir),
     CLOUDFLARE(R.style.ThemeOverlay_Kotatsu_Cloudflare, R.string.theme_name_cloudflare),
     MATRIX(R.style.ThemeOverlay_Kotatsu_Matrix, R.string.theme_name_matrix),
+
+    // ── DropSauce themes ──
+    SHANA(R.style.ThemeOverlay_Kotatsu_Shana, R.string.theme_name_shana),
+    ERZA(R.style.ThemeOverlay_Kotatsu_Erza, R.string.theme_name_erza),
+    LIME(R.style.ThemeOverlay_Kotatsu_Lime, R.string.theme_name_lime),
+    AMBER(R.style.ThemeOverlay_Kotatsu_Amber, R.string.theme_name_amber),
+    SKY(R.style.ThemeOverlay_Kotatsu_Sky, R.string.theme_name_sky),
     ;
 
     companion object {

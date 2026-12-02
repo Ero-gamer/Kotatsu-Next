@@ -43,6 +43,7 @@ import org.koitharu.kotatsu.core.image.CbzFetcher
 import org.koitharu.kotatsu.core.image.MangaSourceHeaderInterceptor
 import org.koitharu.kotatsu.core.image.codecs.NativeAnimatedDecoder
 import org.koitharu.kotatsu.core.image.codecs.NativeStillDecoder
+import org.koitharu.kotatsu.core.log.CoilAppLogger
 import org.koitharu.kotatsu.core.network.MangaHttpClient
 import org.koitharu.kotatsu.core.network.imageproxy.ImageProxyInterceptor
 import org.koitharu.kotatsu.core.os.AppShortcutManager
@@ -147,7 +148,7 @@ interface AppModule {
             return ImageLoader.Builder(context)
                 .interceptorCoroutineContext(Dispatchers.Default)
                 .diskCache(diskCacheFactory)
-                .logger(if (BuildConfig.DEBUG) DebugLogger() else null)
+                .logger(CoilAppLogger(if (BuildConfig.DEBUG) DebugLogger() else null))
                 .allowRgb565(context.isLowRamDevice())
                 .apply {
                     // Coil's default budget (25% of the heap) competes with the reader's tile bitmaps; use

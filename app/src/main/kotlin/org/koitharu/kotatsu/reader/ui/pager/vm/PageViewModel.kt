@@ -46,6 +46,7 @@ class PageViewModel(
 
     /** Whether the bounds on screen were cropped; a setting change compares against it, see [recheck]. */
     private var appliedCrop: Boolean? = null
+    private var animatedImagesEnabled = settingsProducer.value.isAnimatedImagesEnabled
     private var boundPage: MangaPage? = null
 
     /** The page as downloaded. Hidden parts are left out while decoding, so this is always the whole of it. */
@@ -110,8 +111,18 @@ class PageViewModel(
         job?.cancel()
     }
 
-    /** A reader setting changed: a page already on screen is cropped again if the crop flag no longer matches. */
+    /** Re-route a displayed page when animation is toggled and recheck its bounds when crop changes. */
     fun onSettingsChanged(settings: ReaderSettings) {
+        if (animatedImagesEnabled != settings.isAnimatedImagesEnabled) {
+            animatedImagesEnabled = settings.isAnimatedImagesEnabled
+            state.update { current ->
+                if (current is PageState.Shown) {
+                    PageState.Loaded(current.source, current.isConverted, current.mask)
+                } else {
+                    current
+                }
+            }
+        }
         val applied = appliedCrop ?: return
         if (applied != settings.isPagesCropEnabled(isWebtoon)) {
             recheck()
@@ -136,7 +147,13 @@ class PageViewModel(
                 else -> false
             }
             if (!isUnchanged) {
-                present(uri, visibility, isConverted = false)
+                // A page that was converted stays marked, or a later decode error would convert it again
+                val converted = when (val current = state.value) {
+                    is PageState.Shown -> current.isConverted
+                    is PageState.Loaded -> current.isConverted
+                    else -> false
+                }
+                present(uri, visibility, isConverted = converted)
             }
         }
     }

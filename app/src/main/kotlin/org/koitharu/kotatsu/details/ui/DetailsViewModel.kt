@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.bookmarks.domain.BookmarksRepository
+import org.koitharu.kotatsu.core.model.FavouriteCategory
 import org.koitharu.kotatsu.core.model.getPreferredBranch
 import org.koitharu.kotatsu.core.model.isNsfw
 import org.koitharu.kotatsu.core.nav.MangaIntent
@@ -30,6 +31,7 @@ import org.koitharu.kotatsu.core.prefs.ListMode
 import org.koitharu.kotatsu.core.prefs.TriStateOption
 import org.koitharu.kotatsu.core.ui.util.ReversibleAction
 import org.koitharu.kotatsu.core.ui.util.ReversibleHandle
+import org.koitharu.kotatsu.core.util.ext.MutableEventFlow
 import org.koitharu.kotatsu.core.util.ext.call
 import org.koitharu.kotatsu.core.util.ext.computeSize
 import org.koitharu.kotatsu.details.data.MangaDetails
@@ -46,6 +48,7 @@ import org.koitharu.kotatsu.discover.data.DiscoverDismissals
 import org.koitharu.kotatsu.discover.data.DismissedIndex
 import org.koitharu.kotatsu.discover.domain.MangaDismisser
 import org.koitharu.kotatsu.download.ui.worker.DownloadWorker
+import org.koitharu.kotatsu.favourites.domain.FavouritesRepository
 import org.koitharu.kotatsu.history.data.HistoryRepository
 import org.koitharu.kotatsu.list.domain.MangaListMapper
 import org.koitharu.kotatsu.list.ui.model.MangaListModel
@@ -83,6 +86,7 @@ class DetailsViewModel @Inject constructor(
     statsRepository: StatsRepository,
     private val dismisser: MangaDismisser,
     dismissals: DiscoverDismissals,
+    private val favouritesRepository: FavouritesRepository,
 ) : ChaptersPagesViewModel(
     settings = settings,
     interactor = interactor,
@@ -107,9 +111,12 @@ class DetailsViewModel @Inject constructor(
         }.withErrorHandling()
         .stateIn(viewModelScope + Dispatchers.Default, SharingStarted.Eagerly, null)
 
+    /** Quick favourite has no usable default category; carries the categories to choose from (empty: none exist). */
+    val onQuickFavouriteBlocked = MutableEventFlow<List<FavouriteCategory>>()
+
     val favouriteCategories = interactor.observeFavourite(mangaId)
         .withErrorHandling()
-        .stateIn(viewModelScope + Dispatchers.Default, SharingStarted.Eagerly, emptySet())
+        .stateIn(viewModelScope + Dispatchers.Default, SharingStarted.Eagerly, null)
 
     val isStatsAvailable = statsRepository.observeHasStats(mangaId)
         .withErrorHandling()
@@ -152,6 +159,20 @@ class DetailsViewModel @Inject constructor(
 
     val isScrobblingAvailable: Boolean
         get() = scrobblers.any { it.isEnabled }
+
+    /** Adds the title to the default favourite category without asking; asks the screen when there is none. */
+    fun quickFavourite(defaultCategoryId: Long) {
+        launchJob(Dispatchers.Default) {
+            val manga = getMangaOrNull() ?: return@launchJob
+            val categories = favouritesRepository.observeCategories().firstOrNull().orEmpty()
+            val target = categories.firstOrNull { it.id == defaultCategoryId }
+            if (target == null) {
+                onQuickFavouriteBlocked.call(categories)
+            } else {
+                favouritesRepository.addToCategory(target.id, listOf(manga))
+            }
+        }
+    }
 
     val scrobblingInfo: StateFlow<List<ScrobblingInfo>> = interactor.observeScrobblingInfo(mangaId)
         .withErrorHandling()

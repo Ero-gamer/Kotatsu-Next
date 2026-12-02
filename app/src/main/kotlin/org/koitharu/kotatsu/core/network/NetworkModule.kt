@@ -92,6 +92,7 @@ interface NetworkModule {
                 addInterceptor(proxyProvider.configInterceptor)
                 addInterceptor(CloudFlareInterceptor())
                 addInterceptor(RateLimitInterceptor())
+                addInterceptor(HttpLogInterceptor())
                 if (BuildConfig.DEBUG) {
                     addInterceptor(CurlLoggingInterceptor())
                 }

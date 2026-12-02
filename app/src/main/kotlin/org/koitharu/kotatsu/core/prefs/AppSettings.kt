@@ -152,6 +152,42 @@ constructor(
     val isDescriptionExpanded: Boolean
         get() = !prefs.getBoolean(KEY_COLLAPSE_DESCRIPTION, true)
 
+    /** Toolbar button that returns to the main screen from screens opened on top of other screens. */
+    val isHomeButtonEnabled: Boolean
+        get() = prefs.getBoolean(KEY_HOME_BUTTON, true)
+
+    /** Offers a jump back to where the user was in a long list (history, favourites). */
+    var isListCheckpointEnabled: Boolean
+        get() = prefs.getBoolean(KEY_LIST_CHECKPOINT, true)
+        set(value) = prefs.edit { putBoolean(KEY_LIST_CHECKPOINT, value) }
+
+    fun getListCheckpoint(scope: String): String? = prefs.getString(KEY_LIST_CHECKPOINT + '_' + scope, null)
+
+    fun clearListCheckpoint(scope: String) {
+        prefs.edit { remove(KEY_LIST_CHECKPOINT + '_' + scope) }
+    }
+
+    fun setListCheckpoint(scope: String, value: String) {
+        prefs.edit { putString(KEY_LIST_CHECKPOINT + '_' + scope, value) }
+    }
+
+    /** The favourite chip on the details screen adds to [defaultFavouriteCategoryId] on tap; long press picks. */
+    val isQuickFavouriteEnabled: Boolean
+        get() = prefs.getBoolean(KEY_QUICK_FAVOURITE, false)
+
+    var defaultFavouriteCategoryId: Long
+        get() = try {
+            prefs.getLong(KEY_DEFAULT_FAVOURITE_CATEGORY, 0L)
+        } catch (_: ClassCastException) {
+            // Written as an Int by an older build or a restored backup
+            try {
+                prefs.getInt(KEY_DEFAULT_FAVOURITE_CATEGORY, 0).toLong()
+            } catch (_: ClassCastException) {
+                0L
+            }
+        }
+        set(value) = prefs.edit { putLong(KEY_DEFAULT_FAVOURITE_CATEGORY, value) }
+
     var historyListMode: ListMode
         get() = prefs.getEnumValue(KEY_LIST_MODE_HISTORY, listMode)
         set(value) = prefs.edit { putEnumValue(KEY_LIST_MODE_HISTORY, value) }
@@ -524,29 +560,38 @@ constructor(
     val isPagesNumbersEnabled: Boolean
         get() = prefs.getBoolean(KEY_PAGES_NUMBERS, false)
 
-    val isAnimatedImagesEnabled: Boolean
+    var isAnimatedImagesEnabled: Boolean
         get() = prefs.getBoolean(KEY_ANIMATED_IMAGES, true)
+        set(value) = prefs.edit { putBoolean(KEY_ANIMATED_IMAGES, value) }
 
     /** Animated covers play on the details screen (needs [isAnimatedImagesEnabled]; never in memory-saver mode). */
     val isDetailsCoverAnimated: Boolean
         get() = prefs.getBoolean(KEY_DETAILS_COVER_ANIMATED, false)
 
-    val isAnimatedAutoplay: Boolean
+    var isAnimatedAutoplay: Boolean
         get() = prefs.getBoolean(KEY_ANIMATED_AUTOPLAY, true)
+        set(value) = prefs.edit { putBoolean(KEY_ANIMATED_AUTOPLAY, value) }
 
-    val isAnimatedControls: Boolean
+    var isAnimatedControls: Boolean
         get() = prefs.getBoolean(KEY_ANIMATED_CONTROLS, true)
+        set(value) = prefs.edit { putBoolean(KEY_ANIMATED_CONTROLS, value) }
 
-    val isAnimatedAdvance: Boolean
+    var isAnimatedAdvance: Boolean
         get() = prefs.getBoolean(KEY_ANIMATED_ADVANCE, false)
+        set(value) = prefs.edit { putBoolean(KEY_ANIMATED_ADVANCE, value) }
 
     /** Default animation speed multiplier. */
-    val animatedSpeed: Float
+    var animatedSpeed: Float
         get() = prefs.getString(KEY_ANIMATED_SPEED, null)?.toFloatOrNull()?.coerceIn(0.25f, 4f) ?: 1f
+        // Stored the way the settings list stores its values ("1", "1.5"), so that list shows the right entry
+        set(value) = prefs.edit {
+            putString(KEY_ANIMATED_SPEED, if (value % 1f == 0f) value.toInt().toString() else value.toString())
+        }
 
     /** Loop override: -1 = as in the file, 0 = forever, N = N plays. */
-    val animatedLoops: Int
+    var animatedLoops: Int
         get() = prefs.getString(KEY_ANIMATED_LOOPS, null)?.toIntOrNull()?.coerceAtLeast(-1) ?: -1
+        set(value) = prefs.edit { putString(KEY_ANIMATED_LOOPS, value.toString()) }
 
     /** PNG page decoder: 0 = auto, 1 = system (Skia), 2 = native (Rust). */
     val pngDecoderMode: Int
@@ -1034,7 +1079,10 @@ constructor(
     fun getAllValues(): Map<String, *> = prefs.all
 
     /** Settings that make sense in a backup: [BACKUP_LOCAL_KEYS] belong to this device only. */
-    fun getBackupValues(): Map<String, *> = prefs.all.filterKeys { it !in BACKUP_LOCAL_KEYS }
+    fun getBackupValues(): Map<String, *> = prefs.all.filterKeys { !isDeviceLocalKey(it) }
+
+    // Per-list scroll positions are device state too: they point at rows of this device's lists
+    private fun isDeviceLocalKey(key: String) = key in BACKUP_LOCAL_KEYS || key.startsWith(KEY_LIST_CHECKPOINT + '_')
 
     /**
      * Replaces the settings with the imported ones. Device-bound keys ([BACKUP_LOCAL_KEYS]) are neither imported nor
@@ -1044,7 +1092,7 @@ constructor(
         val current = prefs.all
         val imported = HashMap<String, Any?>(m.size)
         for ((key, value) in m) {
-            if (key in BACKUP_LOCAL_KEYS) continue
+            if (isDeviceLocalKey(key)) continue
             imported[key] = if (value is Number) {
                 when (current[key]) {
                     is Float -> value.toFloat().takeIf { it.isFinite() } ?: value
@@ -1059,8 +1107,9 @@ constructor(
         prefs.edit {
             clear()
             putAll(normalizeImportedPreferences(imported))
-            for (key in BACKUP_LOCAL_KEYS) {
-                when (val v = current[key]) {
+            for ((key, v) in current) {
+                if (!isDeviceLocalKey(key)) continue
+                when (v) {
                     is Boolean -> putBoolean(key, v)
                     is Int -> putInt(key, v)
                     is Long -> putLong(key, v)
@@ -1394,6 +1443,10 @@ constructor(
         const val KEY_PARSERS_AUTO_UPDATE = "parsers_auto_update"
         const val KEY_QUICK_FILTER = "quick_filter"
         const val KEY_COLLAPSE_DESCRIPTION = "description_collapse"
+        const val KEY_QUICK_FAVOURITE = "quick_favourite"
+        const val KEY_HOME_BUTTON = "home_button"
+        const val KEY_LIST_CHECKPOINT = "list_checkpoint"
+        const val KEY_DEFAULT_FAVOURITE_CATEGORY = "default_favourite_category"
         const val KEY_BACKUP_TG_ENABLED = "backup_periodic_tg_enabled"
         const val KEY_BACKUP_TG_CHAT = "backup_periodic_tg_chat_id"
         const val KEY_MANGA_LIST_BADGES = "manga_list_badges"

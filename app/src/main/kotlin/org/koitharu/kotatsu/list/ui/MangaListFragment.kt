@@ -29,6 +29,7 @@ import org.koitharu.kotatsu.core.ui.BaseFragment
 import org.koitharu.kotatsu.core.ui.dialog.buildAlertDialog
 import org.koitharu.kotatsu.core.ui.list.FitHeightGridLayoutManager
 import org.koitharu.kotatsu.core.ui.list.FitHeightLinearLayoutManager
+import org.koitharu.kotatsu.core.ui.list.ListCheckpoint
 import org.koitharu.kotatsu.core.ui.list.ListSelectionController
 import org.koitharu.kotatsu.core.ui.list.PaginationScrollListener
 import org.koitharu.kotatsu.core.ui.list.fastscroll.FastScroller
@@ -49,6 +50,7 @@ import org.koitharu.kotatsu.list.ui.adapter.ListItemType
 import org.koitharu.kotatsu.list.ui.adapter.MangaListAdapter
 import org.koitharu.kotatsu.list.ui.adapter.MangaListListener
 import org.koitharu.kotatsu.list.ui.adapter.TypedListSpacingDecoration
+import org.koitharu.kotatsu.list.ui.model.EmptyState
 import org.koitharu.kotatsu.list.ui.model.ListHeader
 import org.koitharu.kotatsu.list.ui.model.ListModel
 import org.koitharu.kotatsu.list.ui.model.MangaListModel
@@ -83,6 +85,10 @@ abstract class MangaListFragment :
     open val isSwipeRefreshEnabled = true
 
     protected abstract val viewModel: MangaListViewModel
+
+    /** Key of the "jump back to where you were" memory of this list; null for lists that don't keep one. */
+    protected open val checkpointScope: String? = null
+    private var checkpoint: ListCheckpoint? = null
 
     protected val selectedItemsIds: Set<Long>
         get() = selectionController?.snapshot().orEmpty()
@@ -122,6 +128,11 @@ abstract class MangaListFragment :
             isEnabled = isSwipeRefreshEnabled
         }
         addMenuProvider(MangaListMenuProvider(this))
+        checkpointScope?.let { scope ->
+            checkpoint = ListCheckpoint(scope, settings).also {
+                it.attach(binding.recyclerView, ::onScrolledToEnd)
+            }
+        }
 
         viewModel.listMode.observe(viewLifecycleOwner, ::onListModeChanged)
         viewModel.gridScale.observe(viewLifecycleOwner, ::onGridScaleChanged)
@@ -144,7 +155,19 @@ abstract class MangaListFragment :
         return insets.consumeAll(typeMask)
     }
 
+    override fun onResume() {
+        super.onResume()
+        checkpoint?.onResume()
+    }
+
+    override fun onPause() {
+        checkpoint?.onPause()
+        super.onPause()
+    }
+
     override fun onDestroyView() {
+        checkpoint?.detach()
+        checkpoint = null
         listAdapter = null
         paginationListener = null
         selectionController = null
@@ -181,12 +204,24 @@ abstract class MangaListFragment :
     @CallSuper
     override fun onRefresh() {
         requireViewBinding().swipeRefreshLayout.isRefreshing = true
+        // Refresh can reset pagination, so explicitly end selection before replacing the results.
+        selectionController?.clear()
         viewModel.onRefresh()
     }
 
     private suspend fun onListChanged(list: List<ListModel>) {
         listAdapter?.emit(list)
+        checkpoint?.onContentChanged(list)
         spanSizeLookup.invalidateCache()
+        // Selected titles that left the list (removed elsewhere, filtered out) must not stay selected.
+        // Keep selection through loading/error placeholders, but prune it when the result is confirmed empty.
+        selectionController?.let { controller ->
+            val ids = HashSet<Long>()
+            for (item in list) {
+                if (item is MangaListModel) ids.add(item.id)
+            }
+            if (ids.isNotEmpty() || list.any { it is EmptyState }) controller.retainAll(ids)
+        }
         viewBinding?.recyclerView?.let {
             paginationListener?.postInvalidate(it)
         }

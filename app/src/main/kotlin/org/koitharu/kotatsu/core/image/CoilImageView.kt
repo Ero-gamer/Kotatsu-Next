@@ -142,9 +142,13 @@ constructor(
             .build(),
     )
 
+    /**
+     * The page itself. The preview is dropped on purpose: [MangaPageFetcher] loads the preview first when there is
+     * one, which showed a small static thumbnail instead of the (animated) page.
+     */
     open fun setImageAsync(page: ReaderPage) = enqueueRequest(
         newRequestBuilder()
-            .data(page.toMangaPage())
+            .data(page.toMangaPage().copy(preview = null))
             .mangaSourceExtra(page.source)
             .build(),
     )

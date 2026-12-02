@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
+import androidx.annotation.StringRes
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
@@ -12,6 +13,7 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.activityViewModels
 import androidx.transition.TransitionManager
 import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.launchIn
@@ -119,6 +121,7 @@ class ReaderConfigSheet :
         binding.switchDoubleFoldable.setOnCheckedChangeListener(this)
         binding.switchDoubleCoverPage.setOnCheckedChangeListener(this)
         binding.sliderDoubleSensitivity.addOnChangeListener(this)
+        bindAnimatedControls(binding)
 
         viewModel.isBookmarkAdded.observe(viewLifecycleOwner) {
             binding.buttonBookmark.setText(if (it) R.string.bookmark_remove else R.string.bookmark_add)
@@ -185,6 +188,10 @@ class ReaderConfigSheet :
                 router.openColorFilterConfig(manga, page)
             }
 
+            R.id.button_animated_speed -> showSpeedChoice()
+
+            R.id.button_animated_loops -> showLoopsChoice()
+
             R.id.button_image_server -> viewLifecycleScope.launch {
                 if (imageServerDelegate.showDialog(v.context)) {
                     bindImageServerTitle()
@@ -195,8 +202,74 @@ class ReaderConfigSheet :
         }
     }
 
+    /** Animation playback options live here, next to the page, instead of only deep in the settings. */
+    private fun bindAnimatedControls(binding: SheetReaderConfigBinding) {
+        binding.switchAnimatedEnabled.isChecked = settings.isAnimatedImagesEnabled
+        binding.switchAnimatedAutoplay.isChecked = settings.isAnimatedAutoplay
+        binding.switchAnimatedControls.isChecked = settings.isAnimatedControls
+        binding.switchAnimatedAdvance.isChecked = settings.isAnimatedAdvance
+        updateAnimatedEnabled(binding)
+        binding.switchAnimatedEnabled.setOnCheckedChangeListener(this)
+        binding.switchAnimatedAutoplay.setOnCheckedChangeListener(this)
+        binding.switchAnimatedControls.setOnCheckedChangeListener(this)
+        binding.switchAnimatedAdvance.setOnCheckedChangeListener(this)
+        binding.buttonAnimatedSpeed.setOnClickListener(this)
+        binding.buttonAnimatedLoops.setOnClickListener(this)
+    }
+
+    private fun updateAnimatedEnabled(binding: SheetReaderConfigBinding) {
+        val enabled = settings.isAnimatedImagesEnabled
+        binding.switchAnimatedAutoplay.isEnabled = enabled
+        binding.switchAnimatedControls.isEnabled = enabled
+        binding.switchAnimatedAdvance.isEnabled = enabled
+        binding.buttonAnimatedSpeed.isEnabled = enabled
+        binding.buttonAnimatedLoops.isEnabled = enabled
+    }
+
+    private fun showChoice(@StringRes title: Int, entries: Array<String>, checked: Int, onPicked: (Int) -> Unit) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(title)
+            .setSingleChoiceItems(entries, checked) { dialog, which ->
+                onPicked(which)
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showSpeedChoice() {
+        val values = resources.getStringArray(R.array.animated_speed_values)
+        val current = settings.animatedSpeed
+        showChoice(
+            R.string.animated_speed,
+            resources.getStringArray(R.array.animated_speed_entries),
+            values.indexOfFirst { it.toFloat() == current },
+        ) { settings.animatedSpeed = values[it].toFloat() }
+    }
+
+    private fun showLoopsChoice() {
+        val values = resources.getStringArray(R.array.animated_loops_values)
+        val current = settings.animatedLoops
+        showChoice(
+            R.string.animated_loops,
+            resources.getStringArray(R.array.animated_loops_entries),
+            values.indexOfFirst { it.toInt() == current },
+        ) { settings.animatedLoops = values[it].toInt() }
+    }
+
     override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
         when (buttonView.id) {
+            R.id.switch_animated_enabled -> {
+                settings.isAnimatedImagesEnabled = isChecked
+                viewBinding?.let { updateAnimatedEnabled(it) }
+            }
+
+            R.id.switch_animated_autoplay -> settings.isAnimatedAutoplay = isChecked
+
+            R.id.switch_animated_controls -> settings.isAnimatedControls = isChecked
+
+            R.id.switch_animated_advance -> settings.isAnimatedAdvance = isChecked
+
             R.id.switch_screen_lock_rotation -> {
                 orientationHelper.isLocked = isChecked
             }

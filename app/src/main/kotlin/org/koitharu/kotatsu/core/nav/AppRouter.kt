@@ -580,7 +580,9 @@ class AppRouter private constructor(
     }
 
     fun showImageInfoSheet() {
-        ImageInfoSheet().showDistinct()
+        // On the activity: from the reader's options sheet this router sits on the sheet's child manager, and the
+        // sheet is dismissed right after, which took the info sheet down with it
+        ImageInfoSheet().showDistinct(getActivityFragmentManager())
     }
 
     fun showWelcomeSheet() {
@@ -720,6 +722,12 @@ class AppRouter private constructor(
         startActivity(Intent(contextOrNull() ?: return, activityClass))
     }
 
+    private fun getActivityFragmentManager(): FragmentManager? = runCatching {
+        (activity ?: fragment?.activity)?.supportFragmentManager
+    }.onFailure { exception ->
+        exception.printStackTraceDebug()
+    }.getOrNull()
+
     private fun getFragmentManager(): FragmentManager? = runCatching {
         fragment?.childFragmentManager ?: activity?.supportFragmentManager
     }.onFailure { exception ->
@@ -756,8 +764,10 @@ class AppRouter private constructor(
 
     private fun getLifecycleOwner(): LifecycleOwner? = activity ?: fragment?.viewLifecycleOwner
 
-    private fun DialogFragment.showDistinct(): Boolean {
-        val fm = this@AppRouter.getFragmentManager() ?: return false
+    private fun DialogFragment.showDistinct(
+        fragmentManager: FragmentManager? = this@AppRouter.getFragmentManager(),
+    ): Boolean {
+        val fm = fragmentManager ?: return false
         val tag = javaClass.fragmentTag()
         val existing = fm.findFragmentByTag(tag) as? DialogFragment?
         if (existing != null && existing.isVisible && existing.arguments == this.arguments) {

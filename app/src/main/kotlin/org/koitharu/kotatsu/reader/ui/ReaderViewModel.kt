@@ -228,6 +228,13 @@ class ReaderViewModel @Inject constructor(
     /** This manga's border crop for the current reading style: `null` follows the global setting. */
     fun getCropOverride(): Boolean? = readerSettingsProducer.value.cropOverrides.forMode(isWebtoonMode())
 
+    /** Whether the global setting crops the current reading style. */
+    fun isCropGloballyEnabled(): Boolean = appSettings.isPagesCropEnabled(
+        if (isWebtoonMode()) ReaderMode.WEBTOON else ReaderMode.STANDARD,
+    )
+
+    fun isWebtoonReading(): Boolean = isWebtoonMode()
+
     fun setCropOverride(isEnabled: Boolean?) {
         val manga = getMangaOrNull() ?: return
         val isWebtoon = isWebtoonMode()
@@ -235,6 +242,8 @@ class ReaderViewModel @Inject constructor(
             dataRepository.setCropOverride(manga, isWebtoon, isEnabled)
         }
     }
+
+    private val appSettings: AppSettings = settings
 
     private fun isWebtoonMode() = readerMode.value == ReaderMode.WEBTOON
 
@@ -728,8 +737,10 @@ class ReaderViewModel @Inject constructor(
     }
 
     private fun <T> List<T>.trySublist(fromIndex: Int, toIndex: Int): List<T> {
-        val fromIndexBounded = fromIndex.coerceAtMost(lastIndex)
-        val toIndexBounded = toIndex.coerceIn(fromIndexBounded, lastIndex)
+        if (isEmpty()) return emptyList()
+        val fromIndexBounded = fromIndex.coerceIn(0, lastIndex)
+        // toIndex is exclusive: the last page is in range up to size
+        val toIndexBounded = toIndex.coerceIn(fromIndexBounded, size)
         return if (fromIndexBounded == toIndexBounded) {
             emptyList()
         } else {
