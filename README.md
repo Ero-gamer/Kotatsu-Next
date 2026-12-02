@@ -7,7 +7,7 @@
 <br>
 
 <div align="center">
-  <img src="docs/assets/typing.svg" alt="Kotatsu Next - Your manga universe, FOSS &amp; free - 11200+ sources, no ads, Material You" width="640" height="64" />
+  <img src="docs/assets/typing.svg" alt="Kotatsu Next - Your manga universe, FOSS &amp; free - +800 sources, no ads, Material You" width="640" height="64" />
 </div>
 
 <br>
