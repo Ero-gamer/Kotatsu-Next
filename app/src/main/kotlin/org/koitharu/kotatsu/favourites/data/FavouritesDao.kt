@@ -25,11 +25,11 @@ import org.koitharu.kotatsu.core.db.sourceCondition
 import org.koitharu.kotatsu.core.parser.bundle.ActiveParsers
 import org.koitharu.kotatsu.favourites.domain.model.Cover
 import org.koitharu.kotatsu.history.data.HistoryEntity
-import org.koitharu.kotatsu.tracker.data.TrackEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.domain.ListSortOrder
 import org.koitharu.kotatsu.list.domain.ReadingProgress.Companion.PROGRESS_COMPLETED
 import org.koitharu.kotatsu.search.domain.ScreenFilterLog
+import org.koitharu.kotatsu.tracker.data.TrackEntity
 
 @Dao
 abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
