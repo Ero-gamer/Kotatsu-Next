@@ -1519,4 +1519,6 @@
     <string name="log_mark">Add marker</string>
     <string name="log_marked">Marker added</string>
     <string name="log_not_started">The logger is stopped. Start it to record.</string>
+    <string name="ds_ui">Alternative screen layouts</string>
+    <string name="ds_ui_summary">Switches every screen that has an alternative layout (currently the color correction screen with pinned previews). Off keeps the default look.</string>
 </resources>

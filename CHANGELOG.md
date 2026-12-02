@@ -7,6 +7,10 @@ marked "device test" still need a run on a real phone.
 
 ## Unreleased (2026-11)
 
+### Added (alternative layouts)
+- **Appearance > Alternative screen layouts** (off by default): one master switch for screens that have an alternative layout. First one: the color correction screen keeps both previews pinned at the top while the controls scroll under them (portrait; landscape is unchanged). Switching it off returns every screen to the default layout. Device test needed.
+- With it on, sensitive tags (list in `res/raw/tags_warnlist`) get a warning-coloured chip in manga lists.
+
 ### Fixed (logger and reader review pass)
 - **Logger**: redactor no longer masks words that merely contain "token"/"session"; the settings screen refreshes the
   Start/Stop state every second (auto-pause); logcat capture starts at "now" instead of replaying 300 old lines;
@@ -15,6 +19,7 @@ marked "device test" still need a run on a real phone.
   layout wait uses the next draw pass; AVIF/JXL no longer skipped by the WebP size gate.
 - **Database**: deleting a favourite no longer rewrites the deletion time of already-deleted rows.
 - Details menu refreshes when reading history appears ("Not interested" hides at once).
+- Logger redacts `user:password@` in URLs; filtered Updates and History lists refresh when favourites, tags, downloads or new-chapter counts change; checked ids are pruned while a context popup is open; log rows have a 24dp minimum height.
 - Source request timing uses a monotonic clock. Removed the duplicate "Animated images" title in the reader sheet.
 - SSIV bumped to 1d1e669223 (trim before logging on GPU out-of-memory; sink contract documented).
 

@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.core.log
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LogRedactorTest {
@@ -41,6 +42,14 @@ class LogRedactorTest {
         val out = LogRedactor.redact("Cookie: sid=zzz; a=b\nAuthorization: Bearer qqq")
         assertFalse(out.contains("zzz"))
         assertFalse(out.contains("qqq"))
+    }
+
+    @Test
+    fun masksUrlUserInfo() {
+        val out = LogRedactor.redact("GET https://bob:hunter2@example.org/page/1.jpg failed")
+        assertFalse(out.contains("hunter2"))
+        assertFalse(out.contains("bob"))
+        assertTrue(out.contains("example.org/page/1.jpg"))
     }
 
     @Test

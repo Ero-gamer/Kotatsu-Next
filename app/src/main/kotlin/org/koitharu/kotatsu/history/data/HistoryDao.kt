@@ -24,7 +24,9 @@ import org.koitharu.kotatsu.favourites.data.FavouriteEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.domain.ListSortOrder
 import org.koitharu.kotatsu.list.domain.ReadingProgress.Companion.PROGRESS_COMPLETED
+import org.koitharu.kotatsu.local.data.index.LocalMangaIndexEntity
 import org.koitharu.kotatsu.search.domain.ScreenFilterLog
+import org.koitharu.kotatsu.tracker.data.TrackEntity
 
 @Dao
 abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
@@ -248,8 +250,8 @@ abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
     protected abstract suspend fun setDeletedAtNotFavorite(deletedAt: Long)
 
     @Transaction
-    // Also watches what a filter can read (favourites, tags), so the filtered list updates when those change
-    @RawQuery(observedEntities = [HistoryEntity::class, MangaEntity::class, MangaTagsEntity::class, TagEntity::class, FavouriteEntity::class, FavouriteCategoryEntity::class])
+    // Also watches what a filter can read (favourites, tags, new chapters, downloads), so the filtered list updates when those change
+    @RawQuery(observedEntities = [HistoryEntity::class, MangaEntity::class, MangaTagsEntity::class, TagEntity::class, FavouriteEntity::class, FavouriteCategoryEntity::class, TrackEntity::class, LocalMangaIndexEntity::class])
     protected abstract fun observeAllImpl(query: SupportSQLiteQuery): Flow<List<HistoryWithManga>>
 
     override fun getCondition(option: ListFilterOption): String? = when (option) {
