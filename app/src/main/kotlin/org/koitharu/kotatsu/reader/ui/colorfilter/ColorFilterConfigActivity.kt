@@ -29,7 +29,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.LabelFormatter
 import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -56,6 +55,7 @@ import org.koitharu.kotatsu.reader.domain.PageStats
 import org.koitharu.kotatsu.reader.domain.PageStatsEngine
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
 import org.koitharu.kotatsu.reader.domain.applyOverlay
+import javax.inject.Inject
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
