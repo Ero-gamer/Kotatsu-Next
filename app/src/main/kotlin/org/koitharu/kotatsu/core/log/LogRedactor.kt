@@ -7,7 +7,7 @@ internal object LogRedactor {
 
     // Also mask a quoted value cut off before its closing quote.
     private val SECRET_PAIR = Regex(
-        """(?i)\b(access_token|refresh_token|auth_token|csrf_token|user_token|token|api[_-]?key|password|passwd|secret|cf_clearance|sessionid|session|sig|signature)(["']?\s*[:=]\s*)""" +
+        """(?i)(?<![A-Za-z0-9])(access_token|refresh_token|auth_token|csrf_token|user_token|token|api[_-]?key|password|passwd|secret|cf_clearance|sessionid|session|sig|signature|proxy-authorization|authorization|set-cookie|cookie)(["']?\s*[:=]\s*)""" +
             """("(?:\\.|[^"\\\r\n])*+"|'(?:\\.|[^'\\\r\n])*+'|["'][^\r\n]*|[^\s&;,"']+)""",
     )
 

@@ -78,7 +78,8 @@ class ListSelectionController(
 
     override fun saveState(): Bundle {
         val bundle = Bundle(1)
-        bundle.putLongArray(KEY_SELECTION, peekCheckedIds().toLongArray())
+        // Not the temporary context-popup focus: after recreation it would start a selection with no popup
+        bundle.putLongArray(KEY_SELECTION, decoration.checkedItemsIds.toLongArray())
         return bundle
     }
 

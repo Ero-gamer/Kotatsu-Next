@@ -16,8 +16,8 @@ class LogRedactorTest {
     @Test
     fun masksCompleteCredentialKeysInQueries() {
         assertEquals(
-            "?auth_token=***&csrf_token=***&user_token=***&access_token=***&token=***&other_user_token=visible",
-            LogRedactor.redact("?auth_token=a&csrf_token=b&user_token=c&access_token=d&token=e&other_user_token=visible"),
+            "?auth_token=***&csrf_token=***&user_token=***&access_token=***&token=***&other_user_token=***&client_secret=***&x_api_key=***",
+            LogRedactor.redact("?auth_token=a&csrf_token=b&user_token=c&access_token=d&token=e&other_user_token=f&client_secret=g&x_api_key=h"),
         )
     }
 

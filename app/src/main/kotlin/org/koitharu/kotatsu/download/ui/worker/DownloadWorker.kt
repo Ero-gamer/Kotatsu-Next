@@ -247,14 +247,15 @@ class DownloadWorker @AssistedInject constructor(
         val chaptersToSkip = excludedIds.toMutableSet()
         val pausingReceiver = PausingReceiver(id, PausingHandle.current())
         mangaLock.withLock(manga) {
+            // Resolved before the receiver is registered: a missing storage throws, and nothing would unregister it
+            val destination = localMangaRepository.getOutputDir(manga, task.destination)
+            checkNotNull(destination) { applicationContext.getString(R.string.cannot_find_available_storage) }
             ContextCompat.registerReceiver(
                 applicationContext,
                 pausingReceiver,
                 PausingReceiver.createIntentFilter(id),
                 ContextCompat.RECEIVER_NOT_EXPORTED,
             )
-            val destination = localMangaRepository.getOutputDir(manga, task.destination)
-            checkNotNull(destination) { applicationContext.getString(R.string.cannot_find_available_storage) }
             val tempFiles = ConcurrentLinkedQueue<File>()
             val prefetchScope = CoroutineScope(currentCoroutineContext() + SupervisorJob(currentCoroutineContext()[Job]))
             val prefetchedPages = HashMap<Long, Deferred<List<MangaPage>?>>()

@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.reader.ui.pager
 
 import android.os.Bundle
 import android.view.View
+import android.view.ViewTreeObserver
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.fragment.app.activityViewModels
@@ -84,24 +85,20 @@ abstract class BaseReaderFragment<B : ViewBinding> :
         if (isLaidOut && !isLayoutRequested) return
         withTimeoutOrNull(LAYOUT_WAIT_MS) {
             suspendCancellableCoroutine<Unit> { cont ->
-                val listener = object : View.OnLayoutChangeListener {
-                    override fun onLayoutChange(
-                        v: View,
-                        left: Int,
-                        top: Int,
-                        right: Int,
-                        bottom: Int,
-                        oldLeft: Int,
-                        oldTop: Int,
-                        oldRight: Int,
-                        oldBottom: Int,
-                    ) {
-                        v.removeOnLayoutChangeListener(this)
+                // A layout listener fires only when this view's own bounds change, not when its children move:
+                // the next frame to be drawn has been laid out
+                val observer = viewTreeObserver
+                val listener = object : ViewTreeObserver.OnPreDrawListener {
+                    override fun onPreDraw(): Boolean {
+                        if (viewTreeObserver.isAlive) viewTreeObserver.removeOnPreDrawListener(this)
                         if (cont.isActive) cont.resume(Unit)
+                        return true
                     }
                 }
-                addOnLayoutChangeListener(listener)
-                cont.invokeOnCancellation { removeOnLayoutChangeListener(listener) }
+                observer.addOnPreDrawListener(listener)
+                cont.invokeOnCancellation {
+                    if (observer.isAlive) observer.removeOnPreDrawListener(listener)
+                }
             }
         }
     }

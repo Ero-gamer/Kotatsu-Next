@@ -269,14 +269,6 @@
                 android:text="@string/crop_borders"
                 app:drawableStartCompat="@drawable/ic_crop" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/margin_normal"
-                android:layout_marginTop="@dimen/margin_normal"
-                android:text="@string/animated_images"
-                android:textAppearance="?textAppearanceTitleSmall" />
-
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switch_animated_enabled"
                 android:layout_width="match_parent"

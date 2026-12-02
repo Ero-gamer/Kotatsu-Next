@@ -7,6 +7,16 @@ marked "device test" still need a run on a real phone.
 
 ## Unreleased (2026-11)
 
+### Fixed (logger and reader review pass)
+- **Logger**: redactor no longer masks words that merely contain "token"/"session"; the settings screen refreshes the
+  Start/Stop state every second (auto-pause); logcat capture starts at "now" instead of replaying 300 old lines;
+  the viewer re-reads files only when the log changed; low-contrast warning colour in light theme.
+- **Reader**: page list slicing off-by-one at the last page; a converted page stays marked converted after a reload;
+  layout wait uses the next draw pass; AVIF/JXL no longer skipped by the WebP size gate.
+- **Database**: deleting a favourite no longer rewrites the deletion time of already-deleted rows.
+- Source request timing uses a monotonic clock. Removed the duplicate "Animated images" title in the reader sheet.
+- SSIV bumped to 1d1e669223 (trim before logging on GPU out-of-memory; sink contract documented).
+
 ### Added
 - **Logger** (Settings > Debug > Logger, debug and nightly builds), built on the Kermit logging library (dispatch,
   rolling file writer, logcat writer): an in-app log for bug reports that needs no root or adb. It is off until you tap "Start logging" and is off again after every app start; while stopped it

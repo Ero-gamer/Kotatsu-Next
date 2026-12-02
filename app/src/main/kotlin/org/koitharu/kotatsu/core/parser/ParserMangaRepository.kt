@@ -113,13 +113,13 @@ class ParserMangaRepository(
     private suspend inline fun <T> traced(op: String, block: () -> T): T {
         if (!AppLog.isLoggable(AppLog.WARN, "source")) return block()
         val name = source.name
-        val start = System.currentTimeMillis()
+        val start = System.nanoTime()
         try {
-            return block().also { AppLog.d("source") { "$name $op ok ${System.currentTimeMillis() - start} ms" } }
+            return block().also { AppLog.d("source") { "$name $op ok ${(System.nanoTime() - start) / 1_000_000} ms" } }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {
-            AppLog.w("source", "$name $op failed after ${System.currentTimeMillis() - start} ms", e)
+            AppLog.w("source", "$name $op failed after ${(System.nanoTime() - start) / 1_000_000} ms", e)
             throw e
         }
     }

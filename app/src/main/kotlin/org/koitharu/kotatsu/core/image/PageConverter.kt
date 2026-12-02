@@ -93,6 +93,8 @@ object PageConverter {
      * practically never shrinks, so it is skipped before decoding and encoding it for minutes.
      */
     private fun isAlreadyTiny(source: File, info: ImageInfo, target: WebpTarget): Boolean {
+        // AVIF / JXL are slow to region-decode: a WebP is worth it however small the file already is
+        if (info.format == ImageFormat.AVIF || info.format == ImageFormat.JXL) return false
         val pixels = info.width.toLong() * info.height
         if (pixels <= 0L) return false
         val bytesPerPixel = source.length().toDouble() / pixels

@@ -147,7 +147,13 @@ class PageViewModel(
                 else -> false
             }
             if (!isUnchanged) {
-                present(uri, visibility, isConverted = false)
+                // A page that was converted stays marked, or a later decode error would convert it again
+                val converted = when (val current = state.value) {
+                    is PageState.Shown -> current.isConverted
+                    is PageState.Loaded -> current.isConverted
+                    else -> false
+                }
+                present(uri, visibility, isConverted = converted)
             }
         }
     }

@@ -163,6 +163,10 @@ constructor(
 
     fun getListCheckpoint(scope: String): String? = prefs.getString(KEY_LIST_CHECKPOINT + '_' + scope, null)
 
+    fun clearListCheckpoint(scope: String) {
+        prefs.edit { remove(KEY_LIST_CHECKPOINT + '_' + scope) }
+    }
+
     fun setListCheckpoint(scope: String, value: String) {
         prefs.edit { putString(KEY_LIST_CHECKPOINT + '_' + scope, value) }
     }
@@ -172,7 +176,16 @@ constructor(
         get() = prefs.getBoolean(KEY_QUICK_FAVOURITE, false)
 
     var defaultFavouriteCategoryId: Long
-        get() = prefs.getLong(KEY_DEFAULT_FAVOURITE_CATEGORY, 0L)
+        get() = try {
+            prefs.getLong(KEY_DEFAULT_FAVOURITE_CATEGORY, 0L)
+        } catch (_: ClassCastException) {
+            // Written as an Int by an older build or a restored backup
+            try {
+                prefs.getInt(KEY_DEFAULT_FAVOURITE_CATEGORY, 0).toLong()
+            } catch (_: ClassCastException) {
+                0L
+            }
+        }
         set(value) = prefs.edit { putLong(KEY_DEFAULT_FAVOURITE_CATEGORY, value) }
 
     var historyListMode: ListMode
