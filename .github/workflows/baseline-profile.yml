@@ -1,0 +1,69 @@
+name: Baseline profile
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "logger-ci" ]
+    paths: [ ".github/workflows/baseline-profile.yml", ".github/scripts/baseline-profile.sh" ]
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          java-version: '21.0.13+9.0.LTS'
+          distribution: 'temurin'
+          cache: 'gradle'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build unminified release (CI copy only, nothing is committed)
+        run: |
+          sed -i 's/isMinifyEnabled = true/isMinifyEnabled = false/; s/isShrinkResources = true/isShrinkResources = false/' app/build.gradle.kts
+          sed -i 's/val appAbis = listOf("armeabi-v7a", "arm64-v8a")/val appAbis = listOf("armeabi-v7a", "arm64-v8a", "x86_64")/' app/build.gradle.kts
+          ./gradlew assembleRelease --no-daemon -Pssiv.rust=false
+          keytool -genkeypair -keystore /tmp/p.jks -storepass android -keypass android -alias k -dname CN=x -keyalg RSA -validity 2
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          for f in app/build/outputs/apk/release/*-unsigned.apk; do
+            "$ANDROID_HOME/build-tools/$BT/apksigner" sign --ks /tmp/p.jks --ks-pass pass:android --out "${f%-unsigned.apk}.apk" "$f"
+            rm "$f"
+          done
+          ls -l app/build/outputs/apk/release
+      - name: Collect profile
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/scripts/baseline-profile.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: profile-out
+          path: profile-out
+
+  verify-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          java-version: '21.0.13+9.0.LTS'
+          distribution: 'temurin'
+          cache: 'gradle'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Minified release build (R8 + baseline profile)
+        run: ./gradlew assembleRelease --no-daemon -Pssiv.rust=false

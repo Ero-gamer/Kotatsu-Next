@@ -1,6 +1,8 @@
 //! WebP encoder on top of the vendored libwebp 1.6.0 (see `build.rs`, `src/webp_shim.c`).
 //!
 //! Defaults favour quality over speed: encoder `method` 6 (slowest / smallest), SharpYUV for lossy
+//! (large images drop to a faster effort, see [`tuned_for_size`]: a 2.5 Mpx strip at the slowest effort takes minutes
+//! on a weak phone, which made tall-image splitting look hung)
 //! (no chroma bleeding / washed-out colors), lossless effort 100, lossless alpha, best alpha
 //! filtering and a worker thread. Pixel input is straight (non-premultiplied) RGBA.
 
@@ -102,6 +104,34 @@ extern "C" {
     ) -> c_int;
 }
 
+/// Above this many pixels the encoder effort is lowered (about 1.5 Mpx, a 720 x 2100 strip).
+const FAST_ABOVE_PIXELS: u64 = 1_500_000;
+
+/// Above this many pixels the effort drops once more.
+const FASTER_ABOVE_PIXELS: u64 = 8_000_000;
+
+/// `params` with the effort lowered for big images: method 4 and one pass (libwebp's own defaults) are several
+/// times faster than method 6 with 10 passes for a few percent larger files; lossless effort 60 likewise.
+/// Small images keep the settings as given.
+pub fn tuned_for_size(params: &WebpParams, width: u32, height: u32) -> WebpParams {
+    let pixels = width as u64 * height as u64;
+    let mut tuned = *params;
+    if pixels > FAST_ABOVE_PIXELS {
+        tuned.method = tuned.method.min(4);
+        tuned.pass = tuned.pass.min(1);
+        if tuned.lossless != 0 {
+            tuned.quality = tuned.quality.min(60.0);
+        }
+    }
+    if pixels > FASTER_ABOVE_PIXELS {
+        tuned.method = tuned.method.min(2);
+        if tuned.lossless != 0 {
+            tuned.quality = tuned.quality.min(40.0);
+        }
+    }
+    tuned
+}
+
 /// Encodes straight RGBA (`stride` bytes per row) to a WebP file.
 #[cfg(feature = "webp")]
 pub fn encode_rgba(
@@ -123,6 +153,7 @@ pub fn encode_rgba(
     if stride < row || rgba.len() < needed || stride > c_int::MAX as usize {
         return Err(Error::new("pixel buffer too small"));
     }
+    let params = &tuned_for_size(params, width, height);
     let mut out: *mut u8 = std::ptr::null_mut();
     let mut out_size: usize = 0;
     // SAFETY: `rgba` holds at least `needed` bytes (checked above), `params` is a valid repr(C)

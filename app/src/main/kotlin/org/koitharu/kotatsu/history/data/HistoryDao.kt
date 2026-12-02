@@ -14,13 +14,19 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 import org.koitharu.kotatsu.core.db.MangaQueryBuilder
 import org.koitharu.kotatsu.core.db.TABLE_HISTORY
+import org.koitharu.kotatsu.core.db.entity.MangaEntity
+import org.koitharu.kotatsu.core.db.entity.MangaTagsEntity
 import org.koitharu.kotatsu.core.db.entity.MangaWithTags
 import org.koitharu.kotatsu.core.db.entity.TagEntity
 import org.koitharu.kotatsu.core.db.sourceCondition
+import org.koitharu.kotatsu.favourites.data.FavouriteCategoryEntity
+import org.koitharu.kotatsu.favourites.data.FavouriteEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.domain.ListSortOrder
 import org.koitharu.kotatsu.list.domain.ReadingProgress.Companion.PROGRESS_COMPLETED
+import org.koitharu.kotatsu.local.data.index.LocalMangaIndexEntity
 import org.koitharu.kotatsu.search.domain.ScreenFilterLog
+import org.koitharu.kotatsu.tracker.data.TrackEntity
 
 @Dao
 abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
@@ -133,7 +139,7 @@ abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
     abstract suspend fun findAllIds(): LongArray
 
     @Query(
-        "SELECT manga.source AS count FROM history LEFT JOIN manga ON manga.manga_id = history.manga_id GROUP BY manga.source ORDER BY COUNT(manga.source) DESC LIMIT :limit",
+        "SELECT manga.source AS count FROM history LEFT JOIN manga ON manga.manga_id = history.manga_id WHERE history.deleted_at = 0 GROUP BY manga.source ORDER BY COUNT(manga.source) DESC LIMIT :limit",
     )
     abstract suspend fun findPopularSources(limit: Int): List<String>
 
@@ -239,19 +245,20 @@ abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
     )
 
     @Query(
-        "UPDATE history SET deleted_at = :deletedAt WHERE deleted_at = 0 AND NOT EXISTS(SELECT * FROM favourites WHERE history.manga_id = favourites.manga_id)",
+        "UPDATE history SET deleted_at = :deletedAt WHERE deleted_at = 0 AND NOT EXISTS(SELECT * FROM favourites WHERE history.manga_id = favourites.manga_id AND favourites.deleted_at = 0 AND EXISTS(SELECT 1 FROM favourite_categories WHERE favourite_categories.category_id = favourites.category_id AND favourite_categories.deleted_at = 0))",
     )
     protected abstract suspend fun setDeletedAtNotFavorite(deletedAt: Long)
 
     @Transaction
-    @RawQuery(observedEntities = [HistoryEntity::class])
+    // Also watches what a filter can read (favourites, tags, new chapters, downloads), so the filtered list updates when those change
+    @RawQuery(observedEntities = [HistoryEntity::class, MangaEntity::class, MangaTagsEntity::class, TagEntity::class, FavouriteEntity::class, FavouriteCategoryEntity::class, TrackEntity::class, LocalMangaIndexEntity::class])
     protected abstract fun observeAllImpl(query: SupportSQLiteQuery): Flow<List<HistoryWithManga>>
 
     override fun getCondition(option: ListFilterOption): String? = when (option) {
-        is ListFilterOption.Favorite -> "EXISTS(SELECT * FROM favourites WHERE history.manga_id = favourites.manga_id AND category_id = ${option.category.id})"
+        is ListFilterOption.Favorite -> "EXISTS(SELECT * FROM favourites WHERE history.manga_id = favourites.manga_id AND category_id = ${option.category.id} AND favourites.deleted_at = 0)"
         ListFilterOption.Macro.COMPLETED -> "percent >= $PROGRESS_COMPLETED"
         ListFilterOption.Macro.NEW_CHAPTERS -> "(SELECT chapters_new FROM tracks WHERE tracks.manga_id = history.manga_id) > 0"
-        ListFilterOption.Macro.FAVORITE -> "EXISTS(SELECT * FROM favourites WHERE history.manga_id = favourites.manga_id)"
+        ListFilterOption.Macro.FAVORITE -> "EXISTS(SELECT * FROM favourites WHERE history.manga_id = favourites.manga_id AND favourites.deleted_at = 0)"
         ListFilterOption.Macro.NSFW -> "manga.nsfw = 1"
         is ListFilterOption.Tag -> "EXISTS(SELECT * FROM manga_tags WHERE history.manga_id = manga_tags.manga_id AND tag_id = ${option.tagId})"
         ListFilterOption.Downloaded -> "EXISTS(SELECT * FROM local_index WHERE local_index.manga_id = history.manga_id)"

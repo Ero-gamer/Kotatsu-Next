@@ -22,6 +22,7 @@ import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
@@ -56,7 +57,6 @@ import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.util.LocaleComparator
 import org.koitharu.kotatsu.core.util.ext.asArrayList
 import org.koitharu.kotatsu.core.util.ext.awaitUniqueWorkInfoByName
-import org.koitharu.kotatsu.core.util.ext.awaitWorkInfosByTag
 import org.koitharu.kotatsu.core.util.ext.checkNotificationPermission
 import org.koitharu.kotatsu.core.util.ext.flatten
 import org.koitharu.kotatsu.core.util.ext.getQuantityStringSafe
@@ -440,12 +440,15 @@ class SuggestionsWorker @AssistedInject constructor(
 
     @FloatRange(from = 0.0, to = 1.0)
     private fun computeRelevance(mangaTags: Set<MangaTag>, allTags: List<String>): Float {
-        val maxWeight = (allTags.size + allTags.size + 1 - mangaTags.size) * mangaTags.size / 2.0
+        // a manga can have more tags than the user's tag list: cap the count so maxWeight stays the real top score
+        val count = mangaTags.size.coerceAtMost(allTags.size)
+        val maxWeight = (allTags.size + allTags.size + 1 - count) * count / 2.0
+        if (maxWeight <= 0.0) return 0f
         val weight = mangaTags.sumOf { tag ->
             val index = allTags.inexactIndexOf(tag.title, TAG_EQ_THRESHOLD)
             if (index < 0) 0 else allTags.size - index
         }
-        return (weight / maxWeight).pow(2.0).toFloat()
+        return (weight / maxWeight).pow(2.0).toFloat().coerceIn(0f, 1f)
     }
 
     private fun Iterable<String>.inexactIndexOf(element: String, threshold: Float): Int {
@@ -485,9 +488,6 @@ class SuggestionsWorker @AssistedInject constructor(
             .any { !it.state.isFinished }
 
         suspend fun startNow() {
-            if (workManager.awaitWorkInfosByTag(TAG_ONESHOT).any { !it.state.isFinished }) {
-                return
-            }
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
@@ -496,7 +496,8 @@ class SuggestionsWorker @AssistedInject constructor(
                 .addTag(TAG_ONESHOT)
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                 .build()
-            workManager.enqueue(request).await()
+            // One unique name: two callers cannot both pass a check and start parallel workers
+            workManager.enqueueUniqueWork(TAG_ONESHOT, ExistingWorkPolicy.KEEP, request).await()
         }
 
         private fun createConstraints() = Constraints.Builder()

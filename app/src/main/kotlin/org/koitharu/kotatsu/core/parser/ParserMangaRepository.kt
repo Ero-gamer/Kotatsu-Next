@@ -7,6 +7,7 @@ import org.koitharu.kotatsu.core.cache.MemoryContentCache
 import org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException
 import org.koitharu.kotatsu.core.exceptions.InteractiveActionRequiredException
 import org.koitharu.kotatsu.core.exceptions.ProxyConfigException
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.prefs.SourceSettings
 import org.koitharu.kotatsu.parsers.MangaParser
 import org.koitharu.kotatsu.parsers.MangaParserAuthProvider
@@ -69,11 +70,13 @@ class ParserMangaRepository(
         order: SortOrder?,
         filter: MangaListFilter?,
     ): List<Manga> = withMirrors {
-        parser.getList(offset, order ?: defaultSortOrder, filter ?: MangaListFilter.EMPTY)
+        traced("list offset=$offset") {
+            parser.getList(offset, order ?: defaultSortOrder, filter ?: MangaListFilter.EMPTY)
+        }
     }
 
     override suspend fun getPagesImpl(chapter: MangaChapter): List<MangaPage> = withMirrors {
-        parser.getPages(chapter)
+        traced("pages chapter=${chapter.id}") { parser.getPages(chapter) }
     }
 
     override suspend fun getPageUrl(page: MangaPage): String = withMirrors {
@@ -91,7 +94,7 @@ class ParserMangaRepository(
     override suspend fun getRelatedMangaImpl(seed: Manga): List<Manga> = parser.getRelatedManga(seed)
 
     override suspend fun getDetailsImpl(manga: Manga): Manga = withMirrors {
-        parser.getDetails(manga)
+        traced("details manga=${manga.id}") { parser.getDetails(manga) }
     }
 
     fun getAuthProvider(): MangaParserAuthProvider? = parser.authorizationProvider
@@ -105,6 +108,21 @@ class ParserMangaRepository(
     fun isSlowdownEnabled(): Boolean = getConfig().isSlowdownEnabled
 
     fun getConfig() = parser.config as SourceSettings
+
+    /** Logs source calls (tag `source`) with their duration while the logger runs; free otherwise. */
+    private suspend inline fun <T> traced(op: String, block: () -> T): T {
+        if (!AppLog.isLoggable(AppLog.WARN, "source")) return block()
+        val name = source.name
+        val start = System.nanoTime()
+        try {
+            return block().also { AppLog.d("source") { "$name $op ok ${(System.nanoTime() - start) / 1_000_000} ms" } }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            AppLog.w("source", "$name $op failed after ${(System.nanoTime() - start) / 1_000_000} ms", e)
+            throw e
+        }
+    }
 
     private suspend fun <T : Any> withMirrors(block: suspend () -> T): T {
         if (!mirrorSwitcher.isEnabled) {

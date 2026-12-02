@@ -11,7 +11,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 import org.koitharu.kotatsu.core.db.MangaQueryBuilder
+import org.koitharu.kotatsu.core.db.entity.MangaEntity
+import org.koitharu.kotatsu.core.db.entity.MangaTagsEntity
 import org.koitharu.kotatsu.core.db.entity.MangaWithTags
+import org.koitharu.kotatsu.favourites.data.FavouriteEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 
 @Dao
@@ -65,6 +68,9 @@ abstract class TracksDao : MangaQueryBuilder.ConditionCallback {
 
     @Query("SELECT IFNULL(chapters_new, 0) FROM tracks WHERE manga_id = :mangaId")
     abstract fun observeNewChapters(mangaId: Long): Flow<Int>
+
+    @Query("SELECT IFNULL(SUM(chapters_new), 0) FROM tracks")
+    abstract fun observeNewChaptersSum(): Flow<Int>
 
     @Transaction
     @Query("SELECT * FROM tracks WHERE chapters_new > 0 ORDER BY last_chapter_date DESC")
@@ -130,12 +136,13 @@ abstract class TracksDao : MangaQueryBuilder.ConditionCallback {
     }
 
     @Transaction
-    @RawQuery(observedEntities = [TrackEntity::class])
+    // Also watches what a filter can read (favourites, tags, nsfw flag), so the list updates when those change
+    @RawQuery(observedEntities = [TrackEntity::class, MangaEntity::class, MangaTagsEntity::class, FavouriteEntity::class])
     protected abstract fun observeMangaImpl(query: SupportSQLiteQuery): Flow<List<MangaWithTrack>>
 
     override fun getCondition(option: ListFilterOption): String? = when (option) {
-        ListFilterOption.Macro.FAVORITE -> "EXISTS(SELECT * FROM favourites WHERE favourites.manga_id = tracks.manga_id)"
-        is ListFilterOption.Favorite -> "EXISTS(SELECT * FROM favourites WHERE favourites.manga_id = tracks.manga_id AND favourites.category_id = ${option.category.id})"
+        ListFilterOption.Macro.FAVORITE -> "EXISTS(SELECT * FROM favourites WHERE favourites.manga_id = tracks.manga_id AND favourites.deleted_at = 0)"
+        is ListFilterOption.Favorite -> "EXISTS(SELECT * FROM favourites WHERE favourites.manga_id = tracks.manga_id AND favourites.category_id = ${option.category.id} AND favourites.deleted_at = 0)"
         is ListFilterOption.Tag -> "EXISTS(SELECT * FROM manga_tags WHERE manga_tags.manga_id = tracks.manga_id AND tag_id = ${option.tagId})"
         ListFilterOption.Macro.NSFW -> "(SELECT nsfw FROM manga WHERE manga.manga_id = tracks.manga_id) = 1"
         else -> null

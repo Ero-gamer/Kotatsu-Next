@@ -95,10 +95,10 @@
 			android:title="@string/convert_webp_download" />
 
 		<org.koitharu.kotatsu.settings.utils.SliderPreference
-			android:dependency="split_tall_images"
 			android:icon="@drawable/ic_appearance"
 			android:key="tall_split_quality"
 			android:stepSize="5"
+			android:summary="@string/tall_split_quality_summary"
 			android:title="@string/tall_split_quality"
 			android:valueFrom="50"
 			android:valueTo="100"

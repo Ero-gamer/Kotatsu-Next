@@ -13,6 +13,7 @@ import org.koitharu.kotatsu.core.image.TallImageSplitter
 import org.koitharu.kotatsu.core.image.WebpEncoding
 import org.koitharu.kotatsu.core.image.WebpPolicy
 import org.koitharu.kotatsu.core.image.WebpTarget
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.zip.ZipOutput
 import org.koitharu.kotatsu.local.data.MangaIndex
 import java.io.File
@@ -41,6 +42,7 @@ import java.util.zip.ZipFile
 object ImageOptimizer {
 
     const val TMP_SUFFIX = ".opt.tmp"
+    private const val TAG = "optimize"
 
     private const val INDEX_ENTRY = "index.json"
 
@@ -108,7 +110,11 @@ object ImageOptimizer {
         try {
             ZipFile(file).use { zip ->
                 val planned = plan(zip, options).items
-                if (planned.isEmpty()) return@withContext stats
+                AppLog.d(TAG) { "${file.name}: ${zip.size()} entries, ${planned.size} eligible images" }
+                if (planned.isEmpty()) {
+                    AppLog.i(TAG) { "${file.name}: nothing to do (no eligible images)" }
+                    return@withContext stats
+                }
                 if (parent.usableSpace < sizeBefore / 5 * 6 + SPACE_MARGIN) throw IOException("Not enough free space")
                 val byName = planned.associateBy { it.entry.name }
                 val entries = zip.entries().toList()
@@ -202,6 +208,7 @@ object ImageOptimizer {
                     }
                 }
                 if (changedEntries == 0) {
+                    AppLog.i(TAG) { "${file.name}: unchanged, $kept images kept (nothing got smaller)" }
                     return@withContext stats.copy(keptImages = kept)
                 }
                 ZipFile(tmp).use { check ->
@@ -220,6 +227,7 @@ object ImageOptimizer {
                     bytesBefore = sizeBefore,
                     bytesAfter = tmp.length(),
                 )
+                AppLog.i(TAG) { "${file.name}: converted=$converted split=$split parts=$parts kept=$kept, $sizeBefore B -> ${tmp.length()} B" }
                 replace = true
             }
             if (replace) {

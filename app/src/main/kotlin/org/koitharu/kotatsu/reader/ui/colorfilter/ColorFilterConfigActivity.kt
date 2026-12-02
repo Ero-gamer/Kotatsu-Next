@@ -29,6 +29,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.LabelFormatter
 import com.google.android.material.slider.Slider
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -37,6 +38,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.R
+import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.BaseActivity
 import org.koitharu.kotatsu.core.ui.image.ImageFiltersTransformation
 import org.koitharu.kotatsu.core.util.ext.consumeAllSystemBarsInsets
@@ -62,6 +64,9 @@ class ColorFilterConfigActivity :
     Slider.OnChangeListener,
     View.OnClickListener,
     CompoundButton.OnCheckedChangeListener {
+    @Inject
+    lateinit var settings: AppSettings
+
     private val viewModel: ColorFilterConfigViewModel by viewModels()
 
     private var sourceBitmap: Bitmap? = null
@@ -73,11 +78,39 @@ class ColorFilterConfigActivity :
     private val signedFormatter by lazy(LazyThreadSafetyMode.NONE) { SignedPercentLabelFormatter(resources) }
     private val unsignedFormatter by lazy(LazyThreadSafetyMode.NONE) { UnsignedPercentLabelFormatter(resources) }
 
+    /**
+     * Alternative layout: the two previews stay at the top while the controls scroll under them.
+     * Done by following the scroll position, so the Next layout (and its view tree) stays as it is.
+     */
+    private fun pinPreviews() {
+        val b = viewBinding
+        // The landscape layout has no backdrop: it keeps the default behaviour
+        val backdrop = b.previewBackdrop ?: return
+        backdrop.isVisible = true
+        backdrop.isClickable = true // keeps touches from reaching controls hidden behind the strip
+        backdrop.setBackgroundColor(
+            com.google.android.material.color.MaterialColors.getColor(
+                backdrop,
+                com.google.android.material.R.attr.colorSurface,
+            ),
+        )
+        val dp = resources.displayMetrics.density
+        backdrop.elevation = 4f * dp
+        val pinned = listOf(b.imageViewBefore, b.imageViewAfter, b.imageViewArrow, b.progressBefore, b.progressAfter)
+        pinned.forEach { it.elevation = 5f * dp }
+        val all = pinned + backdrop
+        b.scrollView.setOnScrollChangeListener { _, _, scrollY, _, _ ->
+            val dy = scrollY.toFloat()
+            all.forEach { it.translationY = dy }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(ActivityColorFilterBinding.inflate(layoutInflater))
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = true)
 
+        if (settings.isDsUi) pinPreviews()
         viewBinding.sliderBrightness.addOnChangeListener(this)
         viewBinding.sliderContrast.addOnChangeListener(this)
         viewBinding.sliderRcas.addOnChangeListener(this)
@@ -723,12 +756,12 @@ class ColorFilterConfigActivity :
 
         if (!beforeImageReady) return
 
-        // The CPU preview is a documented approximation: one generic USM kernel driven by the
-        // strongest of the two sharpen filters. Denoise, line darkening, deband and binarize are GPU-only
-        // and not modelled in the preview.
+        // CPU preview: deband, denoise, line darken, sharpen (one generic USM kernel driven by the strongest
+        // of the two sharpen filters, an approximation), vibrance and binarize, in the GPU chain's order.
         val sharpening = maxOf(cf?.rcas ?: 0f, cf?.adaptiveSharpen ?: 0f)
-        val vibrance = cf?.vibrance ?: 0f
-        if (sharpening > 0.01f || vibrance > 0.01f) {
+        val needsCpu = sharpening > 0.01f || (cf?.vibrance ?: 0f) > 0.01f || (cf?.deband ?: 0f) > 0.01f ||
+            (cf?.denoise ?: 0f) > 0.01f || (cf?.binarize ?: 0f) > 0.01f || cf?.isLineDarkenEnabled == true
+        if (needsCpu) {
             applyAfterFilter(cf, sharpening)
         } else {
             previewJob?.cancel()
@@ -784,8 +817,14 @@ class ColorFilterConfigActivity :
                 val result = previewLock.withLock {
                     if (requestId != filterRequestId) return@withLock null
                     runCatching {
-                        ImageFiltersTransformation(sharpening, vibrance)
-                            .transform(source, Size.ORIGINAL)
+                        ImageFiltersTransformation(
+                            sharpening = sharpening,
+                            vibrance = vibrance,
+                            deband = cf?.deband ?: 0f,
+                            denoise = cf?.denoise ?: 0f,
+                            lineDarken = cf?.isLineDarkenEnabled == true,
+                            binarize = cf?.binarize ?: 0f,
+                        ).transform(source, Size.ORIGINAL)
                     }.getOrNull()
                 } ?: return@launch
 

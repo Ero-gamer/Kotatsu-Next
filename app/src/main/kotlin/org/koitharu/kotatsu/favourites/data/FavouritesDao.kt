@@ -17,14 +17,19 @@ import kotlinx.coroutines.isActive
 import org.intellij.lang.annotations.Language
 import org.koitharu.kotatsu.core.db.MangaQueryBuilder
 import org.koitharu.kotatsu.core.db.TABLE_FAVOURITES
+import org.koitharu.kotatsu.core.db.entity.MangaEntity
+import org.koitharu.kotatsu.core.db.entity.MangaTagsEntity
 import org.koitharu.kotatsu.core.db.entity.MangaWithTags
+import org.koitharu.kotatsu.core.db.entity.TagEntity
 import org.koitharu.kotatsu.core.db.sourceCondition
 import org.koitharu.kotatsu.core.parser.bundle.ActiveParsers
 import org.koitharu.kotatsu.favourites.domain.model.Cover
+import org.koitharu.kotatsu.history.data.HistoryEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.domain.ListSortOrder
 import org.koitharu.kotatsu.list.domain.ReadingProgress.Companion.PROGRESS_COMPLETED
 import org.koitharu.kotatsu.search.domain.ScreenFilterLog
+import org.koitharu.kotatsu.tracker.data.TrackEntity
 
 @Dao
 abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
@@ -307,19 +312,20 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
     abstract suspend fun upsert(entity: FavouriteEntity)
 
     @Transaction
-    @RawQuery(observedEntities = [FavouriteEntity::class])
+    // Also watches what a filter can read (categories, tags), so the filtered list updates when those change
+    @RawQuery(observedEntities = [FavouriteEntity::class, FavouriteCategoryEntity::class, MangaEntity::class, MangaTagsEntity::class, TagEntity::class, HistoryEntity::class, TrackEntity::class])
     protected abstract fun observeAllImpl(query: SupportSQLiteQuery): Flow<List<FavouriteManga>>
 
     @RawQuery
     protected abstract suspend fun findCoversImpl(query: SupportSQLiteQuery): List<Cover>
 
-    @Query("UPDATE favourites SET deleted_at = :deletedAt WHERE manga_id = :mangaId")
+    @Query("UPDATE favourites SET deleted_at = :deletedAt WHERE manga_id = :mangaId AND deleted_at = 0")
     protected abstract suspend fun setDeletedAt(
         mangaId: Long,
         deletedAt: Long,
     )
 
-    @Query("UPDATE favourites SET deleted_at = :deletedAt WHERE manga_id = :mangaId AND category_id = :categoryId")
+    @Query("UPDATE favourites SET deleted_at = :deletedAt WHERE manga_id = :mangaId AND category_id = :categoryId AND deleted_at = 0")
     protected abstract suspend fun setDeletedAt(
         categoryId: Long,
         mangaId: Long,
@@ -369,16 +375,16 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
             ListSortOrder.ALPHABETIC -> "manga.title ASC"
             ListSortOrder.ALPHABETIC_REVERSE -> "manga.title DESC"
             ListSortOrder.NEW_CHAPTERS -> "IFNULL((SELECT chapters_new FROM tracks WHERE tracks.manga_id = manga.manga_id), 0) DESC"
-            ListSortOrder.PROGRESS -> "IFNULL((SELECT percent FROM history WHERE history.manga_id = manga.manga_id), 0) DESC"
-            ListSortOrder.UNREAD -> "IFNULL((SELECT percent FROM history WHERE history.manga_id = manga.manga_id), 0) ASC"
-            ListSortOrder.LAST_READ -> "IFNULL((SELECT updated_at FROM history WHERE history.manga_id = manga.manga_id), 0) DESC"
-            ListSortOrder.LONG_AGO_READ -> "IFNULL((SELECT updated_at FROM history WHERE history.manga_id = manga.manga_id), 0) ASC"
+            ListSortOrder.PROGRESS -> "IFNULL((SELECT percent FROM history WHERE history.manga_id = manga.manga_id AND history.deleted_at = 0), 0) DESC"
+            ListSortOrder.UNREAD -> "IFNULL((SELECT percent FROM history WHERE history.manga_id = manga.manga_id AND history.deleted_at = 0), 0) ASC"
+            ListSortOrder.LAST_READ -> "IFNULL((SELECT updated_at FROM history WHERE history.manga_id = manga.manga_id AND history.deleted_at = 0), 0) DESC"
+            ListSortOrder.LONG_AGO_READ -> "IFNULL((SELECT updated_at FROM history WHERE history.manga_id = manga.manga_id AND history.deleted_at = 0), 0) ASC"
             ListSortOrder.UPDATED -> "IFNULL((SELECT last_chapter_date FROM tracks WHERE tracks.manga_id = manga.manga_id), 0) DESC"
             else -> throw IllegalArgumentException("Sort order $sortOrder is not supported")
         }
 
     override fun getCondition(option: ListFilterOption): String? = when (option) {
-        ListFilterOption.Macro.COMPLETED -> "EXISTS(SELECT * FROM history WHERE history.manga_id = favourites.manga_id AND history.percent >= $PROGRESS_COMPLETED)"
+        ListFilterOption.Macro.COMPLETED -> "EXISTS(SELECT * FROM history WHERE history.manga_id = favourites.manga_id AND history.deleted_at = 0 AND history.percent >= $PROGRESS_COMPLETED)"
 
         ListFilterOption.Macro.NEW_CHAPTERS -> "(SELECT chapters_new FROM tracks WHERE tracks.manga_id = favourites.manga_id) > 0"
 

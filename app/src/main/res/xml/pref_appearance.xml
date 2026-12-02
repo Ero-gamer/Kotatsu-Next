@@ -35,6 +35,13 @@
         android:key="app_font"
         android:title="@string/font" />
 
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:icon="@drawable/ic_appearance"
+        android:key="ds_ui"
+        android:summary="@string/ds_ui_summary"
+        android:title="@string/ds_ui" />
+
     <PreferenceCategory android:title="@string/manga_list">
 
         <SwitchPreferenceCompat
@@ -92,6 +99,27 @@
             android:icon="@drawable/ic_expand_more"
             android:key="description_collapse"
             android:title="@string/collapse_long_description" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/ic_heart"
+            android:key="quick_favourite"
+            android:summary="@string/quick_favourite_summary"
+            android:title="@string/quick_favourite" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:icon="@drawable/ic_history"
+            android:key="list_checkpoint"
+            android:summary="@string/list_checkpoint_summary"
+            android:title="@string/list_checkpoint" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:icon="@drawable/ic_home"
+            android:key="home_button"
+            android:summary="@string/home_button_summary"
+            android:title="@string/home_button" />
 
         <SwitchPreferenceCompat
             android:defaultValue="true"

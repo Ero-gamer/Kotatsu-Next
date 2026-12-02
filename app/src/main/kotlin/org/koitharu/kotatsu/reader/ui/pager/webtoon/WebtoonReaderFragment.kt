@@ -174,6 +174,7 @@ class WebtoonReaderFragment :
                         (findViewHolderForAdapterPosition(position) as? WebtoonHolder)
                             ?.restoreScroll(pendingState.scroll)
                     }
+                    awaitLayout()
                 }
                 viewModel.onCurrentPageChanged(position, position)
             } else {

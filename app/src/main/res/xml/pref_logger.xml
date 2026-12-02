@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto">
+
+	<Preference
+		android:key="log_run"
+		android:persistent="false"
+		android:title="@string/log_start" />
+
+	<ListPreference
+		android:defaultValue="normal"
+		android:entries="@array/log_modes"
+		android:entryValues="@array/log_mode_values"
+		android:key="log_mode"
+		android:title="@string/log_mode"
+		app:useSimpleSummaryProvider="true" />
+
+	<ListPreference
+		android:defaultValue="5"
+		android:entries="@array/log_file_sizes"
+		android:entryValues="@array/log_file_size_values"
+		android:key="log_file_mb"
+		android:summary="@string/log_file_size_summary"
+		android:title="@string/log_file_size" />
+
+	<ListPreference
+		android:defaultValue="0"
+		android:entries="@array/log_auto_pause_entries"
+		android:entryValues="@array/log_auto_pause_values"
+		android:key="log_auto_pause"
+		android:title="@string/log_auto_pause"
+		app:useSimpleSummaryProvider="true" />
+
+	<EditTextPreference
+		android:key="log_muted_tags"
+		android:summary="@string/log_muted_tags_summary"
+		android:title="@string/log_muted_tags" />
+
+	<Preference
+		android:key="log_open"
+		android:persistent="false"
+		android:title="@string/log_open_viewer"
+		app:allowDividerAbove="true" />
+
+	<Preference
+		android:key="log_share"
+		android:persistent="false"
+		android:title="@string/log_share" />
+
+	<Preference
+		android:key="log_clear"
+		android:persistent="false"
+		android:title="@string/log_clear" />
+
+</androidx.preference.PreferenceScreen>

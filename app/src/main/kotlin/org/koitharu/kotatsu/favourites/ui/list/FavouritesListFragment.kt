@@ -28,6 +28,9 @@ class FavouritesListFragment :
 
     override val isSwipeRefreshEnabled = false
 
+    override val checkpointScope: String
+        get() = "favourites_${viewModel.categoryId}"
+
     val categoryId
         get() = viewModel.categoryId
 
