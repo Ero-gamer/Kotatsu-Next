@@ -7,6 +7,9 @@ marked "device test" still need a run on a real phone.
 
 ## Unreleased (2026-11)
 
+### Added (alternative layouts)
+- **Appearance > Alternative screen layouts** (off by default): one master switch for screens that have an alternative layout. First one: the color correction screen keeps both previews pinned at the top while the controls scroll under them (portrait; landscape is unchanged). Switching it off returns every screen to the default layout. Device test needed.
+
 ### Fixed (logger and reader review pass)
 - **Logger**: redactor no longer masks words that merely contain "token"/"session"; the settings screen refreshes the
   Start/Stop state every second (auto-pause); logcat capture starts at "now" instead of replaying 300 old lines;

@@ -83,6 +83,10 @@ constructor(
     val colorScheme: ColorScheme
         get() = prefs.getEnumValue(KEY_COLOR_THEME, ColorScheme.default)
 
+    /** Master switch of the alternative (DS) screen layouts; off keeps the default Next screens. */
+    val isDsUi: Boolean
+        get() = prefs.getBoolean(KEY_DS_UI, false)
+
     val isAmoledTheme: Boolean
         get() = prefs.getBoolean(KEY_THEME_AMOLED, false)
 
@@ -1211,6 +1215,7 @@ constructor(
         const val KEY_THEME = "theme"
         const val KEY_COLOR_THEME = "color_theme"
         const val KEY_THEME_AMOLED = "amoled_theme"
+        const val KEY_DS_UI = "ds_ui"
         const val KEY_MANGA_CARD_STYLE = "manga_card_style"
         const val KEY_APP_FONT = "app_font"
         const val KEY_OFFLINE_DISABLED = "no_offline"
