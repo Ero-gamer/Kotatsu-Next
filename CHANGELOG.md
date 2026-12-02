@@ -14,6 +14,7 @@ marked "device test" still need a run on a real phone.
 - **Reader**: page list slicing off-by-one at the last page; a converted page stays marked converted after a reload;
   layout wait uses the next draw pass; AVIF/JXL no longer skipped by the WebP size gate.
 - **Database**: deleting a favourite no longer rewrites the deletion time of already-deleted rows.
+- Details menu refreshes when reading history appears ("Not interested" hides at once).
 - Source request timing uses a monotonic clock. Removed the duplicate "Animated images" title in the reader sheet.
 - SSIV bumped to 1d1e669223 (trim before logging on GPU out-of-memory; sink contract documented).
 
