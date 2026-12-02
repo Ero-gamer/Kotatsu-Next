@@ -46,7 +46,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash .github/scripts/baseline-profile.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: profile-out
