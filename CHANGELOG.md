@@ -9,6 +9,7 @@ marked "device test" still need a run on a real phone.
 
 ### Added (alternative layouts)
 - **Appearance > Alternative screen layouts** (off by default): one master switch for screens that have an alternative layout. First one: the color correction screen keeps both previews pinned at the top while the controls scroll under them (portrait; landscape is unchanged). Switching it off returns every screen to the default layout. Device test needed.
+- With it on, sensitive tags (list in `res/raw/tags_warnlist`) get a warning-coloured chip in manga lists.
 
 ### Fixed (logger and reader review pass)
 - **Logger**: redactor no longer masks words that merely contain "token"/"session"; the settings screen refreshes the

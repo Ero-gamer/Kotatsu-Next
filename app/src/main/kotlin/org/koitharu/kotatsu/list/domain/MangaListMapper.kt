@@ -1,9 +1,12 @@
 package org.koitharu.kotatsu.list.domain
 
 import android.annotation.SuppressLint
+import android.content.Context
 import androidx.annotation.ColorRes
 import androidx.annotation.IntDef
 import dagger.Reusable
+import dagger.hilt.android.qualifiers.ApplicationContext
+import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.ListMode
@@ -25,6 +28,7 @@ import javax.inject.Inject
 
 @Reusable
 class MangaListMapper @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val settings: AppSettings,
     private val trackingRepository: TrackingRepository,
     private val historyRepository: HistoryRepository,
@@ -158,9 +162,18 @@ class MangaListMapper @Inject constructor(
 
     private suspend fun isSaved(mangaId: Long, @Options options: Int): Boolean = options.isBadgeEnabled(SAVED) && mangaId in localMangaIndex
 
+    /** Titles of tags that get a warning tint (alternative layouts setting); read once, on first use. */
+    private val warnTags: Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        runCatching {
+            context.resources.openRawResource(R.raw.tags_warnlist).bufferedReader().useLines { lines ->
+                lines.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toHashSet()
+            }
+        }.getOrDefault(emptySet())
+    }
+
     @ColorRes
-    @Suppress("UnusedParameter", "FunctionOnlyReturningConstant")
-    private fun getTagTint(tag: MangaTag): Int = 0
+    private fun getTagTint(tag: MangaTag): Int =
+        if (settings.isDsUi && tag.title.lowercase() in warnTags) R.color.warning else 0
 
     private fun Int.isBadgeEnabled(@Options badge: Int) = this and badge == badge
 
