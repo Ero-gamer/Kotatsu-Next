@@ -29,7 +29,7 @@
 <div align="center">
 
 > **Kotatsu Next** is a free, open-source manga · webtoon · manhua reader for Android,
-> forked from [Kotatsu Redo](https://github.com/Kotatsu-Redo/Kotatsu-redo) with 1200+ built-in sources.
+> forked from [Kotatsu Redo](https://github.com/Kotatsu-Redo/Kotatsu-redo) with 800+ built-in sources.
 > The goal: preserve everything upstream does well, then make it better.
 
 </div>
@@ -42,7 +42,7 @@
 
 | 📚 Content | 🎨 Experience | 🔧 Utility |
 |:---:|:---:|:---:|
-| 1200+ manga sources | Material You UI | Cross-device sync |
+| 800+ manga sources | Material You UI | Cross-device sync |
 | Search by name & genre | Standard + Webtoon reader | Password / fingerprint lock |
 | Favorites & categories | Gesture controls | Offline downloads + CBZ |
 | Reading history | Tablet & desktop optimized | Android 7.0+ support |
@@ -84,7 +84,7 @@ Release notes: [CHANGELOG.md](CHANGELOG.md). All other differences from upstream
 <summary>📋 Full feature list</summary>
 <br>
 
-- 📚 **1200+ manga sources** — online catalogues with search by name, genre and more
+- 📚 **800+ manga sources** — online catalogues with search by name, genre and more
 - ⭐ **Favorites & history** — user-defined categories, bookmarks and incognito mode
 - 📥 **Offline reading** — download manga; CBZ archives supported
 - 🎨 **Material You UI** — optimized for phones, tablets and desktop
