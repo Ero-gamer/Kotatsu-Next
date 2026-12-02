@@ -15,6 +15,7 @@ marked "device test" still need a run on a real phone.
   layout wait uses the next draw pass; AVIF/JXL no longer skipped by the WebP size gate.
 - **Database**: deleting a favourite no longer rewrites the deletion time of already-deleted rows.
 - Details menu refreshes when reading history appears ("Not interested" hides at once).
+- Logger redacts `user:password@` in URLs; filtered Updates and History lists refresh when favourites, tags, downloads or new-chapter counts change; checked ids are pruned while a context popup is open; log rows have a 24dp minimum height.
 - Source request timing uses a monotonic clock. Removed the duplicate "Animated images" title in the reader sheet.
 - SSIV bumped to 1d1e669223 (trim before logging on GPU out-of-memory; sink contract documented).
 
