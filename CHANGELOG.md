@@ -21,6 +21,7 @@ marked "device test" still need a run on a real phone.
 - Details menu refreshes when reading history appears ("Not interested" hides at once).
 - Logger redacts `user:password@` in URLs; filtered Updates and History lists refresh when favourites, tags, downloads or new-chapter counts change; checked ids are pruned while a context popup is open; log rows have a 24dp minimum height.
 - Lists: leaving a list that only shows an error/empty placeholder no longer erases the saved jump target; the Updates/lists refresh when new-chapter counts move between titles; the warning tag tint has enough contrast on light chips.
+- JPEG XL pages now fail with a clear error (instead of a blank page) when the build has no native codecs; the log records whether the native codecs loaded. Animated PNG and JPEG XL need `libssivcodecs`: builds made with `-Pssiv.rust=false` (the baseline-profile workflow) do not include it.
 - Source request timing uses a monotonic clock. Removed the duplicate "Animated images" title in the reader sheet.
 - SSIV bumped to 1d1e669223 (trim before logging on GPU out-of-memory; sink contract documented).
 

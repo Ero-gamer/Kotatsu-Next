@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.core.image.codecs
 
 import android.graphics.Bitmap
 import org.koitharu.kotatsu.core.image.CpuFeatures
+import org.koitharu.kotatsu.core.log.AppLog
 
 /**
  * JNI surface of `libssivcodecs.so` (Rust: JPEG XL, animated PNG and GIF). The library is optional: when
@@ -18,8 +19,16 @@ object NativeCodecs {
     val isAvailable: Boolean by lazy {
         // armeabi-v7a ships a NEON build next to the plain one; use it only when the CPU reports NEON
         // (CpuFeatures.hasNeon is null/false -> plain build). Other ABIs have only the plain library.
-        (CpuFeatures.abi.startsWith("armeabi") && CpuFeatures.hasNeon == true && load("ssivcodecs_neon")) ||
-            load("ssivcodecs")
+        ((CpuFeatures.abi.startsWith("armeabi") && CpuFeatures.hasNeon == true && load("ssivcodecs_neon")) ||
+            load("ssivcodecs")).also { ok ->
+            if (ok) {
+                AppLog.i("img.load") { "native codecs loaded (abi=${CpuFeatures.abi})" }
+            } else {
+                AppLog.w("img.load") {
+                    "native codecs NOT available (abi=${CpuFeatures.abi}): JPEG XL and animated PNG are off in this build"
+                }
+            }
+        }
     }
 
     private fun load(name: String): Boolean = try {
