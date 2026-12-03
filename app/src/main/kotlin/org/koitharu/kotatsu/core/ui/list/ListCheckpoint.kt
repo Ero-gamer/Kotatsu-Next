@@ -73,12 +73,16 @@ class ListCheckpoint(
         if (firstPosition == RecyclerView.NO_POSITION) {
             return
         }
+        val items = (rv.adapter as? BaseListAdapter<*>)?.items ?: return
+        // Only an error / empty / loading placeholder on screen: its position says nothing about the list
+        if (items.none { it is MangaListModel }) {
+            return
+        }
         if (firstPosition < MIN_DISTANCE) {
             // Back near the top: an older, deeper position must not be offered again
             settings.clearListCheckpoint(scope)
             return
         }
-        val items = (rv.adapter as? BaseListAdapter<*>)?.items ?: return
         val lastPosition = lm.findLastVisibleItemPosition().coerceAtLeast(firstPosition)
         for (pos in firstPosition..lastPosition) {
             val candidate = items.getOrNull(pos) as? MangaListModel ?: continue

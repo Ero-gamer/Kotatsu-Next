@@ -37,7 +37,7 @@ Latest stable versions only. Run the manual "Dependency versions report" workflo
 (`scripts/dep_versions.py`) to see what is newer. Held back on purpose: detekt 1.23.8 (2.x is alpha),
 MMKV 1.3.17 (2.x is a major: needs API check + 16 KB check), Conscrypt 2.8.0 (upstream issue 1268),
 LeakCanary 3.0-alpha-9 (no 3.x stable), biometric 1.4.0-alpha05 (newer is rc only).
-Planned: Room 2.8.5 modernization, then Room 3 (`androidx.room3` 3.0.3).
+Room stays on 2.8.5: Room 3 is deferred while upstream uses Room 2.x (merge cost).
 
 ## CI
 `ci.yml` (spotless auto-fix, detekt, `build`: cargo test + assembleDebug), `native-lint.yml` (SSIV C++/GLSL/
