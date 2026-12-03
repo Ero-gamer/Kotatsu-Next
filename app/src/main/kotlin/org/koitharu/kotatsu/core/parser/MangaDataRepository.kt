@@ -276,7 +276,7 @@ class MangaDataRepository @Inject constructor(
     )
 
     /** Emits when the total of new chapters changes, so list badges derived from the tracker refresh. */
-    fun observeTracksTrigger(): Flow<Int> = db.getTracksDao().observeNewChaptersSum().distinctUntilChanged()
+    fun observeTracksTrigger(): Flow<Long> = db.getTracksDao().observeNewChaptersSignature().distinctUntilChanged()
 
     fun observeFavoritesTrigger(emitInitialState: Boolean) = db.invalidationTracker.createFlow(
         tables = arrayOf(TABLE_FAVOURITES, TABLE_FAVOURITE_CATEGORIES),

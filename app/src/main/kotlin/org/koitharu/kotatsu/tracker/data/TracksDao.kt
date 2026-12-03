@@ -72,6 +72,13 @@ abstract class TracksDao : MangaQueryBuilder.ConditionCallback {
     @Query("SELECT IFNULL(SUM(chapters_new), 0) FROM tracks")
     abstract fun observeNewChaptersSum(): Flow<Int>
 
+    /**
+     * Changes whenever the new-chapter counts change, also when they only move between titles (the plain sum
+     * stays the same then). A weight per title keeps it from firing on unrelated track updates.
+     */
+    @Query("SELECT IFNULL(SUM(chapters_new * (manga_id % 9973 + 1)), 0) FROM tracks")
+    abstract fun observeNewChaptersSignature(): Flow<Long>
+
     @Transaction
     @Query("SELECT * FROM tracks WHERE chapters_new > 0 ORDER BY last_chapter_date DESC")
     abstract fun observeUpdatedManga(): Flow<List<MangaWithTrack>>
