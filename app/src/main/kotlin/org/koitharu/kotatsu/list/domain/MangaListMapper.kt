@@ -172,7 +172,7 @@ class MangaListMapper @Inject constructor(
     }
 
     @ColorRes
-    private fun getTagTint(tag: MangaTag): Int = if (settings.isDsUi && tag.title.lowercase() in warnTags) R.color.warning else 0
+    private fun getTagTint(tag: MangaTag): Int = if (settings.isDsUi && tag.title.lowercase() in warnTags) R.color.tag_warning else 0
 
     private fun Int.isBadgeEnabled(@Options badge: Int) = this and badge == badge
 
