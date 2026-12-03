@@ -19,8 +19,10 @@ object NativeCodecs {
     val isAvailable: Boolean by lazy {
         // armeabi-v7a ships a NEON build next to the plain one; use it only when the CPU reports NEON
         // (CpuFeatures.hasNeon is null/false -> plain build). Other ABIs have only the plain library.
-        ((CpuFeatures.abi.startsWith("armeabi") && CpuFeatures.hasNeon == true && load("ssivcodecs_neon")) ||
-            load("ssivcodecs")).also { ok ->
+        (
+            (CpuFeatures.abi.startsWith("armeabi") && CpuFeatures.hasNeon == true && load("ssivcodecs_neon")) ||
+                load("ssivcodecs")
+            ).also { ok ->
             if (ok) {
                 AppLog.i("img.load") { "native codecs loaded (abi=${CpuFeatures.abi})" }
             } else {
