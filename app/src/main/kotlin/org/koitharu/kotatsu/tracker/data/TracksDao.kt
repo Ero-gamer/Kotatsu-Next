@@ -76,7 +76,7 @@ abstract class TracksDao : MangaQueryBuilder.ConditionCallback {
      * Changes whenever the new-chapter counts change, also when they only move between titles (the plain sum
      * stays the same then). A weight per title keeps it from firing on unrelated track updates.
      */
-    @Query("SELECT IFNULL(SUM(chapters_new * (manga_id % 9973 + 1)), 0) FROM tracks")
+    @Query("SELECT IFNULL(SUM(chapters_new * (ABS(manga_id % 9973) + 1)), 0) FROM tracks")
     abstract fun observeNewChaptersSignature(): Flow<Long>
 
     @Transaction
