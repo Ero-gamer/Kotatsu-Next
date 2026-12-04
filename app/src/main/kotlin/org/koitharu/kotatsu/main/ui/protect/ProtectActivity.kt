@@ -138,7 +138,9 @@ class ProtectActivity :
         }
         val request = AuthenticationRequest.biometricRequest(
             title = getString(R.string.app_name),
-            authFallback = Biometric.Fallback.NegativeButton(getString(android.R.string.cancel)),
+            authFallbacks = arrayOf(
+                Biometric.Fallback.CustomOption(getString(android.R.string.cancel)),
+            ),
             init = {
                 setMinStrength(Biometric.Strength.Class2)
                 setIsConfirmationRequired(false)
