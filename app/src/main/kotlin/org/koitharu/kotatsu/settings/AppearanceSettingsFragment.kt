@@ -114,7 +114,6 @@ class AppearanceSettingsFragment :
             AppSettings.KEY_THEME_AMOLED,
             AppSettings.KEY_MANGA_CARD_STYLE,
             AppSettings.KEY_APP_FONT,
-            AppSettings.KEY_DS_UI,
             -> {
                 postRestart()
             }
