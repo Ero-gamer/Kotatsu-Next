@@ -21,6 +21,8 @@ marked "device test" still need a run on a real phone.
 - Details menu refreshes when reading history appears ("Not interested" hides at once).
 - Logger redacts `user:password@` in URLs; filtered Updates and History lists refresh when favourites, tags, downloads or new-chapter counts change; checked ids are pruned while a context popup is open; log rows have a 24dp minimum height.
 - Lists: leaving a list that only shows an error/empty placeholder no longer erases the saved jump target; the Updates/lists refresh when new-chapter counts move between titles; the warning tag tint has enough contrast on light chips.
+- JPEG XL pages now fail with a clear error (instead of a blank page) when the native codecs are unavailable; the reader shows that message and the log records whether `libssivcodecs` loaded.
+- CI and release builds (arm64-v8a and armeabi-v7a) now always build the Rust codecs and fail if the toolchain is missing (`-Pssiv.rust.required=true`); the baseline-profile workflow no longer disables them.
 - Source request timing uses a monotonic clock. Removed the duplicate "Animated images" title in the reader sheet.
 - SSIV bumped to 1d1e669223 (trim before logging on GPU out-of-memory; sink contract documented).
 

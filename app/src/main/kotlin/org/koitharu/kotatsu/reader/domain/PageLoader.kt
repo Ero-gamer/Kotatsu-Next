@@ -42,9 +42,12 @@ import okio.use
 import org.jetbrains.annotations.Blocking
 import org.koitharu.kotatsu.core.LocalizedAppContext
 import org.koitharu.kotatsu.core.image.BitmapDecoderCompat
+import org.koitharu.kotatsu.core.image.ImageFormat
 import org.koitharu.kotatsu.core.image.ImageFormatProbe
 import org.koitharu.kotatsu.core.image.ImageInfo
 import org.koitharu.kotatsu.core.image.ImageInspector
+import org.koitharu.kotatsu.core.image.codecs.NativeCodecs
+import org.koitharu.kotatsu.core.image.codecs.NativeCodecsUnavailableException
 import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.network.CommonHeaders
 import org.koitharu.kotatsu.core.network.MangaHttpClient
@@ -393,9 +396,9 @@ constructor(
                 val entry = zip.getEntry(uri.fragment)
                 val head = ByteArray(HEAD_PROBE_BYTES)
                 val headRead = zip.getInputStream(entry).use { ImageInspector.readHead(it, head) }
-                context.ensureRamAtLeast(
-                    decodedBytes(ImageFormatProbe.probe(head, headRead, truncated = true), entry.size),
-                )
+                val info = ImageFormatProbe.probe(head, headRead, truncated = true)
+                requireNativeCodecs(info)
+                context.ensureRamAtLeast(decodedBytes(info, entry.size))
                 zip.getInputStream(entry).use {
                     BitmapDecoderCompat.decode(it, MimeTypes.getMimeTypeFromExtension(entry.name))
                 }
@@ -411,10 +414,22 @@ constructor(
         val key = CONVERTED_KEY_PREFIX + uri
         cache[key]?.let { return it.toUri() }
         runInterruptible(Dispatchers.IO) {
-            context.ensureRamAtLeast(decodedBytes(ImageFormatProbe.probe(file), file.length()))
+            val info = ImageFormatProbe.probe(file)
+            requireNativeCodecs(info)
+            context.ensureRamAtLeast(decodedBytes(info, file.length()))
             BitmapDecoderCompat.decode(file)
         }.use { image ->
             cache.set(key, image).toUri()
+        }
+    }
+
+    /** JPEG XL has no system decoder: without the native library say so instead of showing an empty page. */
+    private fun requireNativeCodecs(info: ImageInfo) {
+        if (info.format == ImageFormat.JXL && !NativeCodecs.isAvailable) {
+            NativeCodecs.logStatus()
+            throw NativeCodecsUnavailableException(
+                "JPEG XL images need the native codecs, which are unavailable (missing from this build or failed to load)",
+            )
         }
     }
 

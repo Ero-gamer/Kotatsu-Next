@@ -33,6 +33,7 @@ jobs:
             -Pandroid.injected.signing.store.password=${{ secrets.RELEASE_PASSWORD }} \
             -Pandroid.injected.signing.key.alias=${{ secrets.RELEASE_ALIAS }} \
             -Pandroid.injected.signing.key.password=${{ secrets.RELEASE_KEY_PASSWORD }} \
+            -Pssiv.rust.required=true \
             --no-daemon --stacktrace
 
       - name: Upload APK Artifact
