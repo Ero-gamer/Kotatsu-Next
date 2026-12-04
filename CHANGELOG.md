@@ -7,10 +7,9 @@ marked "device test" still need a run on a real phone.
 
 ## Unreleased (2026-11)
 
-### Added (alternative layouts)
+### Fixed (build)
 - Build fix for Kotlin 2.5: `SyncController.requestSyncImpl` declares its `Unit` return type.
-- **Appearance > Alternative screen layouts** (off by default): one master switch for screens that have an alternative layout. First one: the color correction screen keeps both previews pinned at the top while the controls scroll under them (portrait; landscape is unchanged). Switching it off returns every screen to the default layout. Device test needed.
-- With it on, sensitive tags (list in `res/raw/tags_warnlist`) get a warning-coloured chip in manga lists.
+- Removed the "Alternative screen layouts" setting (pinned color-correction previews, warning-coloured tags): the app stays on the default Next screens.
 
 ### Fixed (logger and reader review pass)
 - **Logger**: redactor no longer masks words that merely contain "token"/"session"; the settings screen refreshes the
