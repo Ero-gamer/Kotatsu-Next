@@ -75,4 +75,4 @@ jobs:
         run: cargo test --locked
 
       - name: Assemble debug
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon -Pssiv.rust.required=true

@@ -29,7 +29,7 @@ jobs:
         run: |
           sed -i 's/isMinifyEnabled = true/isMinifyEnabled = false/; s/isShrinkResources = true/isShrinkResources = false/' app/build.gradle.kts
           sed -i 's/val appAbis = listOf("armeabi-v7a", "arm64-v8a")/val appAbis = listOf("armeabi-v7a", "arm64-v8a", "x86_64")/' app/build.gradle.kts
-          ./gradlew assembleRelease --no-daemon -Pssiv.rust=false
+          ./gradlew assembleRelease --no-daemon -Pssiv.rust.required=true
           keytool -genkeypair -keystore /tmp/p.jks -storepass android -keypass android -alias k -dname CN=x -keyalg RSA -validity 2
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           for f in app/build/outputs/apk/release/*-unsigned.apk; do
@@ -66,4 +66,4 @@ jobs:
           cache: 'gradle'
       - uses: gradle/actions/setup-gradle@v6
       - name: Minified release build (R8 + baseline profile)
-        run: ./gradlew assembleRelease --no-daemon -Pssiv.rust=false
+        run: ./gradlew assembleRelease --no-daemon -Pssiv.rust.required=true

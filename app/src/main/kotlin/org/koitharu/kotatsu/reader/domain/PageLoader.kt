@@ -47,6 +47,7 @@ import org.koitharu.kotatsu.core.image.ImageFormatProbe
 import org.koitharu.kotatsu.core.image.ImageInfo
 import org.koitharu.kotatsu.core.image.ImageInspector
 import org.koitharu.kotatsu.core.image.codecs.NativeCodecs
+import org.koitharu.kotatsu.core.image.codecs.NativeCodecsUnavailableException
 import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.network.CommonHeaders
 import org.koitharu.kotatsu.core.network.MangaHttpClient
@@ -425,7 +426,10 @@ constructor(
     /** JPEG XL has no system decoder: without the native library say so instead of showing an empty page. */
     private fun requireNativeCodecs(info: ImageInfo) {
         if (info.format == ImageFormat.JXL && !NativeCodecs.isAvailable) {
-            throw IOException("JPEG XL images need the native codecs, which this build does not include")
+            NativeCodecs.logStatus()
+            throw NativeCodecsUnavailableException(
+                "JPEG XL images need the native codecs, which are unavailable (missing from this build or failed to load)",
+            )
         }
     }
 

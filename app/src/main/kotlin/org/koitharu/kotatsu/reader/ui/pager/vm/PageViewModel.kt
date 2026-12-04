@@ -23,6 +23,7 @@ import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
 import okio.IOException
 import org.koitharu.kotatsu.core.exceptions.resolve.ExceptionResolver
+import org.koitharu.kotatsu.core.image.codecs.NativeCodecsUnavailableException
 import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.throttle
@@ -196,8 +197,14 @@ class PageViewModel(
                 throw ce
             } catch (e2: Throwable) {
                 e2.printStackTrace()
-                e.addSuppressed(e2)
-                state.value = PageState.Error(e)
+                // The codec message explains the failure better than the decoder error that led here.
+                if (e2 is NativeCodecsUnavailableException) {
+                    e2.addSuppressed(e)
+                    state.value = PageState.Error(e2)
+                } else {
+                    e.addSuppressed(e2)
+                    state.value = PageState.Error(e)
+                }
             }
         }
     }

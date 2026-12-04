@@ -321,7 +321,8 @@ dependencies {
 // ── Rust codecs (JPEG XL + animated PNG) ──────────────────────────────────────
 // Builds libssivcodecs.so per ABI with cargo. Entirely optional: when cargo / the NDK / the Rust
 // target are unavailable, or the build fails, a warning is printed and the APK is built without the
-// library (the app then uses the system decoders). Disable with -Pssiv.rust=false.
+// library (the app then uses the system decoders). Disable with -Pssiv.rust=false; CI passes
+// -Pssiv.rust.required=true so a missing toolchain fails the build.
 val rustCrateDir = file("src/main/rust/ssivcodecs")
 val rustOutDir = layout.buildDirectory.dir("rustJniLibs")
 val rustTargetDir = layout.buildDirectory.dir("rustTarget")
@@ -336,6 +337,8 @@ val rustAbis =
     )
 val rustMinSdk = 23
 val rustEnabled = providers.gradleProperty("ssiv.rust").orNull != "false"
+// -Pssiv.rust.required=true (set in CI) fails the build instead of silently shipping without the codecs.
+val rustRequired = providers.gradleProperty("ssiv.rust.required").orNull == "true"
 val ndkFromSdk = androidComponents.sdkComponents.ndkDirectory
 
 val rustTasks =
@@ -355,7 +358,10 @@ val rustTasks =
             inputs.dir(rustCrateDir.resolve("vendor"))
             outputs.file(rustOutDir.map { it.dir(abi).file("lib$libName.so") })
             doLast {
-                fun skip(reason: String) = logger.warn("Rust codecs ($abi/$rustTriple) skipped: $reason")
+                fun skip(reason: String) {
+                    val msg = "Rust codecs ($abi/$rustTriple) skipped: $reason"
+                    if (rustRequired) throw GradleException(msg) else logger.warn(msg)
+                }
                 try {
                     val home = System.getProperty("user.home")
                     val cargo =

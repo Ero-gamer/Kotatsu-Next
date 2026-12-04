@@ -6,8 +6,9 @@ import org.koitharu.kotatsu.core.log.AppLog
 
 /**
  * JNI surface of `libssivcodecs.so` (Rust: JPEG XL, animated PNG and GIF). The library is optional: when
- * it is missing (build without a Rust toolchain, unsupported ABI) [isAvailable] is false and every
- * caller falls back to the system decoders.
+ * it is missing (build without a Rust toolchain, unsupported ABI) or fails to load, [isAvailable] is false
+ * and callers fall back to the system decoders. JPEG XL has no system decoder, so the page loader reports
+ * it with a [NativeCodecsUnavailableException] instead.
  */
 object NativeCodecs {
 
@@ -16,20 +17,32 @@ object NativeCodecs {
     const val FORMAT_GIF = 3
     const val FORMAT_PNG = 4
 
+    /** Logs the load result again: the first one is lost when it happens before the user starts logging. */
+    fun logStatus() {
+        if (isAvailable) {
+            AppLog.i("img.load") { "native codecs loaded (abi=${CpuFeatures.abi})" }
+        } else {
+            AppLog.w("img.load") {
+                "native codecs NOT available (abi=${CpuFeatures.abi}): JPEG XL and animated PNG are off " +
+                    "(missing from this build or failed to load)"
+            }
+        }
+    }
+
     val isAvailable: Boolean by lazy {
         // armeabi-v7a ships a NEON build next to the plain one; use it only when the CPU reports NEON
         // (CpuFeatures.hasNeon is null/false -> plain build). Other ABIs have only the plain library.
         (
             (CpuFeatures.abi.startsWith("armeabi") && CpuFeatures.hasNeon == true && load("ssivcodecs_neon")) ||
                 load("ssivcodecs")
-            ).also { ok ->
-            if (ok) {
-                AppLog.i("img.load") { "native codecs loaded (abi=${CpuFeatures.abi})" }
-            } else {
-                AppLog.w("img.load") {
-                    "native codecs NOT available (abi=${CpuFeatures.abi}): JPEG XL and animated PNG are off in this build"
-                }
-            }
+            ).also { logStatusOnce(it) }
+    }
+
+    private fun logStatusOnce(ok: Boolean) {
+        if (ok) {
+            AppLog.i("img.load") { "native codecs loaded (abi=${CpuFeatures.abi})" }
+        } else {
+            AppLog.w("img.load") { "native codecs NOT available (abi=${CpuFeatures.abi})" }
         }
     }
 
@@ -67,3 +80,6 @@ object NativeCodecs {
     @JvmStatic
     external fun nativeClose(handle: Long)
 }
+
+/** JPEG XL (or another native-only format) was requested but `libssivcodecs` is missing or failed to load. */
+class NativeCodecsUnavailableException(message: String) : java.io.IOException(message)
