@@ -3,18 +3,12 @@ updates:
   - package-ecosystem: "gradle"
     directory: "/"
     schedule:
-      interval: "weekly"
-    ignore:
-      # AGP 9 migration pending: Dagger/Hilt >= 2.59 and androidx.hilt >= 1.4 require it.
-      - dependency-name: "com.google.dagger:*"
-        update-types: ["version-update:semver-minor", "version-update:semver-major"]
-      - dependency-name: "androidx.hilt:*"
-        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      interval: "daily"
   - package-ecosystem: "cargo"
     directory: "/app/src/main/rust/ssivcodecs"
     schedule:
-      interval: "weekly"
+      interval: "daily"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "daily"
