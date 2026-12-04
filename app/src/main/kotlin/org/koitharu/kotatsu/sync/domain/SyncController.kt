@@ -188,7 +188,7 @@ constructor(
     private suspend fun requestSyncImpl(
         favourites: Boolean,
         history: Boolean,
-    ) = mutex.withLock {
+    ): Unit = mutex.withLock {
         if (!favourites && !history) {
             return
         }
