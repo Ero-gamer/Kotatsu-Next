@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.core.image.codecs
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Rect
 import coil3.ImageLoader
@@ -7,6 +8,7 @@ import coil3.asImage
 import coil3.decode.DecodeResult
 import coil3.decode.DecodeUtils
 import coil3.decode.Decoder
+import coil3.decode.ImageSource
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
 import coil3.request.allowRgb565
@@ -16,6 +18,10 @@ import coil3.size.pxOrElse
 import kotlinx.coroutines.runInterruptible
 import org.koitharu.kotatsu.core.image.ImageFormat
 import org.koitharu.kotatsu.core.image.ImageFormatProbe
+import org.koitharu.kotatsu.core.image.ZipEntryMetadata
+import java.io.File
+import java.io.IOException
+import java.util.zip.ZipFile
 
 /** Largest animation frame buffers (per bitmap, in pixels); animations are scaled down to fit. */
 private const val ANIMATION_MAX_PIXELS = 2_500_000
@@ -23,6 +29,9 @@ private const val ANIMATION_MAX_PIXELS_SAVER = 1_000_000
 
 /** Animations from larger files are not played (static first frame instead). */
 private const val ANIMATION_MAX_FILE = 48L * 1024 * 1024
+
+/** Largest still JPEG XL file copied out of an archive for decoding. */
+private const val STILL_MAX_FILE = 128L * 1024 * 1024
 
 /** Largest still JPEG XL decoded in one piece (64 MB of ARGB_8888); anything bigger is downsampled. */
 private const val STILL_MAX_PIXELS = 16_000_000
@@ -32,6 +41,42 @@ internal fun sampleFor(width: Int, height: Int, maxPixels: Int): Int {
     var sample = 1
     while ((width.toLong() / sample) * (height.toLong() / sample) > maxPixels) sample *= 2
     return sample
+}
+
+/**
+ * Runs [open] on a local file holding this image. A plain file is used as it is. An entry of a local archive
+ * (CBZ) is copied to a throw-away cache file first: native codecs need a real file, and the copy is read
+ * independently of Coil's own (consumed-once) source. The copy is deleted when [open] returns, which is safe
+ * because every opener takes its own file descriptor or mapping.
+ */
+internal fun <T : Any> ImageSource.withLocalFile(context: Context, maxBytes: Long, open: (File) -> T?): T? {
+    fileOrNull()?.let { return open(it.toFile()) }
+    val meta = metadata as? ZipEntryMetadata ?: return null
+    val dir = File(context.cacheDir, "img_spool")
+    if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) return null
+    val tmp = try {
+        File.createTempFile("src", ".bin", dir)
+    } catch (_: IOException) {
+        return null
+    }
+    return try {
+        val copied = try {
+            ZipFile(meta.archive).use { zip ->
+                val entry = zip.getEntry(meta.entry)
+                if (entry == null || entry.size !in 1..maxBytes) {
+                    false
+                } else {
+                    zip.getInputStream(entry).use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                    true
+                }
+            }
+        } catch (_: IOException) {
+            false
+        }
+        if (copied) open(tmp) else null
+    } finally {
+        tmp.delete()
+    }
 }
 
 /** Plays animated JPEG XL / APNG / GIF / WebP / AVIF when the request allows animation (wrap in the gating factory). */
@@ -51,19 +96,20 @@ class NativeAnimatedDecoder private constructor(
     class Factory(private val isMemorySaver: () -> Boolean) : Decoder.Factory {
 
         override fun create(result: SourceFetchResult, options: Options, imageLoader: ImageLoader): Decoder? {
-            val file = result.source.fileOrNull()?.toFile() ?: return null
-            if (file.length() > ANIMATION_MAX_FILE) return null
-            val info = ImageFormatProbe.probe(file)
-            if (!info.animated) return null
-            val image: FrameSource = when (info.format) {
-                ImageFormat.JXL, ImageFormat.PNG, ImageFormat.GIF ->
-                    if (NativeCodecs.isAvailable) NativeImage.open(file) else null
+            val image = result.source.withLocalFile<FrameSource>(options.context, ANIMATION_MAX_FILE) { file ->
+                if (file.length() > ANIMATION_MAX_FILE) return@withLocalFile null
+                val info = ImageFormatProbe.probe(file)
+                if (!info.animated) return@withLocalFile null
+                when (info.format) {
+                    ImageFormat.JXL, ImageFormat.PNG, ImageFormat.GIF ->
+                        if (NativeCodecs.isAvailable) NativeImage.open(file) else null
 
-                ImageFormat.WEBP -> WebpFrameSource.open(file)
+                    ImageFormat.WEBP -> WebpFrameSource.open(file)
 
-                ImageFormat.AVIF -> AvifFrameSource.open(file)
+                    ImageFormat.AVIF -> AvifFrameSource.open(file)
 
-                else -> null
+                    else -> null
+                }
             } ?: return null
             if (!image.isAnimated) {
                 image.close()
@@ -111,9 +157,9 @@ class NativeStillDecoder private constructor(
 
         override fun create(result: SourceFetchResult, options: Options, imageLoader: ImageLoader): Decoder? {
             if (!NativeCodecs.isAvailable) return null
-            val file = result.source.fileOrNull()?.toFile() ?: return null
-            if (ImageFormatProbe.probe(file).format != ImageFormat.JXL) return null
-            val image = NativeImage.open(file) ?: return null
+            val image = result.source.withLocalFile<NativeImage>(options.context, STILL_MAX_FILE) { file ->
+                if (ImageFormatProbe.probe(file).format != ImageFormat.JXL) null else NativeImage.open(file)
+            } ?: return null
             return NativeStillDecoder(image, options)
         }
     }

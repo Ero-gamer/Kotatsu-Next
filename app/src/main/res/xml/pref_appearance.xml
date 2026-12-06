@@ -35,7 +35,7 @@
         android:key="app_font"
         android:title="@string/font" />
 
-    <PreferenceCategory android:title="@string/manga_list">
+    <org.koitharu.kotatsu.settings.utils.CollapsibleCategory android:title="@string/manga_list">
 
         <SwitchPreferenceCompat
             android:defaultValue="false"
@@ -83,9 +83,9 @@
             android:key="manga_list_badges"
             android:title="@string/badges_in_lists" />
 
-    </PreferenceCategory>
+    </org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
 
-    <PreferenceCategory android:title="@string/details">
+    <org.koitharu.kotatsu.settings.utils.CollapsibleCategory android:title="@string/details">
 
         <SwitchPreferenceCompat
             android:defaultValue="true"
@@ -155,9 +155,9 @@
             android:title="@string/default_tab"
             app:useSimpleSummaryProvider="true" />
 
-    </PreferenceCategory>
+    </org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
 
-    <PreferenceCategory android:title="@string/main_screen">
+    <org.koitharu.kotatsu.settings.utils.CollapsibleCategory android:title="@string/main_screen">
 
         <MultiSelectListPreference
             android:icon="@drawable/ic_suggestion"
@@ -218,9 +218,9 @@
             android:summary="@string/exclude_nsfw_from_shortcuts_summary"
             android:title="@string/exclude_nsfw_from_shortcuts" />
 
-    </PreferenceCategory>
+    </org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
 
-    <PreferenceCategory android:title="@string/privacy">
+    <org.koitharu.kotatsu.settings.utils.CollapsibleCategory android:title="@string/privacy">
 
         <SwitchPreferenceCompat
             android:icon="@drawable/ic_lock"
@@ -237,6 +237,6 @@
             android:title="@string/screenshots_policy"
             app:useSimpleSummaryProvider="true" />
 
-    </PreferenceCategory>
+    </org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
 
 </PreferenceScreen>

@@ -55,7 +55,7 @@
 		app:allowDividerAbove="true"
 		app:isPreferenceVisible="false" />
 
-	<PreferenceCategory android:title="@string/pages_saving">
+	<org.koitharu.kotatsu.settings.utils.CollapsibleCategory android:title="@string/pages_saving">
 
 		<Preference
 			android:icon="@drawable/ic_folder_file"
@@ -69,9 +69,9 @@
 			android:key="pages_dir_ask"
 			android:title="@string/ask_for_dest_dir_every_time" />
 
-	</PreferenceCategory>
+	</org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
 
-	<PreferenceCategory android:title="@string/tall_split">
+	<org.koitharu.kotatsu.settings.utils.CollapsibleCategory android:title="@string/tall_split">
 
 		<SwitchPreferenceCompat
 			android:defaultValue="false"
@@ -113,9 +113,9 @@
 			android:summary="@string/dual_split_summary"
 			android:title="@string/dual_split" />
 
-	</PreferenceCategory>
+	</org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
 
-	<PreferenceCategory android:title="@string/archive_maintenance">
+	<org.koitharu.kotatsu.settings.utils.CollapsibleCategory android:title="@string/archive_maintenance">
 
 		<SwitchPreferenceCompat
 			android:defaultValue="false"
@@ -152,6 +152,6 @@
 			android:summary="@string/fix_extensions_summary"
 			android:title="@string/fix_extensions" />
 
-	</PreferenceCategory>
+	</org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
 
 </PreferenceScreen>

@@ -70,6 +70,21 @@ object PreloadPlanner {
     private const val METERED_MAX_AHEAD = 3
     private const val METERED_MAX_BEHIND = 1
 
+    /** A fixed window chosen by the user, still held back on a small-RAM device and on a metered connection. */
+    fun fixed(ahead: Int, behind: Int, metered: Boolean, constrained: Boolean): PreloadPlan {
+        var a = ahead
+        var b = behind
+        if (constrained) {
+            a = minOf(a, CONSTRAINED_FAST_AHEAD)
+            b = minOf(b, BEHIND_CONSTRAINED)
+        }
+        if (metered) {
+            a = minOf(a, METERED_MAX_AHEAD)
+            b = minOf(b, METERED_MAX_BEHIND)
+        }
+        return PreloadPlan(a, b)
+    }
+
     /**
      * @param avgGapMs mean time per page (see [ReadingSpeedTracker]) or null when not known yet
      * @param metered the active network is metered (mobile data): fetch less, a skipped page is paid traffic

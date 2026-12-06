@@ -140,11 +140,13 @@ class AppRouter private constructor(
     fun openSearch(
         query: String,
         kind: SearchKind = SearchKind.SIMPLE,
+        similar: Boolean = false,
     ) {
         startActivity(
             Intent(contextOrNull() ?: return, SearchActivity::class.java)
                 .putExtra(KEY_QUERY, query)
-                .putExtra(KEY_KIND, kind),
+                .putExtra(KEY_KIND, kind)
+                .putExtra(KEY_SIMILAR, similar),
         )
     }
 
@@ -950,6 +952,7 @@ class AppRouter private constructor(
         const val KEY_PAGES = "pages"
         const val KEY_PREVIEW = "preview"
         const val KEY_QUERY = "query"
+        const val KEY_SIMILAR = "similar"
         const val KEY_READER_MODE = "reader_mode"
         const val KEY_SORT_ORDER = "sort_order"
         const val KEY_SOURCE = "source"

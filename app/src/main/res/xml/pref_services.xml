@@ -24,6 +24,18 @@
 		android:summary="@string/related_manga_summary"
 		android:title="@string/related_manga" />
 
+	<Preference
+		android:icon="@drawable/ic_manga_source"
+		android:key="similar_sources"
+		android:title="@string/similar_sources" />
+
+	<SwitchPreferenceCompat
+		android:defaultValue="false"
+		android:icon="@drawable/ic_list_group"
+		android:key="similar_hide_empty"
+		android:summary="@string/similar_hide_empty_summary"
+		android:title="@string/similar_hide_empty" />
+
 	<org.koitharu.kotatsu.settings.utils.SplitSwitchPreference
 		android:defaultValue="false"
 		android:icon="@drawable/ic_chart"

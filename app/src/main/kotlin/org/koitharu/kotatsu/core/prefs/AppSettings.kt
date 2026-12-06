@@ -45,6 +45,8 @@ import org.koitharu.kotatsu.parsers.util.mapNotNullToSet
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.nullIfEmpty
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
+import org.koitharu.kotatsu.reader.domain.ReaderPreset
+import org.koitharu.kotatsu.reader.domain.ReaderTuning
 import java.io.File
 import java.net.Proxy
 import java.util.EnumSet
@@ -261,6 +263,37 @@ constructor(
 
     val isReaderFullscreenEnabled: Boolean
         get() = prefs.getBoolean(KEY_READER_FULLSCREEN, true)
+
+    var readerPreset: ReaderPreset
+        get() = prefs.getString(KEY_READER_PRESET, null)
+            ?.let { name -> ReaderPreset.entries.firstOrNull { it.name == name } }
+            ?: ReaderPreset.DEFAULT
+        set(value) = prefs.edit { putString(KEY_READER_PRESET, value.name) }
+
+    /** What the reader prefetches and keeps alive: a preset's values, or the sliders for [ReaderPreset.CUSTOM]. */
+    val readerTuning: ReaderTuning
+        get() {
+            readerPreset.tuning?.let { return it }
+            val base = ReaderTuning.PERFORMANCE
+            return ReaderTuning(
+                pagesAhead = prefs.getInt(KEY_TUNE_AHEAD, base.pagesAhead).coerceIn(0, 12),
+                pagesBehind = prefs.getInt(KEY_TUNE_BEHIND, base.pagesBehind).coerceIn(0, 4),
+                loads = prefs.getInt(KEY_TUNE_LOADS, base.loads).coerceIn(1, 8),
+                loadsAhead = prefs.getInt(KEY_TUNE_LOADS_AHEAD, base.loadsAhead).coerceIn(1, 6),
+                offscreenPages = prefs.getInt(KEY_TUNE_OFFSCREEN, base.offscreenPages).coerceIn(1, 3),
+                webtoonCache = prefs.getInt(KEY_TUNE_WT_CACHE, base.webtoonCache).coerceIn(0, 4),
+                webtoonPool = prefs.getInt(KEY_TUNE_WT_POOL, base.webtoonPool).coerceIn(1, 10),
+            )
+        }
+
+    /** Names of the sources "Find similar" searches; empty means the usual search scope. */
+    var similarSources: Set<String>
+        get() = prefs.getStringSet(KEY_SIMILAR_SOURCES, null).orEmpty()
+        set(value) = prefs.edit { putStringSet(KEY_SIMILAR_SOURCES, value) }
+
+    var isSimilarHideEmpty: Boolean
+        get() = prefs.getBoolean(KEY_SIMILAR_HIDE_EMPTY, false)
+        set(value) = prefs.edit { putBoolean(KEY_SIMILAR_HIDE_EMPTY, value) }
 
     val isReaderOptimizationEnabled: Boolean
         get() = prefs.getBoolean(KEY_READER_OPTIMIZE, false)
@@ -1339,6 +1372,16 @@ constructor(
         const val KEY_SYNC_PERIOD = "sync_period"
         const val KEY_READER_TAP_ACTIONS = "reader_tap_actions"
         const val KEY_READER_OPTIMIZE = "reader_optimize"
+        const val KEY_READER_PRESET = "reader_preset"
+        const val KEY_TUNE_AHEAD = "reader_tune_ahead"
+        const val KEY_TUNE_BEHIND = "reader_tune_behind"
+        const val KEY_TUNE_LOADS = "reader_tune_loads"
+        const val KEY_TUNE_LOADS_AHEAD = "reader_tune_loads_ahead"
+        const val KEY_TUNE_OFFSCREEN = "reader_tune_offscreen"
+        const val KEY_TUNE_WT_CACHE = "reader_tune_wt_cache"
+        const val KEY_TUNE_WT_POOL = "reader_tune_wt_pool"
+        const val KEY_SIMILAR_SOURCES = "similar_sources"
+        const val KEY_SIMILAR_HIDE_EMPTY = "similar_hide_empty"
         const val KEY_EINK_FLASH = "eink_flash"
         const val KEY_EINK_FLASH_DURATION = "eink_flash_duration"
         const val KEY_EINK_FLASH_EVERY = "eink_flash_every"
