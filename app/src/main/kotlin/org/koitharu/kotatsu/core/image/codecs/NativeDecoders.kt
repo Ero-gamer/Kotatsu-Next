@@ -30,6 +30,8 @@ private const val ANIMATION_MAX_PIXELS_SAVER = 1_000_000
 /** Animations from larger files are not played (static first frame instead). */
 private const val ANIMATION_MAX_FILE = 48L * 1024 * 1024
 
+private const val COPY_BUFFER = 64 * 1024
+
 /** Largest still JPEG XL file copied out of an archive for decoding. */
 private const val STILL_MAX_FILE = 128L * 1024 * 1024
 
@@ -66,7 +68,20 @@ internal fun <T : Any> ImageSource.withLocalFile(context: Context, maxBytes: Lon
                 if (entry == null || entry.size !in 1..maxBytes) {
                     false
                 } else {
-                    zip.getInputStream(entry).use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                    zip.getInputStream(entry).use { input ->
+                        tmp.outputStream().use { out ->
+                            // The declared size can lie (zip bomb): stop at the limit
+                            val buf = ByteArray(COPY_BUFFER)
+                            var total = 0L
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                total += n
+                                if (total > maxBytes) throw IOException("Entry is larger than $maxBytes bytes")
+                                out.write(buf, 0, n)
+                            }
+                        }
+                    }
                     true
                 }
             }

@@ -139,7 +139,11 @@ class ReaderSettingsFragment :
             entryValues = ReaderPreset.entries.names()
             setDefaultValueCompat(ReaderPreset.DEFAULT.name)
             setOnPreferenceChangeListener { _, newValue ->
-                ReaderPreset.entries.firstOrNull { it.name == newValue }?.tuning?.let { showTuning(it) }
+                ReaderPreset.entries.firstOrNull { it.name == newValue }?.let { preset ->
+                    // Commit the preset first: if interrupted, the preset's own values apply, not a half-written Custom
+                    settings.readerPreset = preset
+                    preset.tuning?.let { showTuning(it) }
+                }
                 true
             }
         }

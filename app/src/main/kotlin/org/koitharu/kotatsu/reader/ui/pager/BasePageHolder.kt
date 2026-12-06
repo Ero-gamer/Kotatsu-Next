@@ -44,6 +44,7 @@ import org.koitharu.kotatsu.core.util.ext.isAnimationsEnabled
 import org.koitharu.kotatsu.core.util.ext.isFileUri
 import org.koitharu.kotatsu.core.util.ext.isMemoryConstrained
 import org.koitharu.kotatsu.core.util.ext.isNetworkError
+import org.koitharu.kotatsu.parsers.model.MangaPage
 import org.koitharu.kotatsu.core.util.ext.isSerializable
 import org.koitharu.kotatsu.core.util.ext.isZipUri
 import org.koitharu.kotatsu.core.util.ext.observe
@@ -154,6 +155,7 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     /** The loaded page that was routed to the animated view; used to show it normally when that cannot animate. */
     private var animatedSource: PageState.Loaded? = null
+    private var animatedPageId = 0L
 
     // Auto contrast: this page's own brightness range, measured once from a thumbnail of the loaded file.
     private var levelsJob: Job? = null
@@ -222,6 +224,9 @@ abstract class BasePageHolder<B : ViewBinding>(
                     }
 
                     override fun onError(request: ImageRequest, result: ErrorResult) {
+                        // A late error of a page this holder has since left must not touch the current one
+                        val id = (request.data as? MangaPage)?.id
+                        if (id != null && id != animatedPageId) return
                         if (!result.throwable.isNetworkError()) fallbackToStatic()
                     }
                 },
@@ -781,6 +786,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         ssiv.isVisible = false
         isAnimatedPage = true
         animatedSource = loadedState
+        animatedPageId = page.id
         levelsUri = (loadedState.source as? ImageSource.Uri)?.uri
         animatedView?.let {
             it.colorFilter = animatedColorFilter()

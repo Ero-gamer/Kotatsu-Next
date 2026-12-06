@@ -181,11 +181,12 @@ constructor(
 
     /** How many pages ahead of and behind the current one to prefetch right now. */
     fun preloadPlan(): PreloadPlan = if (tuning.pagesAhead == 0) {
+        val metered = networkState.isMetered()
         PreloadPlanner.plan(
             avgGapMs = readingSpeed.averageGapMs(),
-            metered = networkState.isMetered(),
+            metered = metered,
             constrained = isConstrained,
-        )
+        ).copy(behind = PreloadPlanner.fixed(0, tuning.pagesBehind, metered, isConstrained).behind)
     } else {
         PreloadPlanner.fixed(tuning.pagesAhead, tuning.pagesBehind, networkState.isMetered(), isConstrained)
     }

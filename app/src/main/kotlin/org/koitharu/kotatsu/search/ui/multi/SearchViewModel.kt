@@ -72,6 +72,7 @@ class SearchViewModel @Inject constructor(
     /** Opened by "Find similar": searches the sources chosen for it in settings and remembers "hide empty". */
     val isSimilar = savedStateHandle.get<Boolean>(AppRouter.KEY_SIMILAR) ?: false
     private val similarNames: Set<String> = if (isSimilar) settings.similarSources else emptySet()
+    private val similarAvailable: List<MangaSource> by lazy { if (similarNames.isEmpty()) emptyList() else getSimilarSources() }
     private var hideEmpty = MutableStateFlow(isSimilar && settings.isSimilarHideEmpty)
     val isHideEmpty: Boolean get() = hideEmpty.value
     private val results = MutableStateFlow<List<SearchResultsListModel>>(emptyList())
@@ -105,7 +106,7 @@ class SearchViewModel @Inject constructor(
 
             loading -> filteredList + LoadingFooter()
 
-            includeDisabled || similarNames.isNotEmpty() -> filteredList
+            includeDisabled || similarAvailable.isNotEmpty() -> filteredList
 
             else -> filteredList + ButtonFooter(R.string.search_disabled_sources)
         }
@@ -178,13 +179,22 @@ class SearchViewModel @Inject constructor(
             prevJob?.cancelAndJoin()
             // With sources picked for "Find similar", only those are searched (the title would just match itself
             // in history, favourites and the library).
-            val custom = similarNames.isNotEmpty()
+            val custom = similarNames.isNotEmpty() && similarAvailable.isNotEmpty()
             if (!custom) {
                 appendResult(searchHistory())
                 appendResult(searchFavorites())
                 appendResult(searchLocal())
             }
-            val sources = if (custom) getSimilarSources() else getPresetSourcesOrDefault()
+            val sources = if (custom) {
+                if (pinnedOnly.value) {
+                    val pinned = sourcesRepository.getPinnedSources()
+                    similarAvailable.filter { it in pinned }
+                } else {
+                    similarAvailable
+                }
+            } else {
+                getPresetSourcesOrDefault()
+            }
             val semaphore = Semaphore(MAX_PARALLELISM)
             sources.map { source ->
                 launch {
