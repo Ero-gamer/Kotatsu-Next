@@ -11,9 +11,9 @@ import coil3.toAndroidUri
 import kotlinx.coroutines.runInterruptible
 import okio.Path.Companion.toPath
 import okio.openZip
-import java.io.File
 import org.koitharu.kotatsu.core.util.MimeTypes
 import org.koitharu.kotatsu.core.util.ext.isZipUri
+import java.io.File
 import coil3.Uri as CoilUri
 
 /** Tells decoders which archive entry a [CbzFetcher] source is, so native codecs can read it independently. */

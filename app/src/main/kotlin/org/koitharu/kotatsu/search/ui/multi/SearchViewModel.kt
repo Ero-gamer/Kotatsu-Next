@@ -68,6 +68,7 @@ class SearchViewModel @Inject constructor(
 
     private var includeDisabledSources = MutableStateFlow(false)
     private var pinnedOnly = MutableStateFlow(false)
+
     /** Opened by "Find similar": searches the sources chosen for it in settings and remembers "hide empty". */
     val isSimilar = savedStateHandle.get<Boolean>(AppRouter.KEY_SIMILAR) ?: false
     private val similarNames: Set<String> = if (isSimilar) settings.similarSources else emptySet()
