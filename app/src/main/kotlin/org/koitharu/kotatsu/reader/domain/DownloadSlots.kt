@@ -12,10 +12,25 @@ import kotlinx.coroutines.CompletableDeferred
  * nearest one, and stopping it would only throw away what has come so far.
  */
 class DownloadSlots(
-    private val maxOnScreen: Int = MAX_ON_SCREEN,
-    private val maxAhead: Int = MAX_AHEAD,
+    maxOnScreen: Int = MAX_ON_SCREEN,
+    maxAhead: Int = MAX_AHEAD,
     private val maxAheadWhileWaitedFor: Int = MAX_AHEAD_WHILE_WAITED_FOR,
 ) {
+
+    @Volatile
+    private var maxOnScreen = maxOnScreen
+
+    @Volatile
+    private var maxAhead = maxAhead
+
+    /** Applies new limits (settings changed while reading); running loads are not interrupted. */
+    fun setLimits(onScreen: Int, ahead: Int) {
+        synchronized(this) {
+            maxOnScreen = onScreen
+            maxAhead = ahead
+            startWhatCan()
+        }
+    }
 
     private class Waiter(val pageId: Long) {
         val turn = CompletableDeferred<Unit>()

@@ -129,16 +129,31 @@ constructor(
     private val isConstrained = settings.isMemorySaverEnabled
 
     // The page on screen goes first; what is only ahead never takes every slot (and fewer while one is waited for).
-    private val tuning = settings.readerTuning
+    @Volatile
+    private var tuning = settings.readerTuning
 
-    private val slots = DownloadSlots(
-        maxOnScreen = if (isConstrained) minOf(tuning.loads, PERMITS_CONSTRAINED) else tuning.loads,
-        maxAhead = if (isConstrained) {
-            minOf(tuning.loadsAhead, PREFETCH_PERMITS_CONSTRAINED, tuning.loads)
-        } else {
-            minOf(tuning.loadsAhead, tuning.loads)
-        },
-    )
+    private val slots = DownloadSlots().also { applyTuningLimits(it) }
+
+    private fun applyTuningLimits(target: DownloadSlots) {
+        val t = tuning
+        target.setLimits(
+            onScreen = if (isConstrained) minOf(t.loads, PERMITS_CONSTRAINED) else t.loads,
+            ahead = if (isConstrained) {
+                minOf(t.loadsAhead, PREFETCH_PERMITS_CONSTRAINED, t.loads)
+            } else {
+                minOf(t.loadsAhead, t.loads)
+            },
+        )
+    }
+
+    /** Picks up preset / slider changes made in settings while this reader is open (cheap: one comparison). */
+    private fun refreshTuning() {
+        val fresh = settings.readerTuning
+        if (fresh != tuning) {
+            tuning = fresh
+            applyTuningLimits(slots)
+        }
+    }
 
     /** How many views each page is in. A download only stops when nothing wants it any more. */
     private val boundPages = LongSparseArray<Int>()
@@ -166,7 +181,8 @@ constructor(
     // ≥200MB free RAM instead of the default 6 pages / 80MB. This prevents
     // prefetch from filling RAM just before a high-res tile decode burst.
     // The window itself comes from preloadPlan() (reading speed, connection, memory saver); this is a hard stop.
-    private val prefetchQueueLimit = maxOf(PREFETCH_QUEUE_HARD_LIMIT, tuning.pagesAhead + tuning.pagesBehind)
+    private val prefetchQueueLimit: Int
+        get() = tuning.let { maxOf(PREFETCH_QUEUE_HARD_LIMIT, it.pagesAhead + it.pagesBehind) }
 
     private val readingSpeed = ReadingSpeedTracker()
 
@@ -180,16 +196,25 @@ constructor(
     fun onPageShown(pageId: Long) = readingSpeed.onPage(pageId, SystemClock.elapsedRealtime())
 
     /** How many pages ahead of and behind the current one to prefetch right now. */
-    fun preloadPlan(): PreloadPlan = if (tuning.pagesAhead == 0) {
-        val metered = networkState.isMetered()
-        PreloadPlanner.plan(
-            avgGapMs = readingSpeed.averageGapMs(),
-            metered = metered,
-            constrained = isConstrained,
-        ).copy(behind = PreloadPlanner.fixed(0, tuning.pagesBehind, metered, isConstrained).behind)
-    } else {
-        PreloadPlanner.fixed(tuning.pagesAhead, tuning.pagesBehind, networkState.isMetered(), isConstrained)
+    fun preloadPlan(): PreloadPlan {
+        refreshTuning()
+        return computePlan()
     }
+
+    private fun computePlan(): PreloadPlan {
+        val t = tuning
+        return if (t.pagesAhead == 0) {
+            val metered = networkState.isMetered()
+            PreloadPlanner.plan(
+                avgGapMs = readingSpeed.averageGapMs(),
+                metered = metered,
+                constrained = isConstrained,
+            ).copy(behind = PreloadPlanner.fixed(0, t.pagesBehind, metered, isConstrained).behind)
+        } else {
+            PreloadPlanner.fixed(t.pagesAhead, t.pagesBehind, networkState.isMetered(), isConstrained)
+        }
+    }
+
     private val edgeDetector = EdgeDetector(context) { settings.cropBordersTolerance }
 
     /** True while an auto color filter is on: prefetched pages are then measured as they arrive. */
