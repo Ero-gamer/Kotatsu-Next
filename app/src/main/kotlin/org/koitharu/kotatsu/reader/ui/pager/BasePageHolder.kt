@@ -537,8 +537,9 @@ abstract class BasePageHolder<B : ViewBinding>(
     private fun wantsPlayback(): Boolean {
         if (!isAnimatedPage || !settings.isAnimatedImagesEnabled) return false
         // An explicit tap on play wins over the visibility / focus heuristics (they only gate autoplay)
+        if (!isResumed()) return false
         if (animChoice == true) return true
-        if (!isResumed() || !updateVisibleEnough()) return false
+        if (!updateVisibleEnough()) return false
         return animChoice ?: (settings.isAnimatedAutoplay && !settings.isMemorySaver && context.isAnimationsEnabled)
     }
 
