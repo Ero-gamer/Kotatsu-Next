@@ -52,8 +52,9 @@ internal fun sampleFor(width: Int, height: Int, maxPixels: Int): Int {
  * because every opener takes its own file descriptor or mapping.
  */
 internal fun <T : Any> ImageSource.withLocalFile(context: Context, maxBytes: Long, open: (File) -> T?): T? {
-    fileOrNull()?.let { return open(it.toFile()) }
-    val meta = metadata as? ZipEntryMetadata ?: return null
+    // Archive entries first: Coil also reports a (non-existent) path for them, so check the metadata before it
+    val meta = metadata as? ZipEntryMetadata
+    if (meta == null) return fileOrNull()?.let { open(it.toFile()) }
     val dir = File(context.cacheDir, "img_spool")
     if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) return null
     val tmp = try {

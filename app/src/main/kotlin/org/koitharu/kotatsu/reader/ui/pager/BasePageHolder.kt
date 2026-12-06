@@ -535,7 +535,10 @@ abstract class BasePageHolder<B : ViewBinding>(
     //   brightness / contrast / saturation / grayscale / invert / book-tint.
 
     private fun wantsPlayback(): Boolean {
-        if (!isAnimatedPage || !isResumed() || !settings.isAnimatedImagesEnabled || !updateVisibleEnough()) return false
+        if (!isAnimatedPage || !settings.isAnimatedImagesEnabled) return false
+        // An explicit tap on play wins over the visibility / focus heuristics (they only gate autoplay)
+        if (animChoice == true) return true
+        if (!isResumed() || !updateVisibleEnough()) return false
         return animChoice ?: (settings.isAnimatedAutoplay && !settings.isMemorySaver && context.isAnimationsEnabled)
     }
 
