@@ -565,6 +565,9 @@ abstract class BasePageHolder<B : ViewBinding>(
             val wanted = wantsPlayback()
             // A scroll tick that changes nothing (already playing / already paused) must cost nothing.
             if (fromScroll && wanted == drawable.isRunning) return
+            // A scroll tick never takes the gate from another playing page (a partly visible manual play and a
+            // fully visible autoplay page would otherwise steal it back and forth); only a tap or a page change does.
+            if (wanted && fromScroll && !drawable.isRunning && AnimationGate.isHeldByOther(this)) return
             if (wanted) {
                 AnimationGate.claim(this) {
                     player?.takeIf { it.isRunning }?.stop()

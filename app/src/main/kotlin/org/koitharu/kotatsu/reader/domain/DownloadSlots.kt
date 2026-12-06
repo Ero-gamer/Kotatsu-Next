@@ -88,6 +88,8 @@ class DownloadSlots(
         waiting.firstOrNull { it.pageId in onScreen }?.let { first ->
             if (total < maxOnScreen) return first
         }
+        // Background work never takes the configured total (also after the limit was lowered while loads ran)
+        if (total >= maxOnScreen) return null
         val runningAhead = running.count { it !in onScreen }
         val isWaitedFor = running.any { it in onScreen } || waiting.any { it.pageId in onScreen }
         if (runningAhead >= if (isWaitedFor) maxAheadWhileWaitedFor else maxAhead) {

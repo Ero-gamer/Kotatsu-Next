@@ -28,4 +28,7 @@ object AnimationGate {
     }
 
     fun isOwner(candidate: Any): Boolean = owner === candidate
+
+    /** Another animation holds the gate (it is playing); [candidate] must not take it over by itself. */
+    fun isHeldByOther(candidate: Any): Boolean = owner != null && owner !== candidate
 }
