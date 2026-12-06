@@ -27,6 +27,7 @@ class CollapsibleCategory @JvmOverloads constructor(
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
         holder.itemView.isClickable = true
+        holder.itemView.isFocusable = true
         holder.itemView.setOnClickListener {
             isExpanded = !isExpanded
             states[stateKey] = isExpanded

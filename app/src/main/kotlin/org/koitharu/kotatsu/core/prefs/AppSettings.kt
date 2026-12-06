@@ -277,7 +277,7 @@ constructor(
             val base = ReaderTuning.PERFORMANCE
             return ReaderTuning(
                 pagesAhead = prefs.getInt(KEY_TUNE_AHEAD, base.pagesAhead).coerceIn(0, 12),
-                pagesBehind = prefs.getInt(KEY_TUNE_BEHIND, base.pagesBehind).coerceIn(0, 4),
+                pagesBehind = prefs.getInt(KEY_TUNE_BEHIND, 0).coerceIn(0, 4),
                 loads = prefs.getInt(KEY_TUNE_LOADS, base.loads).coerceIn(1, 8),
                 loadsAhead = prefs.getInt(KEY_TUNE_LOADS_AHEAD, base.loadsAhead).coerceIn(1, 6),
                 offscreenPages = prefs.getInt(KEY_TUNE_OFFSCREEN, base.offscreenPages).coerceIn(1, 3),

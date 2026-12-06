@@ -134,7 +134,7 @@ constructor(
     private val slots = DownloadSlots(
         maxOnScreen = if (isConstrained) minOf(tuning.loads, PERMITS_CONSTRAINED) else tuning.loads,
         maxAhead = if (isConstrained) {
-            minOf(tuning.loadsAhead, PREFETCH_PERMITS_CONSTRAINED)
+            minOf(tuning.loadsAhead, PREFETCH_PERMITS_CONSTRAINED, tuning.loads)
         } else {
             minOf(tuning.loadsAhead, tuning.loads)
         },

@@ -104,7 +104,7 @@ class WebtoonReaderFragment :
         viewModel.isWebtoonPullGestureEnabled.observe(viewLifecycleOwner) { enabled ->
             binding.recyclerView.isPullGestureEnabled = enabled
         }
-        appSettings.observe(AppSettings.KEY_WEBTOON_MEMORY_SAVER, AppSettings.KEY_MEMORY_SAVER)
+        appSettings.observe(AppSettings.KEY_WEBTOON_MEMORY_SAVER, AppSettings.KEY_MEMORY_SAVER, AppSettings.KEY_READER_PRESET, AppSettings.KEY_TUNE_WT_CACHE, AppSettings.KEY_TUNE_WT_POOL)
             .observe(viewLifecycleOwner) {
                 applyMemorySaverMode(binding.recyclerView, appSettings.isWebtoonMemorySaverEnabled)
             }
