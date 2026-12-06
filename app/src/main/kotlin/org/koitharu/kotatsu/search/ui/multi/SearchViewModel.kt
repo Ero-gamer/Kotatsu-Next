@@ -68,7 +68,13 @@ class SearchViewModel @Inject constructor(
 
     private var includeDisabledSources = MutableStateFlow(false)
     private var pinnedOnly = MutableStateFlow(false)
-    private var hideEmpty = MutableStateFlow(false)
+
+    /** Opened by "Find similar": searches the sources chosen for it in settings and remembers "hide empty". */
+    val isSimilar = savedStateHandle.get<Boolean>(AppRouter.KEY_SIMILAR) ?: false
+    private val similarNames: Set<String> = if (isSimilar) settings.similarSources else emptySet()
+    private val similarAvailable: List<MangaSource> by lazy { if (similarNames.isEmpty()) emptyList() else getSimilarSources() }
+    private var hideEmpty = MutableStateFlow(isSimilar && settings.isSimilarHideEmpty)
+    val isHideEmpty: Boolean get() = hideEmpty.value
     private val results = MutableStateFlow<List<SearchResultsListModel>>(emptyList())
 
     private var searchJob: Job? = null
@@ -100,7 +106,7 @@ class SearchViewModel @Inject constructor(
 
             loading -> filteredList + LoadingFooter()
 
-            includeDisabled -> filteredList
+            includeDisabled || similarAvailable.isNotEmpty() -> filteredList
 
             else -> filteredList + ButtonFooter(R.string.search_disabled_sources)
         }
@@ -139,6 +145,7 @@ class SearchViewModel @Inject constructor(
 
     fun setHideEmpty(value: Boolean) {
         hideEmpty.value = value
+        if (isSimilar) settings.isSimilarHideEmpty = value
     }
 
     fun continueSearch() {
@@ -170,10 +177,24 @@ class SearchViewModel @Inject constructor(
         val prevJob = searchJob
         searchJob = launchLoadingJob(Dispatchers.Default) {
             prevJob?.cancelAndJoin()
-            appendResult(searchHistory())
-            appendResult(searchFavorites())
-            appendResult(searchLocal())
-            val sources = getPresetSourcesOrDefault()
+            // With sources picked for "Find similar", only those are searched (the title would just match itself
+            // in history, favourites and the library).
+            val custom = similarNames.isNotEmpty() && similarAvailable.isNotEmpty()
+            if (!custom) {
+                appendResult(searchHistory())
+                appendResult(searchFavorites())
+                appendResult(searchLocal())
+            }
+            val sources = if (custom) {
+                if (pinnedOnly.value) {
+                    val pinned = sourcesRepository.getPinnedSources()
+                    similarAvailable.filter { it in pinned }
+                } else {
+                    similarAvailable
+                }
+            } else {
+                getPresetSourcesOrDefault()
+            }
             val semaphore = Semaphore(MAX_PARALLELISM)
             sources.map { source ->
                 launch {
@@ -328,6 +349,11 @@ class SearchViewModel @Inject constructor(
         return res
     }
 
+    private fun getSimilarSources(): List<MangaSource> {
+        val skipNsfw = settings.isNsfwContentDisabled
+        return sourcesRepository.allMangaSources.filter { it.name in similarNames && (!skipNsfw || !it.isNsfw()) }
+    }
+
     private suspend fun getPresetSourcesOrDefault(): List<MangaSource> {
         val presetId = settings.activeSourcePresetId
         if (presetId != 0L) {
@@ -335,8 +361,9 @@ class SearchViewModel @Inject constructor(
             if (preset != null) {
                 if (preset.sources.isEmpty()) return emptyList()
                 val skipNsfw = settings.isNsfwContentDisabled
+                val names = preset.sources.toSet()
                 return sourcesRepository.allMangaSources.filter { source ->
-                    source.name in preset.sources && (!skipNsfw || !source.isNsfw())
+                    source.name in names && (!skipNsfw || !source.isNsfw())
                 }
             }
         }

@@ -8,6 +8,6 @@
 		android:icon="@drawable/ic_home"
 		android:orderInCategory="1000"
 		android:title="@string/home"
-		app:showAsAction="ifRoom" />
+		app:showAsAction="always" />
 
 </menu>

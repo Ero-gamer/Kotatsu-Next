@@ -96,7 +96,7 @@ class DetailsMenuProvider(
             }
 
             R.id.action_related -> {
-                router.openSearch(manga.title)
+                router.openSearch(manga.title, similar = true)
             }
 
             R.id.action_alternatives -> {

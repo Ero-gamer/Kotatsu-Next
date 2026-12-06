@@ -200,7 +200,11 @@ abstract class BasePagerReaderFragment :
         // 1 offscreen page (3 bound holders) is enough for smooth swipes: the adjacent page is already
         // decoded. 2 only helps very fast flips, so it is kept for devices with plenty of RAM only; every
         // extra holder owns full-resolution tile bitmaps and, with GPU filters, its own GL context.
-        val limit = if (memorySettings.isMemorySaverEnabled || pager.context.isMemoryConstrained()) 1 else 2
+        val limit = if (memorySettings.isMemorySaverEnabled || pager.context.isMemoryConstrained()) {
+            1
+        } else {
+            memorySettings.readerTuning.offscreenPages
+        }
         pager.offscreenPageLimit = limit
     }
 

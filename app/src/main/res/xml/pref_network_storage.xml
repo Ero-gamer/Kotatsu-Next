@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:title="@string/network">
 
-    <PreferenceCategory android:title="@string/storage_usage">
+    <org.koitharu.kotatsu.settings.utils.CollapsibleCategory android:title="@string/storage_usage">
 
         <org.koitharu.kotatsu.settings.userdata.storage.StorageUsagePreference android:icon="@drawable/ic_usage" android:key="storage_usage" />
 
@@ -15,7 +15,7 @@
             android:persistent="false"
             android:title="@string/data_removal" />
 
-    </PreferenceCategory>
+    </org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
 
     <ListPreference
         android:defaultValue="0"

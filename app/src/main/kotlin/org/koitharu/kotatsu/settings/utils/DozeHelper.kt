@@ -28,7 +28,12 @@ class DozeHelper(
 
     fun updatePreference() {
         val preference = fragment.findPreference<Preference>(AppSettings.KEY_IGNORE_DOZE) ?: return
-        preference.isVisible = isDozeIgnoreAvailable()
+        if (isDozeIgnoreAvailable()) {
+            preference.isVisible = true
+        } else {
+            // Removed, not hidden: a collapsible category would show a hidden child again when it unfolds.
+            preference.parent?.removePreference(preference)
+        }
     }
 
     fun startIgnoreDoseActivity(): Boolean {

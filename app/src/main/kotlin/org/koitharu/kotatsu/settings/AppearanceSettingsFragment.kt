@@ -77,8 +77,9 @@ class AppearanceSettingsFragment :
         findPreference<MultiSelectListPreference>(AppSettings.KEY_MANGA_LIST_BADGES)?.run {
             summaryProvider = MultiSummaryProvider(R.string.none)
         }
-        findPreference<Preference>(AppSettings.KEY_SHORTCUTS)?.isVisible =
-            appShortcutManager.isDynamicShortcutsAvailable()
+        if (!appShortcutManager.isDynamicShortcutsAvailable()) {
+            findPreference<Preference>(AppSettings.KEY_SHORTCUTS)?.let { it.parent?.removePreference(it) }
+        }
         findPreference<TwoStatePreference>(AppSettings.KEY_PROTECT_APP)
             ?.isChecked = !settings.appPassword.isNullOrEmpty()
         findPreference<ListPreference>(AppSettings.KEY_SCREENSHOTS_POLICY)?.run {

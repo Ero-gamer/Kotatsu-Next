@@ -28,6 +28,7 @@ class SearchMenuProvider(
                 SearchKind.TAG -> R.id.action_kind_tag
             },
         )?.isChecked = true
+        menu.findItem(R.id.action_filter_hide_empty)?.isChecked = viewModel.isHideEmpty
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -56,6 +57,7 @@ class SearchMenuProvider(
             activity.router.openSearch(
                 query = viewModel.query,
                 kind = newKind,
+                similar = viewModel.isSimilar,
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out, 0)

@@ -28,6 +28,7 @@ import org.koitharu.kotatsu.core.util.ext.getQuantityStringSafe
 import org.koitharu.kotatsu.core.util.ext.setDefaultValueCompat
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.names
+import org.koitharu.kotatsu.reader.domain.ReaderPreset
 import org.koitharu.kotatsu.settings.utils.MultiSummaryProvider
 import org.koitharu.kotatsu.settings.utils.PercentSummaryProvider
 import org.koitharu.kotatsu.settings.utils.SliderPreference
@@ -115,6 +116,79 @@ class ReaderSettingsFragment :
             setDefaultValueCompat(EInkFlashColor.WHITE.name)
         }
         updateReaderModeDependency()
+        setUpPerformance()
+    }
+
+    private val tuneKeys = arrayOf(
+        AppSettings.KEY_TUNE_AHEAD,
+        AppSettings.KEY_TUNE_BEHIND,
+        AppSettings.KEY_TUNE_LOADS,
+        AppSettings.KEY_TUNE_LOADS_AHEAD,
+        AppSettings.KEY_TUNE_OFFSCREEN,
+        AppSettings.KEY_TUNE_WT_CACHE,
+        AppSettings.KEY_TUNE_WT_POOL,
+    )
+
+    private fun setUpPerformance() {
+        findPreference<ListPreference>(AppSettings.KEY_READER_PRESET)?.run {
+            entries = arrayOf(
+                getString(R.string.preset_default),
+                getString(R.string.preset_performance),
+                getString(R.string.preset_custom),
+            )
+            entryValues = ReaderPreset.entries.names()
+            setDefaultValueCompat(ReaderPreset.DEFAULT.name)
+            setOnPreferenceChangeListener { _, newValue ->
+                ReaderPreset.entries.firstOrNull { it.name == newValue }?.let { preset ->
+                    // Commit the preset first: if interrupted, the preset's own values apply, not a half-written Custom
+                    settings.readerPreset = preset
+                    preset.tuning?.let { showTuning(it) }
+                }
+                true
+            }
+        }
+        // Moving a slider by hand leaves the presets: the values are then the user's own.
+        for (key in tuneKeys) {
+            findPreference<SliderPreference>(key)?.setOnPreferenceChangeListener { _, _ ->
+                findPreference<ListPreference>(AppSettings.KEY_READER_PRESET)?.value = ReaderPreset.CUSTOM.name
+                true
+            }
+        }
+        val summaries = mapOf(
+            AppSettings.KEY_TUNE_AHEAD to R.string.tune_ahead_summary,
+            AppSettings.KEY_TUNE_BEHIND to R.string.tune_behind_summary,
+            AppSettings.KEY_TUNE_LOADS to R.string.tune_loads_summary,
+            AppSettings.KEY_TUNE_LOADS_AHEAD to R.string.tune_loads_ahead_summary,
+            AppSettings.KEY_TUNE_OFFSCREEN to R.string.tune_offscreen_summary,
+            AppSettings.KEY_TUNE_WT_CACHE to R.string.tune_wt_cache_summary,
+            AppSettings.KEY_TUNE_WT_POOL to R.string.tune_wt_pool_summary,
+        )
+        for ((key, descRes) in summaries) {
+            findPreference<SliderPreference>(key)?.summaryProvider =
+                Preference.SummaryProvider<SliderPreference> { pref ->
+                    val value = if (key == AppSettings.KEY_TUNE_AHEAD && pref.value == 0) {
+                        pref.context.getString(R.string.tune_auto)
+                    } else {
+                        pref.value.toString()
+                    }
+                    "$value · ${pref.context.getString(descRes)}"
+                }
+        }
+        // Show the active preset's values on the sliders
+        settings.readerPreset.tuning?.let { showTuning(it) }
+    }
+
+    private fun showTuning(t: org.koitharu.kotatsu.reader.domain.ReaderTuning) {
+        fun set(key: String, value: Int) {
+            findPreference<SliderPreference>(key)?.value = value
+        }
+        set(AppSettings.KEY_TUNE_AHEAD, t.pagesAhead)
+        set(AppSettings.KEY_TUNE_BEHIND, t.pagesBehind)
+        set(AppSettings.KEY_TUNE_LOADS, t.loads)
+        set(AppSettings.KEY_TUNE_LOADS_AHEAD, t.loadsAhead)
+        set(AppSettings.KEY_TUNE_OFFSCREEN, t.offscreenPages)
+        set(AppSettings.KEY_TUNE_WT_CACHE, t.webtoonCache)
+        set(AppSettings.KEY_TUNE_WT_POOL, t.webtoonPool)
     }
 
     override fun onViewCreated(

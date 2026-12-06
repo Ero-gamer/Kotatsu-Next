@@ -13,7 +13,11 @@ import okio.Path.Companion.toPath
 import okio.openZip
 import org.koitharu.kotatsu.core.util.MimeTypes
 import org.koitharu.kotatsu.core.util.ext.isZipUri
+import java.io.File
 import coil3.Uri as CoilUri
+
+/** Tells decoders which archive entry a [CbzFetcher] source is, so native codecs can read it independently. */
+class ZipEntryMetadata(val archive: File, val entry: String) : ImageSource.Metadata()
 
 class CbzFetcher(
     private val uri: Uri,
@@ -25,7 +29,7 @@ class CbzFetcher(
         val entryName = requireNotNull(uri.fragment)
         val fs = options.fileSystem.openZip(filePath)
         SourceFetchResult(
-            source = ImageSource(entryName.toPath(), fs),
+            source = ImageSource(entryName.toPath(), fs, metadata = ZipEntryMetadata(File(uri.schemeSpecificPart), entryName)),
             mimeType = MimeTypes.getMimeTypeFromExtension(entryName)?.toString(),
             dataSource = DataSource.DISK,
         )

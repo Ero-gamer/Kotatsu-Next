@@ -104,7 +104,7 @@ class WebtoonReaderFragment :
         viewModel.isWebtoonPullGestureEnabled.observe(viewLifecycleOwner) { enabled ->
             binding.recyclerView.isPullGestureEnabled = enabled
         }
-        appSettings.observe(AppSettings.KEY_WEBTOON_MEMORY_SAVER, AppSettings.KEY_MEMORY_SAVER)
+        appSettings.observe(AppSettings.KEY_WEBTOON_MEMORY_SAVER, AppSettings.KEY_MEMORY_SAVER, AppSettings.KEY_READER_PRESET, AppSettings.KEY_TUNE_WT_CACHE, AppSettings.KEY_TUNE_WT_POOL)
             .observe(viewLifecycleOwner) {
                 applyMemorySaverMode(binding.recyclerView, appSettings.isWebtoonMemorySaverEnabled)
             }
@@ -287,8 +287,9 @@ class WebtoonReaderFragment :
     private fun applyMemorySaverMode(recyclerView: RecyclerView, enabled: Boolean) {
         // Either the webtoon-specific switch or the global opt-in Memory Saver.
         val saver = enabled || appSettings.isMemorySaverEnabled
-        val cacheSize = if (saver) 0 else 2
-        val poolSize = if (saver) 1 else 5
+        val tuning = appSettings.readerTuning
+        val cacheSize = if (saver) 0 else tuning.webtoonCache
+        val poolSize = if (saver) 1 else tuning.webtoonPool
         recyclerView.setItemViewCacheSize(cacheSize)
         (recyclerView.layoutManager as? LinearLayoutManager)?.isItemPrefetchEnabled = !saver
         recyclerView.recycledViewPool.setMaxRecycledViews(0, poolSize)

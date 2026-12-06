@@ -4,6 +4,7 @@ import android.content.ComponentCallbacks2
 import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
 import android.content.res.Configuration
+import android.graphics.drawable.Animatable
 import android.net.Uri
 import android.view.View
 import android.widget.SeekBar
@@ -14,6 +15,7 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.viewbinding.ViewBinding
+import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.transition.CrossfadeDrawable
@@ -41,11 +43,13 @@ import org.koitharu.kotatsu.core.util.ext.getDisplayMessage
 import org.koitharu.kotatsu.core.util.ext.isAnimationsEnabled
 import org.koitharu.kotatsu.core.util.ext.isFileUri
 import org.koitharu.kotatsu.core.util.ext.isMemoryConstrained
+import org.koitharu.kotatsu.core.util.ext.isNetworkError
 import org.koitharu.kotatsu.core.util.ext.isSerializable
 import org.koitharu.kotatsu.core.util.ext.isZipUri
 import org.koitharu.kotatsu.core.util.ext.observe
 import org.koitharu.kotatsu.core.util.ext.toFileOrNull
 import org.koitharu.kotatsu.databinding.LayoutPageInfoBinding
+import org.koitharu.kotatsu.parsers.model.MangaPage
 import org.koitharu.kotatsu.parsers.util.ifZero
 import org.koitharu.kotatsu.reader.domain.PageEdgeColor
 import org.koitharu.kotatsu.reader.domain.PageLoader
@@ -142,6 +146,17 @@ abstract class BasePageHolder<B : ViewBinding>(
     private var animatedJob: Job? = null
     private var backgroundJob: Job? = null
 
+    /** What the play button drives: the seekable native drawable, or the system's own animated drawable. */
+    private val player: Animatable?
+        get() {
+            val shown = animatedView?.drawable
+            return animDrawable ?: shown as? Animatable ?: (shown as? CrossfadeDrawable)?.end as? Animatable
+        }
+
+    /** The loaded page that was routed to the animated view; used to show it normally when that cannot animate. */
+    private var animatedSource: PageState.Loaded? = null
+    private var animatedPageId = 0L
+
     // Auto contrast: this page's own brightness range, measured once from a thumbnail of the loaded file.
     private var levelsJob: Job? = null
     private var levelsUri: Uri? = null
@@ -192,14 +207,27 @@ abstract class BasePageHolder<B : ViewBinding>(
             addImageRequestListener(
                 object : ImageRequest.Listener {
                     override fun onSuccess(request: ImageRequest, result: SuccessResult) {
-                        animDrawable?.let {
-                            it.listener = animListener
+                        val native = animDrawable
+                        if (native != null) {
+                            native.listener = animListener
                             animSpeed = settings.animatedSpeed
-                            it.speed = animSpeed
-                            it.loopLimit = settings.animatedLoops
+                            native.speed = animSpeed
+                            native.loopLimit = settings.animatedLoops
+                        } else if (player == null) {
+                            // Decoded as a plain still (no animation decoder took it): show it as a normal page
+                            // instead of a frozen image with controls that do nothing.
+                            fallbackToStatic()
+                            return
                         }
                         animZoom?.reset()
                         applyPlayback()
+                    }
+
+                    override fun onError(request: ImageRequest, result: ErrorResult) {
+                        // A late error of a page this holder has since left must not touch the current one
+                        val id = (request.data as? MangaPage)?.id
+                        if (id != null && id != animatedPageId) return
+                        if (!result.throwable.isNetworkError()) fallbackToStatic()
                     }
                 },
             )
@@ -235,7 +263,7 @@ abstract class BasePageHolder<B : ViewBinding>(
             if (listener != null) listener.onSaveFrameClick(frame) else frame.recycle()
         }
         animToggle?.setOnClickListener {
-            val running = animDrawable?.isRunning == true
+            val running = player?.isRunning == true
             animChoice = !running
             applyPlayback()
         }
@@ -507,7 +535,11 @@ abstract class BasePageHolder<B : ViewBinding>(
     //   brightness / contrast / saturation / grayscale / invert / book-tint.
 
     private fun wantsPlayback(): Boolean {
-        if (!isAnimatedPage || !isResumed() || !settings.isAnimatedImagesEnabled || !updateVisibleEnough()) return false
+        if (!isAnimatedPage || !settings.isAnimatedImagesEnabled) return false
+        // An explicit tap on play wins over the visibility / focus heuristics (they only gate autoplay)
+        if (!isResumed()) return false
+        if (animChoice == true) return true
+        if (!updateVisibleEnough()) return false
         return animChoice ?: (settings.isAnimatedAutoplay && !settings.isMemorySaver && context.isAnimationsEnabled)
     }
 
@@ -528,14 +560,17 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     /** Starts or stops the current animation according to focus, settings and the user's choice. */
     private fun applyPlayback(fromScroll: Boolean = false) {
-        val drawable = animDrawable
+        val drawable = player
         if (drawable != null) {
             val wanted = wantsPlayback()
             // A scroll tick that changes nothing (already playing / already paused) must cost nothing.
             if (fromScroll && wanted == drawable.isRunning) return
+            // A scroll tick never takes the gate from another playing page (a partly visible manual play and a
+            // fully visible autoplay page would otherwise steal it back and forth); only a tap or a page change does.
+            if (wanted && fromScroll && !drawable.isRunning && AnimationGate.isHeldByOther(this)) return
             if (wanted) {
                 AnimationGate.claim(this) {
-                    animDrawable?.takeIf { it.isRunning }?.stop()
+                    player?.takeIf { it.isRunning }?.stop()
                     updateToggle()
                 }
                 if (!drawable.isRunning) drawable.start()
@@ -545,6 +580,14 @@ abstract class BasePageHolder<B : ViewBinding>(
             }
         }
         updateToggle()
+    }
+
+    /** The animated route produced no animation: show the page through the regular (zoomable, tiled) viewer. */
+    private fun fallbackToStatic() {
+        val source = animatedSource ?: return
+        animatedSource = null
+        if (!isAnimatedPage || boundData == null) return
+        showStatic(source)
     }
 
     private fun stepAnimation(delta: Int) {
@@ -564,7 +607,7 @@ abstract class BasePageHolder<B : ViewBinding>(
     private fun formatClock(seconds: Long) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 
     private fun stopAnimated() {
-        animDrawable?.takeIf { it.isRunning }?.stop()
+        player?.takeIf { it.isRunning }?.stop()
         AnimationGate.release(this)
         updateToggle()
     }
@@ -574,6 +617,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         animatedJob = null
         stopAnimated()
         isAnimatedPage = false
+        animatedSource = null
         animChoice = null
         animAdvanced = false
         visibleEnough = true
@@ -590,7 +634,7 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     private fun updateToggle() {
         val button = animToggle ?: return
-        button.isVisible = isAnimatedPage
+        button.isVisible = isAnimatedPage && player != null
         if (!isAnimatedPage) return
         val native = animDrawable
         animSeek?.let { seek ->
@@ -608,7 +652,7 @@ abstract class BasePageHolder<B : ViewBinding>(
                 updateAnimTime()
             }
         }
-        val running = animDrawable?.isRunning == true
+        val running = player?.isRunning == true
         if (lastToggleRunning == running) return
         lastToggleRunning = running
         button.setIconResource(if (running) R.drawable.ic_action_pause else R.drawable.ic_play)
@@ -748,6 +792,8 @@ abstract class BasePageHolder<B : ViewBinding>(
     private fun showAnimated(page: ReaderPage, loadedState: PageState.Loaded) {
         ssiv.isVisible = false
         isAnimatedPage = true
+        animatedSource = loadedState
+        animatedPageId = page.id
         levelsUri = (loadedState.source as? ImageSource.Uri)?.uri
         animatedView?.let {
             it.colorFilter = animatedColorFilter()
