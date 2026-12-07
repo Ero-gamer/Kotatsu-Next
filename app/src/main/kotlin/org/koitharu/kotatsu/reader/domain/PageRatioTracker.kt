@@ -47,7 +47,7 @@ class PageRatioTracker(private val capacity: Int = CAPACITY) {
         val own = pageId?.let { pageRatio(it) }
         if (own != null) return (widthPx * own).toInt().coerceAtMost(maxPx.coerceAtLeast(1))
         val ratio = median() ?: return 0
-        return (widthPx * ratio.coerceIn(MIN_RATIO, MAX_RATIO)).toInt()
+        return (widthPx * ratio.coerceIn(MIN_RATIO, MAX_RATIO)).toInt().coerceAtMost(maxPx.coerceAtLeast(1))
     }
 
     @Synchronized

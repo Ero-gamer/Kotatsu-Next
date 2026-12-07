@@ -57,6 +57,11 @@ class NativeAnimatedDrawable(
     var isCompleted = false
         private set
 
+    /** Forgets that the playback ended, so the next [start] (a user's tap on play) may run it again. */
+    fun clearCompleted() {
+        isCompleted = false
+    }
+
     /** Frame count, for a seek bar. */
     val frameCount: Int get() = image.frameCount
 

@@ -280,6 +280,10 @@ abstract class BasePageHolder<B : ViewBinding>(
             if (player == null) return@setOnClickListener
             val running = player?.isRunning == true
             animChoice = !running
+            if (!running) {
+                systemCompleted = false
+                animDrawable?.clearCompleted()
+            }
             applyPlayback()
         }
     }
@@ -554,10 +558,10 @@ abstract class BasePageHolder<B : ViewBinding>(
         if (!isAnimatedPage || !settings.isAnimatedImagesEnabled) return false
         // An explicit tap on play wins over the visibility / focus heuristics (they only gate autoplay)
         if (!isResumed()) return false
+        // An animation that played its loops to the end stays on its last frame until the user taps play again
+        // (the tap clears the flag); a scroll, a resume or an earlier play choice must not replay it
+        if (animDrawable?.isCompleted == true || systemCompleted) return false
         if (animChoice == true) return true
-        // An animation that played its loops to the end stays on its last frame until the user taps play again;
-        // a scroll or a resume must not replay it
-        if (animChoice == null && animDrawable?.isCompleted == true) return false
         if (!updateVisibleEnough()) return false
         return animChoice ?: (settings.isAnimatedAutoplay && !settings.isMemorySaver && context.isAnimationsEnabled)
     }
@@ -616,6 +620,7 @@ abstract class BasePageHolder<B : ViewBinding>(
     }
 
     private var systemCallback: Any? = null
+    private var systemCompleted = false
 
     /** The platform's own animated drawable has no listener of ours: follow its end so the button shows play again. */
     private fun watchSystemAnimation() {
@@ -623,6 +628,9 @@ abstract class BasePageHolder<B : ViewBinding>(
         val system = player as? android.graphics.drawable.Animatable2 ?: return
         val callback = object : android.graphics.drawable.Animatable2.AnimationCallback() {
             override fun onAnimationEnd(drawable: Drawable?) {
+                // A callback of a drawable this holder has already dropped (rebind / reset) must not touch the new page
+                if (systemCallback !== this || player !== system) return
+                systemCompleted = true
                 AnimationGate.release(this@BasePageHolder)
                 updateToggle()
             }
@@ -663,6 +671,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         animAdvanced = false
         visibleEnough = true
         systemCallback = null
+        systemCompleted = false
         animatedView?.isVisible = false
         animDrawable?.release()
         animatedView?.disposeImage()
