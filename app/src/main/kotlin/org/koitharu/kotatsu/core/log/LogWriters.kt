@@ -65,7 +65,10 @@ internal class FileLineWriter(
 
     /** Called with dispatch locked, after any earlier clear has completed. */
     fun enqueueClear(): FutureTask<Unit> {
-        queue.clear()
+        // A barrier dropped with the queue must still complete, or its waiter blocks until its timeout
+        val discarded = ArrayList<Command>()
+        queue.drainTo(discarded)
+        discarded.forEach { if (it is Command.Barrier) it.completion.run() }
         dropped.set(0)
         val completion = FutureTask<Unit> { store.clearFiles() }
         queue.add(Command.Clear(completion))
