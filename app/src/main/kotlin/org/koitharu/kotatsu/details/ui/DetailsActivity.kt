@@ -608,19 +608,6 @@ class DetailsActivity :
         viewBinding.chipsTags.setChips(shown)
     }
 
-    override fun onStart() {
-        super.onStart()
-        if (hasViewBinding() && viewBinding.imageViewCover.allowAnimation) {
-            (viewBinding.imageViewCover.drawable as? android.graphics.drawable.Animatable)?.start()
-        }
-    }
-
-    override fun onStop() {
-        // An animated cover must not keep decoding frames while the screen is not visible
-        if (hasViewBinding()) (viewBinding.imageViewCover.drawable as? android.graphics.drawable.Animatable)?.stop()
-        super.onStop()
-    }
-
     override fun onDestroy() {
         if (hasViewBinding()) viewBinding.imageViewCover.disposeImage()
         super.onDestroy()

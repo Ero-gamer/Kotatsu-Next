@@ -250,7 +250,7 @@ object AppLog {
 
     /** Gives the file worker a moment to write what was just logged. Never call on the UI thread. */
     private fun waitForWriter() {
-        if (running && fileWriter != null) {
+        if (fileWriter != null) {
             try {
                 Thread.sleep(WRITER_WAIT_MS)
             } catch (_: InterruptedException) {

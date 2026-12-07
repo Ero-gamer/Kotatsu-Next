@@ -167,6 +167,9 @@ abstract class BasePageHolder<B : ViewBinding>(
     private var levelsResolvedFor: Uri? = null
     private var autoStats: PageStats? = null
     private var isAnimatedPage = false
+
+    /** Set when the animated route failed: the same source must not be routed to the animated view again. */
+    private var forceStatic = false
     private var animChoice: Boolean? = null
     private var isUnloadedBySaver = false
 
@@ -357,6 +360,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         pageLoader.onPageBound(data.id)
         boundData = data
         isUnloadedBySaver = false
+        forceStatic = false
         tileLoadErrorCount = 0
         autoRetryCount = 0
         ssiv.isVisible = true
@@ -592,6 +596,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         val source = animatedSource ?: return
         animatedSource = null
         if (!isAnimatedPage || boundData == null) return
+        forceStatic = true
         // The animated route already reported Shown: step back to Loaded so that a failing static decode reaches
         // the error / convert / retry handling instead of being swallowed.
         viewModel.state.update { current ->
@@ -752,7 +757,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         animatedJob?.cancel()
         val uri = (state.source as? ImageSource.Uri)?.uri
         val page = boundData
-        if (uri == null || page == null || !supportsAnimation || !settings.isAnimatedImagesEnabled ||
+        if (uri == null || page == null || forceStatic || !supportsAnimation || !settings.isAnimatedImagesEnabled ||
             animatedView == null
         ) {
             showStatic(state)

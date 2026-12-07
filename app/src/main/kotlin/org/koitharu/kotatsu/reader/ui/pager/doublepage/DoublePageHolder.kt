@@ -36,6 +36,9 @@ class DoublePageHolder(
     // Captured in onBind: onReady runs asynchronously and bindingAdapterPosition is NO_POSITION once recycled.
     private var isEven = true
 
+    override val supportsAnimation: Boolean
+        get() = false
+
     init {
         binding.ssiv.panLimit = SubsamplingScaleImageView.PAN_LIMIT_INSIDE
     }
