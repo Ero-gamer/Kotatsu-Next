@@ -5,6 +5,7 @@ import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
 import android.content.res.Configuration
 import android.graphics.drawable.Animatable
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.view.View
 import android.widget.SeekBar
@@ -215,6 +216,11 @@ abstract class BasePageHolder<B : ViewBinding>(
                 object : ImageRequest.Listener {
                     override fun onSuccess(request: ImageRequest, result: SuccessResult) {
                         val native = animDrawable
+                        if (native != null && native.frameCount <= 1) {
+                            // A single-frame "animation": nothing to play or scrub
+                            fallbackToStatic()
+                            return
+                        }
                         if (native != null) {
                             native.listener = animListener
                             animSpeed = settings.animatedSpeed
@@ -226,6 +232,7 @@ abstract class BasePageHolder<B : ViewBinding>(
                             fallbackToStatic()
                             return
                         }
+                        if (native == null) watchSystemAnimation()
                         animZoom?.reset()
                         applyPlayback()
                     }
@@ -548,6 +555,9 @@ abstract class BasePageHolder<B : ViewBinding>(
         // An explicit tap on play wins over the visibility / focus heuristics (they only gate autoplay)
         if (!isResumed()) return false
         if (animChoice == true) return true
+        // An animation that played its loops to the end stays on its last frame until the user taps play again;
+        // a scroll or a resume must not replay it
+        if (animChoice == null && animDrawable?.isCompleted == true) return false
         if (!updateVisibleEnough()) return false
         return animChoice ?: (settings.isAnimatedAutoplay && !settings.isMemorySaver && context.isAnimationsEnabled)
     }
@@ -605,6 +615,22 @@ abstract class BasePageHolder<B : ViewBinding>(
         showStatic(source)
     }
 
+    private var systemCallback: Any? = null
+
+    /** The platform's own animated drawable has no listener of ours: follow its end so the button shows play again. */
+    private fun watchSystemAnimation() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return
+        val system = player as? android.graphics.drawable.Animatable2 ?: return
+        val callback = object : android.graphics.drawable.Animatable2.AnimationCallback() {
+            override fun onAnimationEnd(drawable: Drawable?) {
+                AnimationGate.release(this@BasePageHolder)
+                updateToggle()
+            }
+        }
+        systemCallback = callback
+        system.registerAnimationCallback(callback)
+    }
+
     private fun stepAnimation(delta: Int) {
         animChoice = false
         animDrawable?.step(delta)
@@ -636,6 +662,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         animChoice = null
         animAdvanced = false
         visibleEnough = true
+        systemCallback = null
         animatedView?.isVisible = false
         animDrawable?.release()
         animatedView?.disposeImage()

@@ -130,7 +130,8 @@ class WebtoonHolder(
         val parentWidth = (itemView.parent as? View)?.width?.takeIf { it > 0 }
             ?: itemView.resources.displayMetrics.widthPixels
         val width = parentWidth - 2 * lastSidePaddingMargin.coerceAtLeast(0)
-        itemView.minimumHeight = if (binding.ssiv.isReady) 0 else pageRatios.placeholderHeight(width)
+        val maxHeight = (itemView.parent as? View)?.height?.takeIf { it > 0 } ?: Int.MAX_VALUE
+        itemView.minimumHeight = if (binding.ssiv.isReady) 0 else pageRatios.placeholderHeight(width, boundData?.id, maxHeight)
     }
 
     /**
@@ -227,7 +228,7 @@ class WebtoonHolder(
         // Reached again on every settings change: one page counts once
         if (!isRatioRecorded) {
             isRatioRecorded = true
-            pageRatios.record(binding.ssiv.sWidth, binding.ssiv.sHeight)
+            pageRatios.record(binding.ssiv.sWidth, binding.ssiv.sHeight, boundData?.id)
         }
         itemView.minimumHeight = 0
         val restore = scrollToRestore
