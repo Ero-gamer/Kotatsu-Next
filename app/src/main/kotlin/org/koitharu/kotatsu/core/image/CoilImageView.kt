@@ -159,6 +159,8 @@ constructor(
         CoilUtils.dispose(this)
         currentRequest = null
         currentImageData = NullRequestData
+        // Returns the native decoder and the shared frame-cache budget of an animation nobody shows any more
+        (drawable as? org.koitharu.kotatsu.core.image.codecs.NativeAnimatedDrawable)?.release()
         setImageDrawable(null)
     }
 

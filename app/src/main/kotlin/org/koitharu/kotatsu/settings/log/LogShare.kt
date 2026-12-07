@@ -11,8 +11,44 @@ import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.log.AppLog
 import java.io.IOException
 
-/** Zips the log files and opens the share sheet. */
+/** Shares the logs as a zip or as one plain `.log` file, and saves the combined log to a chosen location. */
 object LogShare {
+
+    /** Writes the combined log into [uri] (a document chosen by the user). */
+    suspend fun save(context: Context, uri: android.net.Uri) {
+        val ok = withContext(Dispatchers.IO) {
+            try {
+                context.contentResolver.openOutputStream(uri, "wt")?.buffered()?.use { AppLog.writeCombined(it) } == true
+            } catch (_: IOException) {
+                false
+            }
+        }
+        Toast.makeText(
+            context,
+            if (ok) R.string.log_saved else R.string.log_nothing_to_share,
+            Toast.LENGTH_SHORT,
+        ).show()
+    }
+
+    suspend fun shareText(context: Context) {
+        val file = withContext(Dispatchers.IO) {
+            try {
+                AppLog.exportText(context)
+            } catch (_: IOException) {
+                null
+            }
+        }
+        if (file == null) {
+            Toast.makeText(context, R.string.log_nothing_to_share, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val uri = FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.files", file)
+        ShareCompat.IntentBuilder(context)
+            .setType("text/plain")
+            .addStream(uri)
+            .setChooserTitle(R.string.log_share_text)
+            .startChooser()
+    }
 
     suspend fun share(context: Context) {
         val zip = withContext(Dispatchers.IO) {

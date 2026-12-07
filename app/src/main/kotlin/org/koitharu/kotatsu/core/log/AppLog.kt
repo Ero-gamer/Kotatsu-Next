@@ -301,6 +301,41 @@ object AppLog {
         return zip
     }
 
+    /**
+     * Writes one plain UTF-8 text log: the device header, then every log file oldest to newest.
+     * Returns false when there is nothing to write.
+     */
+    fun writeCombined(out: java.io.OutputStream): Boolean {
+        val s = store ?: return false
+        waitForWriter()
+        val files = s.files()
+        if (files.isEmpty()) return false
+        out.write(deviceInfo().toByteArray(Charsets.UTF_8))
+        out.write("\n".toByteArray(Charsets.UTF_8))
+        for (f in files) f.inputStream().use { it.copyTo(out) }
+        out.flush()
+        return true
+    }
+
+    /** The combined log as a single `.log` file in the cache, or null when there is nothing to share. */
+    fun exportText(context: Context): File? {
+        val dir = File(context.cacheDir, "logs").apply { mkdirs() }
+        dir.listFiles { f -> f.name.startsWith("applog-") && (f.name.endsWith(".zip") || f.name.endsWith(".log")) }
+            ?.forEach { it.delete() }
+        val file = File.createTempFile("applog-", ".log", dir)
+        try {
+            val written = file.outputStream().buffered().use { writeCombined(it) }
+            if (!written) {
+                file.delete()
+                return null
+            }
+        } catch (e: IOException) {
+            file.delete()
+            throw e
+        }
+        return file
+    }
+
     private fun prefs(context: Context): SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     private fun prepare(raw: String): String {
