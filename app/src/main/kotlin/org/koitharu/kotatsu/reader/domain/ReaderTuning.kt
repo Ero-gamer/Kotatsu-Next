@@ -10,6 +10,7 @@ package org.koitharu.kotatsu.reader.domain
  * @property offscreenPages pages kept ready on each side in the paged reader
  * @property webtoonCache off-screen webtoon pages kept bound
  * @property webtoonPool recycled webtoon views kept
+ * @property nextChapterPages the next chapter is loaded once the reader is this many pages from the end of what is loaded
  */
 data class ReaderTuning(
     val pagesAhead: Int,
@@ -19,6 +20,7 @@ data class ReaderTuning(
     val offscreenPages: Int,
     val webtoonCache: Int,
     val webtoonPool: Int,
+    val nextChapterPages: Int = 2,
 ) {
 
     companion object {
@@ -32,6 +34,7 @@ data class ReaderTuning(
             offscreenPages = 2,
             webtoonCache = 2,
             webtoonPool = 5,
+            nextChapterPages = 2,
         )
 
         /** Adaptive window both ways and more loads at once: faster on a good device and connection. */
@@ -43,7 +46,12 @@ data class ReaderTuning(
             offscreenPages = 2,
             webtoonCache = 2,
             webtoonPool = 5,
+            nextChapterPages = 5,
         )
+
+        /** The preset a device is best served by: a small-RAM one keeps the conservative reader. */
+        fun suggestedPreset(isMemoryConstrained: Boolean): ReaderPreset =
+            if (isMemoryConstrained) ReaderPreset.DEFAULT else ReaderPreset.PERFORMANCE
     }
 }
 

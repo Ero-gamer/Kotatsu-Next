@@ -283,6 +283,7 @@ constructor(
                 offscreenPages = prefs.getInt(KEY_TUNE_OFFSCREEN, base.offscreenPages).coerceIn(1, 3),
                 webtoonCache = prefs.getInt(KEY_TUNE_WT_CACHE, base.webtoonCache).coerceIn(0, 4),
                 webtoonPool = prefs.getInt(KEY_TUNE_WT_POOL, base.webtoonPool).coerceIn(1, 10),
+                nextChapterPages = prefs.getInt(KEY_TUNE_NEXT_CHAPTER, ReaderTuning.DEFAULT.nextChapterPages).coerceIn(1, 10),
             )
         }
 
@@ -1380,6 +1381,7 @@ constructor(
         const val KEY_TUNE_OFFSCREEN = "reader_tune_offscreen"
         const val KEY_TUNE_WT_CACHE = "reader_tune_wt_cache"
         const val KEY_TUNE_WT_POOL = "reader_tune_wt_pool"
+        const val KEY_TUNE_NEXT_CHAPTER = "reader_tune_next_chapter"
         const val KEY_SIMILAR_SOURCES = "similar_sources"
         const val KEY_SIMILAR_HIDE_EMPTY = "similar_hide_empty"
         const val KEY_EINK_FLASH = "eink_flash"

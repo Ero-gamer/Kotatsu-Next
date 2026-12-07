@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.settings.utils
 
 import android.content.Context
 import android.util.AttributeSet
+import androidx.core.view.ViewCompat
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceViewHolder
 import org.koitharu.kotatsu.R
@@ -24,10 +25,24 @@ class CollapsibleCategory @JvmOverloads constructor(
         applyState()
     }
 
+    /** Unfolds the category, e.g. so that a setting found by search is on screen. */
+    fun expand() {
+        if (isExpanded) return
+        isExpanded = true
+        states[stateKey] = true
+        applyState()
+        notifyChanged()
+    }
+
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
         holder.itemView.isClickable = true
         holder.itemView.isFocusable = true
+        // Without it a screen reader announces a plain title, with no hint that it folds or what it is doing now
+        ViewCompat.setStateDescription(
+            holder.itemView,
+            context.getString(if (isExpanded) R.string.category_expanded else R.string.category_collapsed),
+        )
         holder.itemView.setOnClickListener {
             isExpanded = !isExpanded
             states[stateKey] = isExpanded

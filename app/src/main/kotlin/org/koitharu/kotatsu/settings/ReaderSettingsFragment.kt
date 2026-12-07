@@ -25,10 +25,12 @@ import org.koitharu.kotatsu.core.prefs.ReaderControl
 import org.koitharu.kotatsu.core.prefs.ReaderMode
 import org.koitharu.kotatsu.core.ui.BasePreferenceFragment
 import org.koitharu.kotatsu.core.util.ext.getQuantityStringSafe
+import org.koitharu.kotatsu.core.util.ext.isMemoryConstrained
 import org.koitharu.kotatsu.core.util.ext.setDefaultValueCompat
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.names
 import org.koitharu.kotatsu.reader.domain.ReaderPreset
+import org.koitharu.kotatsu.reader.domain.ReaderTuning
 import org.koitharu.kotatsu.settings.utils.MultiSummaryProvider
 import org.koitharu.kotatsu.settings.utils.PercentSummaryProvider
 import org.koitharu.kotatsu.settings.utils.SliderPreference
@@ -127,6 +129,7 @@ class ReaderSettingsFragment :
         AppSettings.KEY_TUNE_OFFSCREEN,
         AppSettings.KEY_TUNE_WT_CACHE,
         AppSettings.KEY_TUNE_WT_POOL,
+        AppSettings.KEY_TUNE_NEXT_CHAPTER,
     )
 
     private fun setUpPerformance() {
@@ -162,6 +165,7 @@ class ReaderSettingsFragment :
             AppSettings.KEY_TUNE_OFFSCREEN to R.string.tune_offscreen_summary,
             AppSettings.KEY_TUNE_WT_CACHE to R.string.tune_wt_cache_summary,
             AppSettings.KEY_TUNE_WT_POOL to R.string.tune_wt_pool_summary,
+            AppSettings.KEY_TUNE_NEXT_CHAPTER to R.string.tune_next_chapter_summary,
         )
         for ((key, descRes) in summaries) {
             findPreference<SliderPreference>(key)?.summaryProvider =
@@ -189,6 +193,14 @@ class ReaderSettingsFragment :
         set(AppSettings.KEY_TUNE_OFFSCREEN, t.offscreenPages)
         set(AppSettings.KEY_TUNE_WT_CACHE, t.webtoonCache)
         set(AppSettings.KEY_TUNE_WT_POOL, t.webtoonPool)
+        set(AppSettings.KEY_TUNE_NEXT_CHAPTER, t.nextChapterPages)
+    }
+
+    /** Commits [preset] and shows its values: the preset first, so an interruption leaves its own values, not a half-written Custom. */
+    private fun applyPreset(preset: ReaderPreset) {
+        settings.readerPreset = preset
+        findPreference<ListPreference>(AppSettings.KEY_READER_PRESET)?.value = preset.name
+        preset.tuning?.let { showTuning(it) }
     }
 
     override fun onViewCreated(
@@ -207,6 +219,20 @@ class ReaderSettingsFragment :
     override fun onPreferenceTreeClick(preference: Preference): Boolean = when (preference.key) {
         AppSettings.KEY_READER_TAP_ACTIONS -> {
             router.openReaderTapGridSettings()
+            true
+        }
+
+        KEY_PRESET_RESET -> {
+            applyPreset(ReaderPreset.DEFAULT)
+            Snackbar.make(listView, R.string.preset_reset_done, Snackbar.LENGTH_SHORT).show()
+            true
+        }
+
+        KEY_PRESET_AUTO -> {
+            val preset = ReaderTuning.suggestedPreset(requireContext().isMemoryConstrained())
+            applyPreset(preset)
+            val name = getString(if (preset == ReaderPreset.DEFAULT) R.string.preset_default else R.string.preset_performance)
+            Snackbar.make(listView, getString(R.string.preset_auto_done, name), Snackbar.LENGTH_SHORT).show()
             true
         }
 
@@ -255,3 +281,6 @@ class ReaderSettingsFragment :
         }
     }
 }
+
+private const val KEY_PRESET_RESET = "reader_preset_reset"
+private const val KEY_PRESET_AUTO = "reader_preset_auto"

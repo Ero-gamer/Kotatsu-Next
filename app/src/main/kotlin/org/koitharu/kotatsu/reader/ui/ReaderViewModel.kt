@@ -534,7 +534,7 @@ class ReaderViewModel @Inject constructor(
             ensureActive()
             val autoLoadAllowed = readerMode.value != ReaderMode.WEBTOON || !isWebtoonPullGestureEnabled.value
             if (autoLoadAllowed) {
-                if (upperPos >= pages.lastIndex - BOUNDS_PAGE_OFFSET) {
+                if (upperPos >= pages.lastIndex - settings.readerTuning.nextChapterPages.coerceAtLeast(BOUNDS_PAGE_OFFSET)) {
                     loadPrevNextChapter(pages.last().chapterId, isNext = true)
                 }
                 if (lowerPos <= BOUNDS_PAGE_OFFSET) {

@@ -575,6 +575,16 @@
     <string name="tune_wt_cache_summary">Off-screen webtoon pages kept ready for scrolling back</string>
     <string name="tune_wt_pool">Webtoon views recycled</string>
     <string name="tune_wt_pool_summary">Spare page views kept for fast scrolling</string>
+    <string name="tune_next_chapter">Load next chapter early</string>
+    <string name="tune_next_chapter_summary">Pages before the end at which the next chapter starts loading</string>
+    <string name="preset_auto">Pick a preset for this device</string>
+    <string name="preset_auto_summary">Chooses Default on a low-memory device, Performance otherwise</string>
+    <string name="preset_auto_done">Preset set: %1$s</string>
+    <string name="preset_reset">Reset to default</string>
+    <string name="preset_reset_summary">Back to the Default preset and its values</string>
+    <string name="preset_reset_done">Performance settings reset</string>
+    <string name="category_expanded">Expanded</string>
+    <string name="category_collapsed">Collapsed</string>
     <string name="tune_auto">Automatic</string>
     <string name="find_similar">Find similar</string>
     <string name="similar_sources">Find similar: sources</string>
