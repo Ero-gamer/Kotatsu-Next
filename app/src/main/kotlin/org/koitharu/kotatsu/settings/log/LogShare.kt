@@ -23,6 +23,15 @@ object LogShare {
                 false
             }
         }
+        if (!ok) {
+            // Nothing was written: do not leave an empty document behind
+            withContext(Dispatchers.IO) {
+                try {
+                    android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri)
+                } catch (_: Exception) {
+                }
+            }
+        }
         Toast.makeText(
             context,
             if (ok) R.string.log_saved else R.string.log_nothing_to_share,
