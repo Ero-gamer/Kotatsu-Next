@@ -34,6 +34,7 @@ internal class FileLineWriter(
     private sealed interface Command {
         class Line(val text: String) : Command
         class Clear(val completion: FutureTask<Unit>) : Command
+        class Barrier(val completion: FutureTask<Unit>) : Command
     }
 
     private val queue = ArrayBlockingQueue<Command>(QUEUE_SIZE)
@@ -71,6 +72,12 @@ internal class FileLineWriter(
         return completion
     }
 
+    /** Completes once every line queued before this call has been written; null when the queue is full. */
+    fun enqueueBarrier(): FutureTask<Unit>? {
+        val completion = FutureTask<Unit> { }
+        return if (queue.offer(Command.Barrier(completion))) completion else null
+    }
+
     private fun writeLoop() {
         val current = store.file(0)
         var output: FileOutputStream? = null
@@ -106,6 +113,8 @@ internal class FileLineWriter(
                         command.completion.run()
                         size = current.length()
                     }
+
+                    is Command.Barrier -> command.completion.run()
 
                     is Command.Line -> try {
                         val lost = dropped.getAndSet(0)

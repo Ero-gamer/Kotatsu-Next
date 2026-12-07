@@ -1531,6 +1531,7 @@
     <string name="log_share_text">Share as .log file</string>
     <string name="log_save">Save as .log file</string>
     <string name="log_saved">Log saved</string>
+    <string name="log_export_failed">Could not export the log</string>
     <string name="log_nothing_to_share">No logs to share</string>
     <string name="log_viewer">Log viewer</string>
     <string name="log_filter_hint">Search; prefix a word with - to exclude it</string>

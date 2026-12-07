@@ -166,6 +166,9 @@ constructor(
                 ?: (shown as? coil3.transition.CrossfadeDrawable)?.end as? org.koitharu.kotatsu.core.image.codecs.NativeAnimatedDrawable
             )
             ?.release()
+        // A finished crossfade keeps the replaced (placeholder) drawable as its start
+        ((shown as? coil3.transition.CrossfadeDrawable)?.start as? org.koitharu.kotatsu.core.image.codecs.NativeAnimatedDrawable)
+            ?.release()
         setImageDrawable(null)
     }
 

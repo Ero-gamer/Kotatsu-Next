@@ -16,14 +16,15 @@ object LogShare {
 
     /** Writes the combined log into [uri] (a document chosen by the user). */
     suspend fun save(context: Context, uri: android.net.Uri) {
-        val ok = withContext(Dispatchers.IO) {
+        // true = saved, false = no logs, null = write error
+        val ok: Boolean? = withContext(Dispatchers.IO) {
             try {
-                context.contentResolver.openOutputStream(uri, "wt")?.buffered()?.use { AppLog.writeCombined(it) } == true
+                context.contentResolver.openOutputStream(uri, "wt")?.buffered()?.use { AppLog.writeCombined(it) }
             } catch (_: IOException) {
-                false
+                null
             }
         }
-        if (!ok) {
+        if (ok != true) {
             // Nothing was written: do not leave an empty document behind
             withContext(Dispatchers.IO) {
                 try {
@@ -34,21 +35,28 @@ object LogShare {
         }
         Toast.makeText(
             context,
-            if (ok) R.string.log_saved else R.string.log_nothing_to_share,
+            when (ok) {
+                true -> R.string.log_saved
+                false -> R.string.log_nothing_to_share
+                null -> R.string.log_export_failed
+            },
             Toast.LENGTH_SHORT,
         ).show()
     }
 
     suspend fun shareText(context: Context) {
+        var failed = false
         val file = withContext(Dispatchers.IO) {
             try {
                 AppLog.exportText(context)
             } catch (_: IOException) {
+                failed = true
                 null
             }
         }
         if (file == null) {
-            Toast.makeText(context, R.string.log_nothing_to_share, Toast.LENGTH_SHORT).show()
+            val msg = if (failed) R.string.log_export_failed else R.string.log_nothing_to_share
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
             return
         }
         val uri = FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.files", file)

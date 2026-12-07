@@ -250,13 +250,30 @@ object AppLog {
 
     /** Gives the file worker a moment to write what was just logged. Never call on the UI thread. */
     private fun waitForWriter() {
-        if (fileWriter != null) {
-            try {
+        val writer = synchronized(dispatchLock) { fileWriter } ?: return
+        try {
+            val barrier = writer.enqueueBarrier()
+            if (barrier != null) {
+                try {
+                    barrier.get(WRITER_WAIT_MAX_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
+                } catch (_: java.util.concurrent.ExecutionException) {
+                } catch (_: java.util.concurrent.TimeoutException) {
+                }
+            } else {
                 Thread.sleep(WRITER_WAIT_MS)
-            } catch (_: InterruptedException) {
-                Thread.currentThread().interrupt()
             }
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
         }
+    }
+
+    /** Drops old exports only: a share started a moment ago may still be read by the receiving app. */
+    private fun pruneExports(dir: File) {
+        val cutoff = System.currentTimeMillis() - EXPORT_KEEP_MS
+        dir.listFiles { f ->
+            f.name.startsWith("applog-") && (f.name.endsWith(".zip") || f.name.endsWith(".log")) &&
+                f.lastModified() < cutoff
+        }?.forEach { it.delete() }
     }
 
     private fun safeTag(tag: String) = tag.ifEmpty { "app" }.replace(' ', '_').take(MAX_TAG)
@@ -280,8 +297,7 @@ object AppLog {
         val files = s.files()
         if (files.isEmpty()) return null
         val dir = File(context.cacheDir, "logs").apply { mkdirs() }
-        // Earlier shares are done with by now: do not let the archives pile up in the cache
-        dir.listFiles { f -> f.name.startsWith("applog-") && f.name.endsWith(".zip") }?.forEach { it.delete() }
+        pruneExports(dir)
         val zip = File.createTempFile("applog-", ".zip", dir)
         try {
             ZipOutputStream(zip.outputStream().buffered()).use { z ->
@@ -320,8 +336,7 @@ object AppLog {
     /** The combined log as a single `.log` file in the cache, or null when there is nothing to share. */
     fun exportText(context: Context): File? {
         val dir = File(context.cacheDir, "logs").apply { mkdirs() }
-        dir.listFiles { f -> f.name.startsWith("applog-") && (f.name.endsWith(".zip") || f.name.endsWith(".log")) }
-            ?.forEach { it.delete() }
+        pruneExports(dir)
         val file = File.createTempFile("applog-", ".log", dir)
         try {
             val written = file.outputStream().buffered().use { writeCombined(it) }
@@ -498,4 +513,6 @@ object AppLog {
     }
 
     private const val WRITER_WAIT_MS = 150L
+    private const val WRITER_WAIT_MAX_MS = 2000L
+    private const val EXPORT_KEEP_MS = 10 * 60 * 1000L
 }
