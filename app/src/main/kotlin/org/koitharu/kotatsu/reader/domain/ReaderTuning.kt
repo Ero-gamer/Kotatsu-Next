@@ -50,8 +50,7 @@ data class ReaderTuning(
         )
 
         /** The preset a device is best served by: a small-RAM one keeps the conservative reader. */
-        fun suggestedPreset(isMemoryConstrained: Boolean): ReaderPreset =
-            if (isMemoryConstrained) ReaderPreset.DEFAULT else ReaderPreset.PERFORMANCE
+        fun suggestedPreset(isMemoryConstrained: Boolean): ReaderPreset = if (isMemoryConstrained) ReaderPreset.DEFAULT else ReaderPreset.PERFORMANCE
     }
 }
 
