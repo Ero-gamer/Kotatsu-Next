@@ -608,6 +608,11 @@ class DetailsActivity :
         viewBinding.chipsTags.setChips(shown)
     }
 
+    override fun onDestroy() {
+        if (hasViewBinding()) viewBinding.imageViewCover.disposeImage()
+        super.onDestroy()
+    }
+
     private fun loadCover(imageUrl: String?) {
         with(viewBinding.imageViewCover) {
             // Only this big cover may play; trimming would turn an animation into its first frame.

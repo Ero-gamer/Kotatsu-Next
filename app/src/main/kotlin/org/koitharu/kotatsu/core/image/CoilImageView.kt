@@ -159,6 +159,16 @@ constructor(
         CoilUtils.dispose(this)
         currentRequest = null
         currentImageData = NullRequestData
+        // Returns the native decoder and the shared frame-cache budget of an animation nobody shows any more
+        val shown = drawable
+        (
+            shown as? org.koitharu.kotatsu.core.image.codecs.NativeAnimatedDrawable
+                ?: (shown as? coil3.transition.CrossfadeDrawable)?.end as? org.koitharu.kotatsu.core.image.codecs.NativeAnimatedDrawable
+            )
+            ?.release()
+        // A finished crossfade keeps the replaced (placeholder) drawable as its start
+        ((shown as? coil3.transition.CrossfadeDrawable)?.start as? org.koitharu.kotatsu.core.image.codecs.NativeAnimatedDrawable)
+            ?.release()
         setImageDrawable(null)
     }
 

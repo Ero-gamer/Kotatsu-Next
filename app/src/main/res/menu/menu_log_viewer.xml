@@ -18,6 +18,16 @@
 		app:showAsAction="never" />
 
 	<item
+		android:id="@+id/action_share_text"
+		android:title="@string/log_share_text"
+		app:showAsAction="never" />
+
+	<item
+		android:id="@+id/action_save"
+		android:title="@string/log_save"
+		app:showAsAction="never" />
+
+	<item
 		android:id="@+id/action_copy"
 		android:title="@string/log_copy"
 		app:showAsAction="never" />

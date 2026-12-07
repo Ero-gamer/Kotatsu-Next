@@ -37,6 +37,10 @@ class WebtoonHolder(
     private val pageRatios = loader.pageRatios
     private var isRatioRecorded = false
 
+    /** Animated images stay still in the scrolling list. */
+    override val supportsAnimation: Boolean
+        get() = false
+
     // Pages enter and leave the foreground constantly while scrolling; re-decoding them each time
     // is pure stutter. Memory is bounded by tile windowing instead.
     override val usesBackgroundDownSampling: Boolean

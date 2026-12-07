@@ -34,6 +34,11 @@ class LogViewerActivity : BaseActivity<ActivityLogViewerBinding>() {
     private lateinit var adapter: LogLineAdapter
     private var runItem: MenuItem? = null
     private var lastState: LogViewState? = null
+    private val saveLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain"),
+    ) { uri ->
+        if (uri != null) lifecycleScope.launch { LogShare.save(this@LogViewerActivity, uri) }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,6 +94,17 @@ class LogViewerActivity : BaseActivity<ActivityLogViewerBinding>() {
 
         R.id.action_share -> {
             lifecycleScope.launch { LogShare.share(this@LogViewerActivity) }
+            true
+        }
+
+        R.id.action_share_text -> {
+            lifecycleScope.launch { LogShare.shareText(this@LogViewerActivity) }
+            true
+        }
+
+        R.id.action_save -> {
+            val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date())
+            saveLauncher.launch("applog-$stamp.log")
             true
         }
 

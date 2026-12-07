@@ -92,6 +92,10 @@ abstract class BasePageHolder<B : ViewBinding>(
     protected val bindingInfo = LayoutPageInfoBinding.bind(binding.root)
     protected abstract val ssiv: SubsamplingScaleImageView
 
+    /** Animated images play only in paged readers; scrolling (webtoon) holders override this to show them still. */
+    protected open val supportsAnimation: Boolean
+        get() = true
+
     protected val animatedView: CoilImageView? by lazy {
         itemView.findViewById(R.id.animatedView)
     }
@@ -163,6 +167,9 @@ abstract class BasePageHolder<B : ViewBinding>(
     private var levelsResolvedFor: Uri? = null
     private var autoStats: PageStats? = null
     private var isAnimatedPage = false
+
+    /** Set when the animated route failed: the same source must not be routed to the animated view again. */
+    private var forceStatic = false
     private var animChoice: Boolean? = null
     private var isUnloadedBySaver = false
 
@@ -263,6 +270,7 @@ abstract class BasePageHolder<B : ViewBinding>(
             if (listener != null) listener.onSaveFrameClick(frame) else frame.recycle()
         }
         animToggle?.setOnClickListener {
+            if (player == null) return@setOnClickListener
             val running = player?.isRunning == true
             animChoice = !running
             applyPlayback()
@@ -352,6 +360,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         pageLoader.onPageBound(data.id)
         boundData = data
         isUnloadedBySaver = false
+        forceStatic = false
         tileLoadErrorCount = 0
         autoRetryCount = 0
         ssiv.isVisible = true
@@ -587,6 +596,12 @@ abstract class BasePageHolder<B : ViewBinding>(
         val source = animatedSource ?: return
         animatedSource = null
         if (!isAnimatedPage || boundData == null) return
+        forceStatic = true
+        // The animated route already reported Shown: step back to Loaded so that a failing static decode reaches
+        // the error / convert / retry handling instead of being swallowed.
+        viewModel.state.update { current ->
+            if (current is PageState.Shown) PageState.Loaded(current.source, current.isConverted, current.mask) else current
+        }
         showStatic(source)
     }
 
@@ -634,7 +649,9 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     private fun updateToggle() {
         val button = animToggle ?: return
-        button.isVisible = isAnimatedPage && player != null
+        // Shown as soon as the page is known to be animated (paged readers), so it reads as animated at first glance
+        button.isVisible = isAnimatedPage
+        button.isEnabled = player != null
         if (!isAnimatedPage) return
         val native = animDrawable
         animSeek?.let { seek ->
@@ -740,7 +757,9 @@ abstract class BasePageHolder<B : ViewBinding>(
         animatedJob?.cancel()
         val uri = (state.source as? ImageSource.Uri)?.uri
         val page = boundData
-        if (uri == null || page == null || !settings.isAnimatedImagesEnabled || animatedView == null) {
+        if (uri == null || page == null || forceStatic || !supportsAnimation || !settings.isAnimatedImagesEnabled ||
+            animatedView == null
+        ) {
             showStatic(state)
             return
         }
