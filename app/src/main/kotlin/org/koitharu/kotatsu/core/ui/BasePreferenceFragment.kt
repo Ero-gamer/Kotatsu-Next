@@ -123,7 +123,7 @@ abstract class BasePreferenceFragment(
             return
         }
         // A setting inside a folded category is hidden: unfold it, or there is nothing to scroll to
-        (pref.parent as? org.koitharu.kotatsu.settings.utils.CollapsibleCategory)?.expand()
+        ((pref as? org.koitharu.kotatsu.settings.utils.CollapsibleCategory) ?: (pref.parent as? org.koitharu.kotatsu.settings.utils.CollapsibleCategory))?.expand()
         scrollToPreference(pref)
         // Through the adapter: most settings sit inside a category, which a position on the screen's own list misses
         listView.post {

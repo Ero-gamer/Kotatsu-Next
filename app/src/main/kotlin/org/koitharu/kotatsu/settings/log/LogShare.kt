@@ -22,6 +22,8 @@ object LogShare {
                 context.contentResolver.openOutputStream(uri, "wt")?.buffered()?.use { AppLog.writeCombined(it) }
             } catch (_: IOException) {
                 null
+            } catch (_: SecurityException) {
+                null
             }
         }
         if (ok != true) {

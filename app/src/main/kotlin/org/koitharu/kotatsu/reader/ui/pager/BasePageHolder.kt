@@ -593,12 +593,15 @@ abstract class BasePageHolder<B : ViewBinding>(
             if (wanted && fromScroll && !drawable.isRunning && AnimationGate.isHeldByOther(this)) return
             if (wanted) {
                 AnimationGate.claim(this) {
-                    player?.takeIf { it.isRunning }?.stop()
+                    pausePlayer()
                     updateToggle()
                 }
-                if (!drawable.isRunning) drawable.start()
+                if (!drawable.isRunning) {
+                    holderPaused = false
+                    drawable.start()
+                }
             } else {
-                if (drawable.isRunning) drawable.stop()
+                pausePlayer()
                 AnimationGate.release(this)
             }
         }
@@ -622,6 +625,17 @@ abstract class BasePageHolder<B : ViewBinding>(
     private var systemCallback: Any? = null
     private var systemCompleted = false
 
+    /** Set while the holder itself has the animation paused, so the platform's end callback for that stop is ignored. */
+    private var holderPaused = false
+
+    private fun pausePlayer() {
+        val p = player ?: return
+        if (p.isRunning) {
+            holderPaused = true
+            p.stop()
+        }
+    }
+
     /** The platform's own animated drawable has no listener of ours: follow its end so the button shows play again. */
     private fun watchSystemAnimation() {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return
@@ -629,7 +643,8 @@ abstract class BasePageHolder<B : ViewBinding>(
         val callback = object : android.graphics.drawable.Animatable2.AnimationCallback() {
             override fun onAnimationEnd(drawable: Drawable?) {
                 // A callback of a drawable this holder has already dropped (rebind / reset) must not touch the new page
-                if (systemCallback !== this || player !== system) return
+                // The holder's own pause is reported as an end too: only a natural end counts as completed
+                if (systemCallback !== this || player !== system || holderPaused) return
                 systemCompleted = true
                 AnimationGate.release(this@BasePageHolder)
                 updateToggle()
@@ -656,7 +671,7 @@ abstract class BasePageHolder<B : ViewBinding>(
     private fun formatClock(seconds: Long) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 
     private fun stopAnimated() {
-        player?.takeIf { it.isRunning }?.stop()
+        pausePlayer()
         AnimationGate.release(this)
         updateToggle()
     }
@@ -672,6 +687,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         visibleEnough = true
         systemCallback = null
         systemCompleted = false
+        holderPaused = false
         animatedView?.isVisible = false
         animDrawable?.release()
         animatedView?.disposeImage()

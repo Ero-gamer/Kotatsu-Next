@@ -148,10 +148,10 @@ class NativeAnimatedDrawable(
     override fun isRunning(): Boolean = running
 
     override fun start() {
-        if (released || running || !image.isAnimated) return
+        // A finished animation is replayed only by an explicit clearCompleted(); a lifecycle start() must not restart it
+        if (released || running || isCompleted || !image.isAnimated) return
         running = true
         failed = false
-        isCompleted = false
         loopsDone = 0
         seekIndex = -1
         listener?.onStateChanged()

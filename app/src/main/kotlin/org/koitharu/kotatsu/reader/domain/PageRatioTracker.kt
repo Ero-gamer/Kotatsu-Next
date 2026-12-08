@@ -26,6 +26,13 @@ class PageRatioTracker(private val capacity: Int = CAPACITY) {
         while (ratios.size > capacity) ratios.removeFirst()
     }
 
+    /** Refreshes only the exact ratio of [pageId]; the median samples are left alone. */
+    @Synchronized
+    fun update(width: Int, height: Int, pageId: Long?) {
+        if (pageId == null || width <= 0 || height <= 0) return
+        pages[pageId] = height.toFloat() / width
+    }
+
     @Synchronized
     private fun pageRatio(pageId: Long): Float? = pages[pageId]
 
@@ -40,12 +47,13 @@ class PageRatioTracker(private val capacity: Int = CAPACITY) {
 
     /**
      * Height in px of a placeholder [widthPx] wide, or 0 when no ratio is known (no placeholder). A page seen before
-     * has its own exact height, never taller than [maxPx] (a page is shown at most as tall as the list).
+     * has its own exact height, uncapped (its image replaces the placeholder with no resize). Only the median estimate for an
+     * unseen page is capped by [maxPx].
      */
     fun placeholderHeight(widthPx: Int, pageId: Long? = null, maxPx: Int = Int.MAX_VALUE): Int {
         if (widthPx <= 0) return 0
         val own = pageId?.let { pageRatio(it) }
-        if (own != null) return (widthPx * own).toInt().coerceAtMost(maxPx.coerceAtLeast(1))
+        if (own != null) return (widthPx * own).toInt()
         val ratio = median() ?: return 0
         return (widthPx * ratio.coerceIn(MIN_RATIO, MAX_RATIO)).toInt().coerceAtMost(maxPx.coerceAtLeast(1))
     }

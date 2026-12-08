@@ -582,7 +582,7 @@
     <string name="preset_auto_done">Preset set: %1$s</string>
     <string name="preset_reset">Reset to default</string>
     <string name="preset_reset_summary">Back to the Default preset and its values</string>
-    <string name="preset_reset_done">Performance settings reset</string>
+    <string name="preset_reset_done">Reset to the Default preset</string>
     <string name="category_expanded">Expanded</string>
     <string name="category_collapsed">Collapsed</string>
     <string name="tune_auto">Automatic</string>

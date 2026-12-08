@@ -12,6 +12,7 @@ import dagger.Reusable
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.backups.ui.periodical.PeriodicalBackupSettingsFragment
 import org.koitharu.kotatsu.core.LocalizedAppContext
+import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.settings.AppearanceSettingsFragment
 import org.koitharu.kotatsu.settings.DownloadsSettingsFragment
 import org.koitharu.kotatsu.settings.ProxySettingsFragment
@@ -105,6 +106,18 @@ class SettingsSearchHelper @Inject constructor(
         )
     }
 
+    /** Settings that their screen removes on this device are not offered by search either. */
+    private fun isAvailable(key: String?): Boolean = when (key) {
+        AppSettings.KEY_SHORTCUTS -> android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1 &&
+            (context.getSystemService(android.content.pm.ShortcutManager::class.java)?.maxShortcutCountPerActivity ?: 0) > 0
+
+        AppSettings.KEY_IGNORE_DOZE ->
+            (context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)
+                ?.isIgnoringBatteryOptimizations(context.packageName) == false
+
+        else -> true
+    }
+
     private fun PreferenceGroup.inflateTo(
         result: MutableList<SettingsItem>,
         breadcrumbs: List<String>,
@@ -131,6 +144,7 @@ class SettingsSearchHelper @Inject constructor(
                 fragmentClass = fragmentClass,
             )
         } else {
+            if (!isAvailable(pref.key)) return@repeat
             result.add(
                 SettingsItem(
                     key = pref.key ?: return@repeat,

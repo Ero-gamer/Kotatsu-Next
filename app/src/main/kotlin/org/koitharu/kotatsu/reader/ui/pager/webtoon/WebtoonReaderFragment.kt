@@ -310,7 +310,7 @@ class WebtoonReaderFragment :
      * the standard settings; Memory Saver (cache 0) is left alone.
      */
     private fun growViewCache(recyclerView: RecyclerView) {
-        if (baseViewCache <= 0) return
+        if (baseViewCache <= 0 || appSettings.readerPreset == org.koitharu.kotatsu.reader.domain.ReaderPreset.CUSTOM) return
         val want = (recyclerView.childCount + 1).coerceIn(baseViewCache, MAX_ADAPTIVE_VIEW_CACHE)
         if (want <= appliedViewCache) return
         appliedViewCache = want
