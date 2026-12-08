@@ -617,9 +617,8 @@ abstract class BasePageHolder<B : ViewBinding>(
         animatedSource = null
         if (!isAnimatedPage || boundData == null) return
         forceStatic = true
-        pausePlayer()
-        isAnimatedPage = false
-        updateToggle()
+        // Hides the animated view and its controls too, so the static page is not drawn under a stale frame.
+        resetAnimated()
         // The animated route already reported Shown: step back to Loaded so that a failing static decode reaches
         // the error / convert / retry handling instead of being swallowed.
         viewModel.state.update { current ->

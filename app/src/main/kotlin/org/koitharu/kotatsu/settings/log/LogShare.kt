@@ -20,10 +20,16 @@ object LogShare {
         // true = saved, false = no logs, null = write error
         var ok: Boolean? = null
         var denied = false
+        var completed = false
         try {
             ok = withContext(Dispatchers.IO) {
                 try {
-                    context.contentResolver.openOutputStream(uri, "wt")?.buffered()?.use { AppLog.writeCombined(it) }
+                    val written = context.contentResolver.openOutputStream(uri, "wt")?.buffered()?.use {
+                        AppLog.writeCombined(it)
+                    }
+                    // Recorded here so a cancellation before the result reaches Main cannot delete a finished export.
+                    if (written == true) completed = true
+                    written
                 } catch (_: IOException) {
                     null
                 } catch (_: SecurityException) {
@@ -34,7 +40,7 @@ object LogShare {
         } finally {
             // Nothing was written (or the screen went away mid-write): do not leave an empty or partial document
             // behind. A denied write is not ours to clean up: the document was not ours to touch.
-            if (ok != true && !denied) {
+            if (!completed && !denied) {
                 withContext(NonCancellable + Dispatchers.IO) {
                     try {
                         android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri)
