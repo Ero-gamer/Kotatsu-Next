@@ -53,6 +53,15 @@ class NativeAnimatedDrawable(
     private var loopsDone = 0
     private var seekIndex = -1
 
+    /** True after the playback ended by itself (loop limit reached); cleared by [start] and [seekTo]. */
+    var isCompleted = false
+        private set
+
+    /** Forgets that the playback ended, so the next [start] (a user's tap on play) may run it again. */
+    fun clearCompleted() {
+        isCompleted = false
+    }
+
     /** Frame count, for a seek bar. */
     val frameCount: Int get() = image.frameCount
 
@@ -139,7 +148,8 @@ class NativeAnimatedDrawable(
     override fun isRunning(): Boolean = running
 
     override fun start() {
-        if (released || running || !image.isAnimated) return
+        // A finished animation is replayed only by an explicit clearCompleted(); a lifecycle start() must not restart it
+        if (released || running || isCompleted || !image.isAnimated) return
         running = true
         failed = false
         loopsDone = 0
@@ -164,6 +174,7 @@ class NativeAnimatedDrawable(
         if (released || !image.isAnimated) return
         val target = index.coerceIn(0, image.frameCount - 1)
         stop()
+        isCompleted = false
         pending = null
         if (target == shownIndex && !inFlight) return
         seekIndex = target
@@ -297,6 +308,7 @@ class NativeAnimatedDrawable(
             val limit = if (loopLimit >= 0) loopLimit else image.loopCount
             if (limit > 0 && loopsDone >= limit) {
                 running = false
+                isCompleted = true
                 listener?.onStateChanged()
                 return
             }

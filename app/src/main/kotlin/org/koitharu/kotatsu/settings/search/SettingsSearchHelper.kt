@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import androidx.annotation.XmlRes
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceScreen
 import androidx.preference.get
@@ -11,6 +12,7 @@ import dagger.Reusable
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.backups.ui.periodical.PeriodicalBackupSettingsFragment
 import org.koitharu.kotatsu.core.LocalizedAppContext
+import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.settings.AppearanceSettingsFragment
 import org.koitharu.kotatsu.settings.DownloadsSettingsFragment
 import org.koitharu.kotatsu.settings.ProxySettingsFragment
@@ -24,6 +26,7 @@ import org.koitharu.kotatsu.settings.sources.SourcesSettingsFragment
 import org.koitharu.kotatsu.settings.tracker.TrackerSettingsFragment
 import org.koitharu.kotatsu.settings.userdata.BackupsSettingsFragment
 import org.koitharu.kotatsu.settings.userdata.storage.DataCleanupSettingsFragment
+import org.koitharu.kotatsu.settings.utils.CollapsibleCategory
 import javax.inject.Inject
 
 @Reusable
@@ -103,13 +106,38 @@ class SettingsSearchHelper @Inject constructor(
         )
     }
 
-    private fun PreferenceScreen.inflateTo(
+    /** Settings that their screen removes on this device are not offered by search either. */
+    private fun isAvailable(key: String?): Boolean = when (key) {
+        AppSettings.KEY_SHORTCUTS ->
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1 &&
+                (context.getSystemService(android.content.pm.ShortcutManager::class.java)?.maxShortcutCountPerActivity ?: 0) > 0
+
+        AppSettings.KEY_IGNORE_DOZE ->
+            (context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)
+                ?.isIgnoringBatteryOptimizations(context.packageName) == false
+
+        else -> true
+    }
+
+    private fun PreferenceGroup.inflateTo(
         result: MutableList<SettingsItem>,
         breadcrumbs: List<String>,
         fragmentClass: Class<out PreferenceFragmentCompat>,
     ): Unit = repeat(preferenceCount) { i ->
         val pref = this[i]
-        if (pref is PreferenceScreen) {
+        if (pref is CollapsibleCategory) {
+            // The category itself is a result, and so is each setting folded inside it
+            pref.key?.let { key ->
+                pref.title?.let { title ->
+                    result.add(SettingsItem(key, title, breadcrumbs, fragmentClass))
+                }
+            }
+            pref.inflateTo(
+                result = result,
+                breadcrumbs = pref.title?.toString()?.takeIf { it.isNotEmpty() }?.let { breadcrumbs + it } ?: breadcrumbs,
+                fragmentClass = fragmentClass,
+            )
+        } else if (pref is PreferenceScreen) {
             val screenTitle = pref.title?.toString()
             pref.inflateTo(
                 result = result,
@@ -117,6 +145,7 @@ class SettingsSearchHelper @Inject constructor(
                 fragmentClass = fragmentClass,
             )
         } else {
+            if (!isAvailable(pref.key)) return@repeat
             result.add(
                 SettingsItem(
                     key = pref.key ?: return@repeat,

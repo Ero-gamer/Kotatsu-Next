@@ -5,6 +5,7 @@ import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW
 import android.content.res.Configuration
 import android.graphics.drawable.Animatable
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.view.View
 import android.widget.SeekBar
@@ -214,7 +215,15 @@ abstract class BasePageHolder<B : ViewBinding>(
             addImageRequestListener(
                 object : ImageRequest.Listener {
                     override fun onSuccess(request: ImageRequest, result: SuccessResult) {
+                        // A late success of a page this holder has since left must not touch the current one
+                        val id = (request.data as? MangaPage)?.id
+                        if (id != null && id != animatedPageId) return
                         val native = animDrawable
+                        if (native != null && native.frameCount <= 1) {
+                            // A single-frame "animation": nothing to play or scrub
+                            fallbackToStatic()
+                            return
+                        }
                         if (native != null) {
                             native.listener = animListener
                             animSpeed = settings.animatedSpeed
@@ -226,6 +235,7 @@ abstract class BasePageHolder<B : ViewBinding>(
                             fallbackToStatic()
                             return
                         }
+                        if (native == null) watchSystemAnimation()
                         animZoom?.reset()
                         applyPlayback()
                     }
@@ -273,6 +283,10 @@ abstract class BasePageHolder<B : ViewBinding>(
             if (player == null) return@setOnClickListener
             val running = player?.isRunning == true
             animChoice = !running
+            if (!running) {
+                systemCompleted = false
+                animDrawable?.clearCompleted()
+            }
             applyPlayback()
         }
     }
@@ -547,6 +561,9 @@ abstract class BasePageHolder<B : ViewBinding>(
         if (!isAnimatedPage || !settings.isAnimatedImagesEnabled) return false
         // An explicit tap on play wins over the visibility / focus heuristics (they only gate autoplay)
         if (!isResumed()) return false
+        // An animation that played its loops to the end stays on its last frame until the user taps play again
+        // (the tap clears the flag); a scroll, a resume or an earlier play choice must not replay it
+        if (animDrawable?.isCompleted == true || systemCompleted) return false
         if (animChoice == true) return true
         if (!updateVisibleEnough()) return false
         return animChoice ?: (settings.isAnimatedAutoplay && !settings.isMemorySaver && context.isAnimationsEnabled)
@@ -579,12 +596,15 @@ abstract class BasePageHolder<B : ViewBinding>(
             if (wanted && fromScroll && !drawable.isRunning && AnimationGate.isHeldByOther(this)) return
             if (wanted) {
                 AnimationGate.claim(this) {
-                    player?.takeIf { it.isRunning }?.stop()
+                    pausePlayer()
                     updateToggle()
                 }
-                if (!drawable.isRunning) drawable.start()
+                if (!drawable.isRunning) {
+                    holderPaused = false
+                    drawable.start()
+                }
             } else {
-                if (drawable.isRunning) drawable.stop()
+                pausePlayer()
                 AnimationGate.release(this)
             }
         }
@@ -597,12 +617,47 @@ abstract class BasePageHolder<B : ViewBinding>(
         animatedSource = null
         if (!isAnimatedPage || boundData == null) return
         forceStatic = true
+        // Hides the animated view and its controls too, so the static page is not drawn under a stale frame.
+        resetAnimated()
         // The animated route already reported Shown: step back to Loaded so that a failing static decode reaches
         // the error / convert / retry handling instead of being swallowed.
         viewModel.state.update { current ->
             if (current is PageState.Shown) PageState.Loaded(current.source, current.isConverted, current.mask) else current
         }
         showStatic(source)
+    }
+
+    private var systemCallback: Any? = null
+    private var systemCompleted = false
+
+    /** Set while the holder itself has the animation paused, so the platform's end callback for that stop is ignored. */
+    private var holderPaused = false
+
+    private fun pausePlayer() {
+        val p = player ?: return
+        if (p.isRunning) {
+            holderPaused = true
+            p.stop()
+        }
+    }
+
+    /** The platform's own animated drawable has no listener of ours: follow its end so the button shows play again. */
+    private fun watchSystemAnimation() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return
+        val system = player as? android.graphics.drawable.Animatable2 ?: return
+        val callback = object : android.graphics.drawable.Animatable2.AnimationCallback() {
+            override fun onAnimationEnd(drawable: Drawable?) {
+                // A callback of a drawable this holder has already dropped (rebind / reset) must not touch the new page
+                // The holder's own pause is reported as an end too: only a natural end counts as completed
+                // A restarted animation is running again: an end that arrives now belongs to the earlier run
+                if (systemCallback !== this || player !== system || holderPaused || system.isRunning) return
+                systemCompleted = true
+                AnimationGate.release(this@BasePageHolder)
+                updateToggle()
+            }
+        }
+        systemCallback = callback
+        system.registerAnimationCallback(callback)
     }
 
     private fun stepAnimation(delta: Int) {
@@ -622,7 +677,7 @@ abstract class BasePageHolder<B : ViewBinding>(
     private fun formatClock(seconds: Long) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 
     private fun stopAnimated() {
-        player?.takeIf { it.isRunning }?.stop()
+        pausePlayer()
         AnimationGate.release(this)
         updateToggle()
     }
@@ -636,6 +691,9 @@ abstract class BasePageHolder<B : ViewBinding>(
         animChoice = null
         animAdvanced = false
         visibleEnough = true
+        systemCallback = null
+        systemCompleted = false
+        holderPaused = false
         animatedView?.isVisible = false
         animDrawable?.release()
         animatedView?.disposeImage()

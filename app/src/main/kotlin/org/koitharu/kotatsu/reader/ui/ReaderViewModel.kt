@@ -511,10 +511,23 @@ class ReaderViewModel @Inject constructor(
     @MainThread
     fun onCurrentPageChanged(lowerPos: Int, upperPos: Int) {
         val pages = content.value.pages // capture immediately
-        if (pages === handledPages && lowerPos == handledLower && upperPos == handledUpper) return
+        // A pending run for another position must be superseded when the reader comes back to the handled one.
+        if (pages === handledPages && lowerPos == handledLower && upperPos == handledUpper &&
+            stateChangeJob?.isActive != true
+        ) {
+            return
+        }
         val prevJob = stateChangeJob
         stateChangeJob = launchJob(Dispatchers.Default) {
             prevJob?.cancelAndJoin()
+            // Reading progress must not wait for a pending chapter load (an early lookahead starts one sooner)
+            if (loadingJob?.isActive == true && pages === content.value.pages) {
+                pages.getOrNull((lowerPos + upperPos) / 2)?.let { page ->
+                    readingState.update { cs ->
+                        if (pages === content.value.pages) cs?.copy(chapterId = page.chapterId, page = page.index) else cs
+                    }
+                }
+            }
             loadingJob?.join()
             if (pages.size != content.value.pages.size) {
                 return@launchJob // TODO
@@ -534,7 +547,7 @@ class ReaderViewModel @Inject constructor(
             ensureActive()
             val autoLoadAllowed = readerMode.value != ReaderMode.WEBTOON || !isWebtoonPullGestureEnabled.value
             if (autoLoadAllowed) {
-                if (upperPos >= pages.lastIndex - BOUNDS_PAGE_OFFSET) {
+                if (upperPos >= pages.lastIndex - settings.readerTuning.nextChapterPages.coerceAtLeast(1)) {
                     loadPrevNextChapter(pages.last().chapterId, isNext = true)
                 }
                 if (lowerPos <= BOUNDS_PAGE_OFFSET) {

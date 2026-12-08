@@ -75,6 +75,7 @@ class WebtoonReaderFragment :
             addOnScrollListener(
                 object : RecyclerView.OnScrollListener() {
                     override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                        growViewCache(recyclerView)
                         for (i in 0 until recyclerView.childCount) {
                             (recyclerView.getChildViewHolder(recyclerView.getChildAt(i)) as? BasePageHolder<*>)
                                 ?.onListScrolled()
@@ -290,9 +291,31 @@ class WebtoonReaderFragment :
         val tuning = appSettings.readerTuning
         val cacheSize = if (saver) 0 else tuning.webtoonCache
         val poolSize = if (saver) 1 else tuning.webtoonPool
+        baseViewCache = cacheSize
+        basePool = poolSize
+        appliedViewCache = cacheSize
         recyclerView.setItemViewCacheSize(cacheSize)
         (recyclerView.layoutManager as? LinearLayoutManager)?.isItemPrefetchEnabled = !saver
         recyclerView.recycledViewPool.setMaxRecycledViews(0, poolSize)
+    }
+
+    private var baseViewCache = 0
+    private var basePool = 1
+    private var appliedViewCache = 0
+
+    /**
+     * Short pages (a strip of 80 thin images) put many of them on screen at once, and the usual few off-screen views
+     * are used up by the visible ones' neighbours: moving back a little recycled an image that was just left, and it was
+     * decoded all over again. Keeps as many off-screen views as there are on screen (bounded) while the list is on
+     * the standard settings; Memory Saver (cache 0) is left alone.
+     */
+    private fun growViewCache(recyclerView: RecyclerView) {
+        if (baseViewCache <= 0 || appSettings.readerPreset == org.koitharu.kotatsu.reader.domain.ReaderPreset.CUSTOM) return
+        val want = (recyclerView.childCount + 1).coerceIn(baseViewCache, MAX_ADAPTIVE_VIEW_CACHE)
+        if (want <= appliedViewCache) return
+        appliedViewCache = want
+        recyclerView.setItemViewCacheSize(want)
+        recyclerView.recycledViewPool.setMaxRecycledViews(0, maxOf(basePool, want + 3))
     }
 
     private fun RecyclerView.findCurrentPagePosition(): Int {
@@ -341,3 +364,5 @@ class WebtoonReaderFragment :
         }
     }
 }
+
+private const val MAX_ADAPTIVE_VIEW_CACHE = 10

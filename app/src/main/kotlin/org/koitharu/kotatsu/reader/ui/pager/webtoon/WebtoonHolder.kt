@@ -130,7 +130,9 @@ class WebtoonHolder(
         val parentWidth = (itemView.parent as? View)?.width?.takeIf { it > 0 }
             ?: itemView.resources.displayMetrics.widthPixels
         val width = parentWidth - 2 * lastSidePaddingMargin.coerceAtLeast(0)
-        itemView.minimumHeight = if (binding.ssiv.isReady) 0 else pageRatios.placeholderHeight(width)
+        val maxHeight = (itemView.parent as? View)?.height?.takeIf { it > 0 } ?: itemView.resources.displayMetrics.heightPixels
+        pageRatios.syncCrop(settings.isPagesCropEnabled(true))
+        itemView.minimumHeight = if (binding.ssiv.isReady) 0 else pageRatios.placeholderHeight(width, boundData?.id, maxHeight)
     }
 
     /**
@@ -227,7 +229,10 @@ class WebtoonHolder(
         // Reached again on every settings change: one page counts once
         if (!isRatioRecorded) {
             isRatioRecorded = true
-            pageRatios.record(binding.ssiv.sWidth, binding.ssiv.sHeight)
+            pageRatios.record(binding.ssiv.sWidth, binding.ssiv.sHeight, boundData?.id)
+        } else {
+            // Reloaded with other dimensions (crop / erase change): the page's own ratio follows, the median does not
+            pageRatios.update(binding.ssiv.sWidth, binding.ssiv.sHeight, boundData?.id)
         }
         itemView.minimumHeight = 0
         val restore = scrollToRestore
