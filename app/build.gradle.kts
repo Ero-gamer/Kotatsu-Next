@@ -69,8 +69,8 @@ android {
         minSdk = 24
         targetSdk = 37
         ndk { abiFilters += appAbis }
-        versionCode = 2046
-        versionName = "9.10"
+        versionCode = 2047
+        versionName = "9.2.0"
 
         testInstrumentationRunner = "org.koitharu.kotatsu.HiltTestRunner"
 
