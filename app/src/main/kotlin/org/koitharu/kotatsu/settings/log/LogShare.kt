@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.core.app.ShareCompat
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.R
@@ -17,21 +18,28 @@ object LogShare {
     /** Writes the combined log into [uri] (a document chosen by the user). */
     suspend fun save(context: Context, uri: android.net.Uri) {
         // true = saved, false = no logs, null = write error
-        val ok: Boolean? = withContext(Dispatchers.IO) {
-            try {
-                context.contentResolver.openOutputStream(uri, "wt")?.buffered()?.use { AppLog.writeCombined(it) }
-            } catch (_: IOException) {
-                null
-            } catch (_: SecurityException) {
-                null
-            }
-        }
-        if (ok != true) {
-            // Nothing was written: do not leave an empty document behind
-            withContext(Dispatchers.IO) {
+        var ok: Boolean? = null
+        var denied = false
+        try {
+            ok = withContext(Dispatchers.IO) {
                 try {
-                    android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri)
-                } catch (_: Exception) {
+                    context.contentResolver.openOutputStream(uri, "wt")?.buffered()?.use { AppLog.writeCombined(it) }
+                } catch (_: IOException) {
+                    null
+                } catch (_: SecurityException) {
+                    denied = true
+                    null
+                }
+            }
+        } finally {
+            // Nothing was written (or the screen went away mid-write): do not leave an empty or partial document
+            // behind. A denied write is not ours to clean up: the document was not ours to touch.
+            if (ok != true && !denied) {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    try {
+                        android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri)
+                    } catch (_: Exception) {
+                    }
                 }
             }
         }

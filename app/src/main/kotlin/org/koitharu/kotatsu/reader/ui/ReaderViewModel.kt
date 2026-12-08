@@ -515,6 +515,12 @@ class ReaderViewModel @Inject constructor(
         val prevJob = stateChangeJob
         stateChangeJob = launchJob(Dispatchers.Default) {
             prevJob?.cancelAndJoin()
+            // Reading progress must not wait for a pending chapter load (an early lookahead starts one sooner)
+            if (loadingJob?.isActive == true && pages === content.value.pages) {
+                pages.getOrNull((lowerPos + upperPos) / 2)?.let { page ->
+                    readingState.update { cs -> cs?.copy(chapterId = page.chapterId, page = page.index) }
+                }
+            }
             loadingJob?.join()
             if (pages.size != content.value.pages.size) {
                 return@launchJob // TODO

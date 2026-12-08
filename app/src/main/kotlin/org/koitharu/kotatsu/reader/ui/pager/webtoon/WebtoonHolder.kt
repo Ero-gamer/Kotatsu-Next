@@ -131,6 +131,7 @@ class WebtoonHolder(
             ?: itemView.resources.displayMetrics.widthPixels
         val width = parentWidth - 2 * lastSidePaddingMargin.coerceAtLeast(0)
         val maxHeight = (itemView.parent as? View)?.height?.takeIf { it > 0 } ?: itemView.resources.displayMetrics.heightPixels
+        pageRatios.syncCrop(settings.isPagesCropEnabled(true))
         itemView.minimumHeight = if (binding.ssiv.isReady) 0 else pageRatios.placeholderHeight(width, boundData?.id, maxHeight)
     }
 

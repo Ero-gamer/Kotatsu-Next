@@ -215,6 +215,9 @@ abstract class BasePageHolder<B : ViewBinding>(
             addImageRequestListener(
                 object : ImageRequest.Listener {
                     override fun onSuccess(request: ImageRequest, result: SuccessResult) {
+                        // A late success of a page this holder has since left must not touch the current one
+                        val id = (request.data as? MangaPage)?.id
+                        if (id != null && id != animatedPageId) return
                         val native = animDrawable
                         if (native != null && native.frameCount <= 1) {
                             // A single-frame "animation": nothing to play or scrub
@@ -614,6 +617,9 @@ abstract class BasePageHolder<B : ViewBinding>(
         animatedSource = null
         if (!isAnimatedPage || boundData == null) return
         forceStatic = true
+        pausePlayer()
+        isAnimatedPage = false
+        updateToggle()
         // The animated route already reported Shown: step back to Loaded so that a failing static decode reaches
         // the error / convert / retry handling instead of being swallowed.
         viewModel.state.update { current ->
@@ -644,7 +650,8 @@ abstract class BasePageHolder<B : ViewBinding>(
             override fun onAnimationEnd(drawable: Drawable?) {
                 // A callback of a drawable this holder has already dropped (rebind / reset) must not touch the new page
                 // The holder's own pause is reported as an end too: only a natural end counts as completed
-                if (systemCallback !== this || player !== system || holderPaused) return
+                // A restarted animation is running again: an end that arrives now belongs to the earlier run
+                if (systemCallback !== this || player !== system || holderPaused || system.isRunning) return
                 systemCompleted = true
                 AnimationGate.release(this@BasePageHolder)
                 updateToggle()
