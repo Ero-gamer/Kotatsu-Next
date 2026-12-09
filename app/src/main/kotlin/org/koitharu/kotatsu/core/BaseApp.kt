@@ -17,10 +17,8 @@ import okhttp3.internal.platform.PlatformRegistry
 import org.acra.ACRA
 import org.acra.ReportField
 import org.acra.config.dialog
-import org.acra.config.httpSender
 import org.acra.data.StringFormat
 import org.acra.ktx.initAcra
-import org.acra.sender.HttpSender
 import org.conscrypt.Conscrypt
 import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.R
@@ -126,12 +124,6 @@ open class BaseApp :
         initAcra {
             buildConfigClass = BuildConfig::class.java
             reportFormat = StringFormat.JSON
-            httpSender {
-                uri = getString(R.string.url_error_report)
-                basicAuthLogin = getString(R.string.acra_login)
-                basicAuthPassword = getString(R.string.acra_password)
-                httpMethod = HttpSender.Method.POST
-            }
             reportContent = listOf(
                 ReportField.PACKAGE_NAME,
                 ReportField.INSTALLATION_ID,
@@ -145,9 +137,9 @@ open class BaseApp :
             )
 
             dialog {
-                text = getString(R.string.crash_text)
+                text = getString(R.string.crash_copy_text)
                 title = getString(R.string.error_occurred)
-                positiveButtonText = getString(R.string.send)
+                positiveButtonText = getString(R.string.crash_copy)
                 resIcon = R.drawable.ic_alert_outline
                 resTheme = android.R.style.Theme_Material_Light_Dialog_Alert
             }

@@ -33,6 +33,7 @@ import org.koitharu.kotatsu.parsers.util.names
 import org.koitharu.kotatsu.parsers.util.toTitleCase
 import org.koitharu.kotatsu.settings.protect.ProtectSetupActivity
 import org.koitharu.kotatsu.settings.utils.ActivityListPreference
+import org.koitharu.kotatsu.settings.utils.CollapsibleCategory
 import org.koitharu.kotatsu.settings.utils.MultiSummaryProvider
 import org.koitharu.kotatsu.settings.utils.PercentSummaryProvider
 import org.koitharu.kotatsu.settings.utils.SliderPreference
@@ -121,6 +122,10 @@ class AppearanceSettingsFragment :
 
             AppSettings.KEY_APP_LOCALE -> {
                 AppCompatDelegate.setApplicationLocales(settings.appLocales)
+            }
+
+            CollapsibleCategory.KEY_COLLAPSIBLE -> {
+                CollapsibleCategory.setCollapsingIn(preferenceScreen, prefs?.getBoolean(key, true) ?: true)
             }
 
             AppSettings.KEY_NAV_MAIN -> {

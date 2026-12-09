@@ -27,6 +27,11 @@
 -keep class com.tencent.mmkv.** { *; }
 -keep class org.jsoup.internal.StringUtil
 
+# Preference screens are opened by the class name written in XML (android:fragment): nothing else references them
+-keep class * extends androidx.fragment.app.Fragment { <init>(); }
+# The crash dialog's sender is found through META-INF/services
+-keep class org.koitharu.kotatsu.core.util.ClipboardReportSender* { *; }
+
 -keep class org.acra.security.NoKeyStoreFactory { *; }
 -keep class org.acra.config.DefaultRetryPolicy { *; }
 -keep class org.acra.attachment.DefaultAttachmentProvider { *; }
