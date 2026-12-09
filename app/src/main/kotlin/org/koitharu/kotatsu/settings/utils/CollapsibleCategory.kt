@@ -1,11 +1,11 @@
 package org.koitharu.kotatsu.settings.utils
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.util.AttributeSet
 import androidx.core.view.ViewCompat
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
+import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceViewHolder
 import org.koitharu.kotatsu.R
 
@@ -26,13 +26,23 @@ class CollapsibleCategory @JvmOverloads constructor(
     /** Items this category hid itself: only those are shown again, so an item hidden by its screen stays hidden. */
     private val folded = ArrayList<Preference>()
 
-    private val isCollapsing: Boolean
-        get() = sharedPreferences?.getBoolean(KEY_COLLAPSIBLE, true) ?: true
+    private var isCollapsing = true
 
-    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
-        if (changed != KEY_COLLAPSIBLE) return@OnSharedPreferenceChangeListener
-        // Switched on: every group folds, wherever it was left
-        if (isCollapsing) {
+    override fun onAttached() {
+        super.onAttached()
+        // The app's own data store when the screen uses it (the switch lives there), else the manager's file
+        isCollapsing = preferenceDataStore?.getBoolean(KEY_COLLAPSIBLE, true)
+            ?: sharedPreferences?.getBoolean(KEY_COLLAPSIBLE, true)
+            ?: true
+        applyState()
+    }
+
+    /** The switch changed on the screen that shows this category. */
+    private fun setCollapsing(enabled: Boolean) {
+        if (isCollapsing == enabled) return
+        isCollapsing = enabled
+        if (enabled) {
+            // Switched on: every group folds, wherever it was left
             states.clear()
             isExpanded = false
         }
@@ -40,15 +50,18 @@ class CollapsibleCategory @JvmOverloads constructor(
         notifyChanged()
     }
 
-    override fun onAttached() {
-        super.onAttached()
-        sharedPreferences?.registerOnSharedPreferenceChangeListener(prefListener)
-        applyState()
-    }
-
-    override fun onDetached() {
-        sharedPreferences?.unregisterOnSharedPreferenceChangeListener(prefListener)
-        super.onDetached()
+    /**
+     * Shows or hides one of the items. While the category is folded a shown item stays out of sight until it
+     * unfolds, so a screen can update its items (e.g. [org.koitharu.kotatsu.settings.utils.DozeHelper]) at any time.
+     */
+    fun setItemVisible(child: Preference, visible: Boolean) {
+        if (visible && !isExpanded && isCollapsing) {
+            child.isVisible = false
+            if (child !in folded) folded.add(child)
+        } else {
+            folded.remove(child)
+            child.isVisible = visible
+        }
     }
 
     /** Unfolds the category, e.g. so that a setting found by search is on screen. */
@@ -110,6 +123,18 @@ class CollapsibleCategory @JvmOverloads constructor(
 
     companion object {
         const val KEY_COLLAPSIBLE = "settings_collapse_categories"
+
+        /** Applies the switch to every collapsible category under [group], as soon as it is flipped. */
+        fun setCollapsingIn(group: PreferenceGroup, enabled: Boolean) {
+            for (i in 0 until group.preferenceCount) {
+                when (val child = group.getPreference(i)) {
+                    is CollapsibleCategory -> child.setCollapsing(enabled)
+                    is PreferenceGroup -> setCollapsingIn(child, enabled)
+                    else -> Unit
+                }
+            }
+        }
+
         private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
         private val states = HashMap<String, Boolean>()
     }

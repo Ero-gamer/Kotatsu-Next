@@ -310,8 +310,10 @@ abstract class BasePageHolder<B : ViewBinding>(
                 val bars = insets.getInsets(types)
                 val lp = v.layoutParams as? ViewGroup.MarginLayoutParams
                 if (lp != null) {
-                    val start = baseStart + bars.left
-                    val end = baseEnd + bars.right
+                    // Insets are physical left/right, margins are start/end
+                    val rtl = v.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                    val start = baseStart + if (rtl) bars.right else bars.left
+                    val end = baseEnd + if (rtl) bars.left else bars.right
                     val bottom = baseBottom + bars.bottom
                     if (lp.marginStart != start || lp.marginEnd != end || lp.bottomMargin != bottom) {
                         lp.marginStart = start
@@ -322,6 +324,8 @@ abstract class BasePageHolder<B : ViewBinding>(
                 }
                 insets
             }
+            // The controls start GONE and may be shown after the one dispatch that happens at attach
+            ViewCompat.requestApplyInsets(view)
         }
     }
 
