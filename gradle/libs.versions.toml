@@ -30,7 +30,7 @@ json = "20260814"
 # JUnit 4 (org.junit.Test / Assert): 4.13.2 is the last release. "6.x" is JUnit Jupiter (org.junit.jupiter), a different artifact.
 junit = "4.13.2"
 junitKtx = "1.3.0"
-kermit = "2.2.0"
+kermit = "2.2.1"
 kotlin = "2.5.0"
 kizzyRpc = "ad8f2e32eb"
 ksp = "2.3.15"
