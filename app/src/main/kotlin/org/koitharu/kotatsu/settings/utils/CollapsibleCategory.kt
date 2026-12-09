@@ -21,7 +21,7 @@ class CollapsibleCategory @JvmOverloads constructor(
 
     private val stateKey: String = key ?: title?.toString() ?: toString()
     private var isExpanded: Boolean =
-        states[stateKey] ?: (attrs?.getAttributeBooleanValue(ANDROID_NS, "defaultValue", false) ?: false)
+        states[stateKey] ?: (!foldUnknown && attrs?.getAttributeBooleanValue(ANDROID_NS, "defaultValue", false) == true)
 
     /** Items this category hid itself: only those are shown again, so an item hidden by its screen stays hidden. */
     private val folded = ArrayList<Preference>()
@@ -42,8 +42,9 @@ class CollapsibleCategory @JvmOverloads constructor(
         if (isCollapsing == enabled) return
         isCollapsing = enabled
         if (enabled) {
-            // Switched on: every group folds, wherever it was left
+            // Switched on: every group folds, wherever it was left, and so do those opened later
             states.clear()
+            foldUnknown = true
             isExpanded = false
         }
         applyState()
@@ -137,5 +138,8 @@ class CollapsibleCategory @JvmOverloads constructor(
 
         private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
         private val states = HashMap<String, Boolean>()
+
+        /** Set once the switch was turned on: groups with no remembered state then start folded whatever their XML says. */
+        private var foldUnknown = false
     }
 }
