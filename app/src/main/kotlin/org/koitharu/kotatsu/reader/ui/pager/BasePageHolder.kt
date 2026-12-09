@@ -8,9 +8,12 @@ import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.view.View
+import android.view.ViewGroup
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.annotation.CallSuper
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
@@ -279,6 +282,7 @@ abstract class BasePageHolder<B : ViewBinding>(
             val listener = context.findActivity() as? ReaderControlDelegate.OnInteractionListener
             if (listener != null) listener.onSaveFrameClick(frame) else frame.recycle()
         }
+        applyControlInsets()
         animToggle?.setOnClickListener {
             if (player == null) return@setOnClickListener
             val running = player?.isRunning == true
@@ -288,6 +292,36 @@ abstract class BasePageHolder<B : ViewBinding>(
                 animDrawable?.clearCompleted()
             }
             applyPlayback()
+        }
+    }
+
+    /**
+     * The animation controls sit at the bottom edge of the page, which is also where the system bars come back
+     * (a swipe, or the reader menu): keep them clear of the bars so they stay in sight and tappable.
+     */
+    private fun applyControlInsets() {
+        val types = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        for (view in listOfNotNull<View>(animToggle, animSeek, animControls)) {
+            val params = view.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
+            val baseStart = params.marginStart
+            val baseEnd = params.marginEnd
+            val baseBottom = params.bottomMargin
+            ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+                val bars = insets.getInsets(types)
+                val lp = v.layoutParams as? ViewGroup.MarginLayoutParams
+                if (lp != null) {
+                    val start = baseStart + bars.left
+                    val end = baseEnd + bars.right
+                    val bottom = baseBottom + bars.bottom
+                    if (lp.marginStart != start || lp.marginEnd != end || lp.bottomMargin != bottom) {
+                        lp.marginStart = start
+                        lp.marginEnd = end
+                        lp.bottomMargin = bottom
+                        v.layoutParams = lp
+                    }
+                }
+                insets
+            }
         }
     }
 

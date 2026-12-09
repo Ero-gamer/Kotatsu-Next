@@ -295,7 +295,6 @@ dependencies {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-android-extensions-runtime")
     }
 
-    implementation(libs.acra.http)
     implementation(libs.acra.dialog)
     implementation(libs.conscrypt.android)
 

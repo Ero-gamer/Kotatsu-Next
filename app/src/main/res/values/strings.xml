@@ -583,6 +583,12 @@
     <string name="preset_reset">Reset to default</string>
     <string name="preset_reset_summary">Back to the Default preset and its values</string>
     <string name="preset_reset_done">Reset to the Default preset</string>
+    <string name="crash_copy_text">Something went wrong. Tap Copy to put the error and the latest saved logs on the clipboard, then send them to the developers.</string>
+    <string name="crash_copy">Copy</string>
+    <string name="crash_copied">Error report copied</string>
+    <string name="crash_copy_failed">Could not copy the error report</string>
+    <string name="collapse_categories">Collapse categories</string>
+    <string name="collapse_categories_summary">Settings groups start folded. Off keeps every group open.</string>
     <string name="category_expanded">Expanded</string>
     <string name="category_collapsed">Collapsed</string>
     <string name="tune_auto">Automatic</string>
