@@ -39,7 +39,7 @@ jobs:
 
       # Commit the formatting fixes BEFORE detekt, so they are kept even when detekt fails.
       - name: Step 2 - Auto-Commit Formatted/Cleaned Code
-        uses: stefanzweifel/git-auto-commit-action@v7.3.0
+        uses: stefanzweifel/git-auto-commit-action@v7.3.1
         with:
           commit_message: "style(ci): auto-fix code formatting & lint issues [skip ci]"
           commit_author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
