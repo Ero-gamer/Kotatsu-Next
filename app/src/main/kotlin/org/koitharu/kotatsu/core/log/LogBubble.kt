@@ -117,8 +117,7 @@ internal object LogBubble : Application.ActivityLifecycleCallbacks {
         bubble.translationY = fractionY * maxY
     }
 
-    private fun Context.dp(value: Float): Int =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics).toInt()
+    private fun Context.dp(value: Float): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics).toInt()
 
     private class DragListener : View.OnTouchListener {
 

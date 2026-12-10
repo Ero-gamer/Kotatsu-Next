@@ -38,8 +38,8 @@ import org.koitharu.kotatsu.databinding.SheetReaderConfigBinding
 import org.koitharu.kotatsu.reader.domain.PageLoader
 import org.koitharu.kotatsu.reader.ui.ReaderViewModel
 import org.koitharu.kotatsu.reader.ui.ScreenOrientationHelper
-import javax.inject.Inject
 import org.koitharu.kotatsu.settings.log.LogViewerActivity
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class ReaderConfigSheet :

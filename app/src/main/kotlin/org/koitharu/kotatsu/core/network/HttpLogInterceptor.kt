@@ -3,9 +3,9 @@ package org.koitharu.kotatsu.core.network
 import okhttp3.Interceptor
 import okhttp3.Response
 import org.koitharu.kotatsu.core.log.AppLog
-import java.io.IOException
 import org.koitharu.kotatsu.core.log.briefDescription
 import org.koitharu.kotatsu.core.log.isExpectedFailure
+import java.io.IOException
 
 /**
  * Feeds the in-app logger with one line per finished request (after retries). Does nothing, apart from one volatile
