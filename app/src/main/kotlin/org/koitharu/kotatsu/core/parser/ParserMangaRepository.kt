@@ -9,6 +9,7 @@ import org.koitharu.kotatsu.core.exceptions.InteractiveActionRequiredException
 import org.koitharu.kotatsu.core.exceptions.ProxyConfigException
 import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.prefs.SourceSettings
+import org.koitharu.kotatsu.core.util.ext.isOfflinePageUrl
 import org.koitharu.kotatsu.parsers.MangaParser
 import org.koitharu.kotatsu.parsers.MangaParserAuthProvider
 import org.koitharu.kotatsu.parsers.config.ConfigKey
@@ -79,9 +80,13 @@ class ParserMangaRepository(
         traced("pages chapter=${chapter.id}") { parser.getPages(chapter) }
     }
 
-    override suspend fun getPageUrl(page: MangaPage): String = withMirrors {
-        parser.getPageUrl(page).also { result ->
-            check(result.isNotEmpty()) { "Page url is empty" }
+    override suspend fun getPageUrl(page: MangaPage): String {
+        // A downloaded page reached through the online entry: a file or archive entry, not a path of the site
+        if (page.url.isOfflinePageUrl()) return page.url
+        return withMirrors {
+            parser.getPageUrl(page).also { result ->
+                check(result.isNotEmpty()) { "Page url is empty" }
+            }
         }
     }
 

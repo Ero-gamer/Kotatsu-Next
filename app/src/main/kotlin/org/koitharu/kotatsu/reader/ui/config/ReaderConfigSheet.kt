@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.reader.ui.config
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.R
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.parser.MangaRepository
@@ -37,6 +39,7 @@ import org.koitharu.kotatsu.reader.domain.PageLoader
 import org.koitharu.kotatsu.reader.ui.ReaderViewModel
 import org.koitharu.kotatsu.reader.ui.ScreenOrientationHelper
 import javax.inject.Inject
+import org.koitharu.kotatsu.settings.log.LogViewerActivity
 
 @AndroidEntryPoint
 class ReaderConfigSheet :
@@ -106,6 +109,8 @@ class ReaderConfigSheet :
         binding.buttonSavePage.setOnClickListener(this)
         binding.buttonScreenRotate.setOnClickListener(this)
         binding.buttonSettings.setOnClickListener(this)
+        binding.buttonLogger.isVisible = AppLog.isReaderShortcutEnabled(requireContext())
+        binding.buttonLogger.setOnClickListener(this)
         binding.buttonImageServer.setOnClickListener(this)
         binding.buttonColorFilter.setOnClickListener(this)
         binding.buttonCrop.setOnClickListener(this)
@@ -154,6 +159,11 @@ class ReaderConfigSheet :
         when (v.id) {
             R.id.button_settings -> {
                 router.openReaderSettings()
+                dismissAllowingStateLoss()
+            }
+
+            R.id.button_logger -> {
+                startActivity(Intent(requireContext(), LogViewerActivity::class.java))
                 dismissAllowingStateLoss()
             }
 

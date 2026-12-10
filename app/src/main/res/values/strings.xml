@@ -1524,6 +1524,12 @@
     <string name="home_button">Home button</string>
     <string name="home_button_summary">Show a Home button in the toolbar of screens opened from other screens, to return to the main screen in one tap.</string>
     <string name="logger">Logger</string>
+    <string name="log_reader_shortcut">Logger shortcut in the reader</string>
+    <string name="log_reader_shortcut_summary">Adds a Logger button above Settings in the reader menu</string>
+    <string name="log_bubble">Floating logger bubble</string>
+    <string name="log_bubble_summary">A small transparent circle over every screen while the logger runs. Tap it to open the log; it disappears when the logger is paused</string>
+    <string name="sources_checking">Checking for updated sources…</string>
+    <string name="sources_downloading">Downloading updated sources… %1$d%%</string>
     <string name="logger_summary">Off until started. Records app events to a file for bug reports.</string>
     <string name="log_status">Status</string>
     <string name="log_status_stopped">Stopped. Nothing is recorded.</string>

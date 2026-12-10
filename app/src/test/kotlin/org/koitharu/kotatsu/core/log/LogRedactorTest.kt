@@ -53,6 +53,21 @@ class LogRedactorTest {
     }
 
     @Test
+    fun shortensLongTokensInUrls() {
+        val token = "AQAAax" + "A1b2C3d4".repeat(20)
+        val out = LogRedactor.redact("GET https://host.example/api/image/official/$token.webp -> 404")
+        assertFalse(out.contains(token))
+        assertTrue(out.contains("AQAAaxA1b2C3…"))
+        assertTrue(out.endsWith(".webp -> 404"))
+    }
+
+    @Test
+    fun leavesOrdinaryUrlsAlone() {
+        val url = "GET https://host.example/manga/some-title/chapter-12/page-3.jpg -> 200"
+        assertEquals(url, LogRedactor.redact(url))
+    }
+
+    @Test
     fun leavesPlainTextAlone() {
         assertEquals("page 3 of 12 loaded", LogRedactor.redact("page 3 of 12 loaded"))
     }

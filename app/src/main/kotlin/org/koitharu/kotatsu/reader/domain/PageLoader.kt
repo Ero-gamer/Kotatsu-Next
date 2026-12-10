@@ -40,6 +40,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okio.use
 import org.jetbrains.annotations.Blocking
+import org.jsoup.HttpStatusException
 import org.koitharu.kotatsu.core.LocalizedAppContext
 import org.koitharu.kotatsu.core.image.BitmapDecoderCompat
 import org.koitharu.kotatsu.core.image.ImageFormat
@@ -65,6 +66,7 @@ import org.koitharu.kotatsu.core.util.ext.ensureRamAtLeast
 import org.koitharu.kotatsu.core.util.ext.ensureSuccess
 import org.koitharu.kotatsu.core.util.ext.getCompletionResultOrNull
 import org.koitharu.kotatsu.core.util.ext.isFileUri
+import org.koitharu.kotatsu.core.util.ext.isNetworkUri
 import org.koitharu.kotatsu.core.util.ext.isNotEmpty
 import org.koitharu.kotatsu.core.util.ext.isPowerSaveMode
 import org.koitharu.kotatsu.core.util.ext.isZipUri
@@ -612,19 +614,31 @@ constructor(
                     if (isPrefetch) {
                         downloadSlowdownDispatcher.delay(page.source)
                     }
-                    AppLog.d("reader.page") { "download ${page.id} $pageUrl" }
-                    val request = createPageRequest(pageUrl, page.source)
-                    imageProxyInterceptor
-                        .interceptPageRequest(request, okHttp)
-                        .ensureSuccess()
-                        .use { response ->
-                            response.requireBody().withProgress(progress).use {
-                                cache.set(pageUrl, it.source(), it.contentType()?.toMimeType())
-                            }
-                        }.toUri().also { PageStatsEngine.rememberUrl(it, pageUrl) }
+                    try {
+                        downloadPage(page, pageUrl, progress)
+                    } catch (e: HttpStatusException) {
+                        // A signed image url runs out: ask once for a fresh one before giving the page up
+                        if (skipCache || e.statusCode !in STALE_URL_STATUSES) throw e
+                        val fresh = getPageUrl(page, refresh = true)
+                        if (fresh.isBlank() || fresh == pageUrl || !fresh.toUri().isNetworkUri()) throw e
+                        downloadPage(page, fresh, progress)
+                    }
                 }
             }
         }
+    }
+
+    private suspend fun downloadPage(page: MangaPage, pageUrl: String, progress: MutableStateFlow<Float>): Uri {
+        AppLog.d("reader.page") { "download ${page.id} $pageUrl" }
+        val request = createPageRequest(pageUrl, page.source)
+        return imageProxyInterceptor
+            .interceptPageRequest(request, okHttp)
+            .ensureSuccess()
+            .use { response ->
+                response.requireBody().withProgress(progress).use {
+                    cache.set(pageUrl, it.source(), it.contentType()?.toMimeType())
+                }
+            }.toUri().also { PageStatsEngine.rememberUrl(it, pageUrl) }
     }
 
     private fun Image.toImageSource(): ImageSource = if (this is BitmapImage) {
@@ -651,6 +665,7 @@ constructor(
 
     companion object {
         private const val PROGRESS_UNDEFINED = -1f
+        private val STALE_URL_STATUSES = setOf(403, 404, 410)
         private const val CONVERTED_KEY_PREFIX = "converted:"
         private const val HEAD_PROBE_BYTES = 64 * 1024
         private const val PAGE_URL_CACHE_SIZE = 512

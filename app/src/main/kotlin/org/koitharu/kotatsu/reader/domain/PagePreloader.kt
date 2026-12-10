@@ -17,6 +17,7 @@ import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.core.parser.ParserMangaRepository
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.util.ext.ensureSuccess
+import org.koitharu.kotatsu.core.util.ext.isOfflinePageUrl
 import org.koitharu.kotatsu.core.util.ext.isPowerSaveMode
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.toMimeType
@@ -65,6 +66,7 @@ class PagePreloader @Inject constructor(
                 pages.drop(first).take(MAX_IMAGES).forEach { page ->
                     launch {
                         val url = repository.getPageUrl(page)
+                        if (url.isOfflinePageUrl()) return@launch // already on the device
                         download(url) {
                             val request = PageLoader.createPageRequest(url, page.source)
                             imageProxyInterceptor.interceptPageRequest(request, okHttp).ensureSuccess().use { response ->

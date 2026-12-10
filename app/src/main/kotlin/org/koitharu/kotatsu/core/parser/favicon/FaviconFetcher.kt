@@ -20,9 +20,12 @@ import coil3.request.Options
 import coil3.size.pxOrElse
 import coil3.toAndroidUri
 import coil3.toBitmap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import okio.FileSystem
 import okio.IOException
 import okio.Path.Companion.toOkioPath
@@ -89,19 +92,40 @@ class FaviconFetcher(
                 )
             }
         }
-        // A source whose icon could not be loaded a moment ago is not asked again on every list bind.
-        failedAt[repository.source.name]?.let { at ->
-            if (SystemClock.elapsedRealtime() - at < FAILURE_TTL_MS) throw NoSuchElementException("No favicons found")
+        // A source whose icon could not be loaded a moment ago is not asked again on every list bind
+        failedUntil[repository.source.name]?.let { until ->
+            if (SystemClock.elapsedRealtime() < until) throw NoSuchElementException("No favicons found")
         }
-        var favicons = repository.getFavicons()
+        // A list binds dozens of sources at once: only a few of them go to the network together
+        return networkPermits.withPermit { fetchFromNetwork(repository, sizePx, cacheKey) }
+    }
+
+    private suspend fun fetchFromNetwork(
+        repository: ParserMangaRepository,
+        sizePx: Int,
+        cacheKey: String,
+    ): FetchResult {
+        val name = repository.source.name
+        var favicons = try {
+            repository.getFavicons()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: CloudFlareProtectedException) {
+            remember(name, FAILURE_TTL_MS)
+            throw e
+        } catch (e: Exception) {
+            // A dead site or no connection: not asked again for a minute
+            remember(name, NETWORK_FAILURE_TTL_MS)
+            throw e
+        }
         var lastError: Exception? = null
         while (favicons.isNotEmpty()) {
             currentCoroutineContext().ensureActive()
-            val icon = favicons.find(sizePx) ?: throwNSEE(lastError, repository.source.name)
+            val icon = favicons.find(sizePx) ?: throwNSEE(lastError, name)
             try {
                 val result = imageLoader.fetch(icon.url, options)
                 if (result != null) {
-                    failedAt.remove(repository.source.name)
+                    failedUntil.remove(name)
                     return if (options.diskCachePolicy.writeEnabled) {
                         writeToCache(cacheKey, result)
                     } else {
@@ -111,13 +135,14 @@ class FaviconFetcher(
                     favicons -= icon
                 }
             } catch (e: CloudFlareProtectedException) {
+                remember(name, FAILURE_TTL_MS)
                 throw e
             } catch (e: IOException) {
                 lastError = e
                 favicons -= icon
             }
         }
-        throwNSEE(lastError, repository.source.name)
+        throwNSEE(lastError, name)
     }
 
     private suspend fun fetchPluginIcon(repository: ExternalMangaRepository): FetchResult {
@@ -184,11 +209,20 @@ class FaviconFetcher(
 
         const val FALLBACK_SIZE = 9999 // largest icon
         const val FAILURE_TTL_MS = 5 * 60 * 1000L
+        const val NETWORK_FAILURE_TTL_MS = 60 * 1000L
+        const val NETWORK_PERMITS = 4
 
-        private val failedAt = ConcurrentHashMap<String, Long>()
+        private val networkPermits = Semaphore(NETWORK_PERMITS)
+
+        /** Sources whose icon failed, with the time they may be asked for again. */
+        private val failedUntil = ConcurrentHashMap<String, Long>()
+
+        private fun remember(source: String, ttl: Long) {
+            failedUntil[source] = SystemClock.elapsedRealtime() + ttl
+        }
 
         private fun throwNSEE(lastError: Exception?, source: String? = null): Nothing {
-            if (source != null) failedAt[source] = SystemClock.elapsedRealtime()
+            if (source != null) remember(source, FAILURE_TTL_MS)
             if (lastError != null) {
                 throw lastError
             } else {

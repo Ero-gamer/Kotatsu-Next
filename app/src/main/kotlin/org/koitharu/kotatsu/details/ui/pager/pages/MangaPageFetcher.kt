@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.details.ui.pager.pages
 
+import android.os.SystemClock
 import androidx.core.net.toUri
 import coil3.ImageLoader
 import coil3.decode.DataSource
@@ -12,6 +13,8 @@ import coil3.network.NetworkHeaders
 import coil3.network.NetworkResponse
 import coil3.network.NetworkResponseBody
 import coil3.request.Options
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -43,6 +46,11 @@ import java.util.zip.ZipFile
 import javax.inject.Inject
 
 private const val THUMBNAIL_PERMITS = 4
+private const val GONE_MEMO_MS = 30_000L
+private const val GONE_MEMO_LIMIT = 256
+
+/** Pages whose image url was refused (expired signed urls), with the time they may be asked for again. */
+private val goneUntil = ConcurrentHashMap<Long, Long>()
 
 class MangaPageFetcher(
     private val okHttpClient: OkHttpClient,
@@ -86,11 +94,21 @@ class MangaPageFetcher(
     }
 
     private suspend fun fetchPage(pageUrl: String): FetchResult {
+        goneUntil[page.id]?.let { until ->
+            // Every view of the page asks for it: a url that was just refused is not tried again by each of them
+            if (SystemClock.elapsedRealtime() < until) throw IOException("The image url was refused a moment ago")
+            goneUntil.remove(page.id, until)
+        }
         val request = PageLoader.createPageRequest(pageUrl, page.source)
         return imageProxyInterceptor.interceptPageRequest(request, okHttpClient).use { response ->
             if (!response.isSuccessful) {
+                if (response.code == 403 || response.code == 404 || response.code == 410) {
+                    if (goneUntil.size >= GONE_MEMO_LIMIT) goneUntil.clear()
+                    goneUntil[page.id] = SystemClock.elapsedRealtime() + GONE_MEMO_MS
+                }
                 throw HttpException(response.toNetworkResponse())
             }
+            goneUntil.remove(page.id)
             val mimeType = response.mimeType?.toMimeTypeOrNull()
             val file = response.requireBody().use {
                 pagesCache.set(pageUrl, it.source(), mimeType)

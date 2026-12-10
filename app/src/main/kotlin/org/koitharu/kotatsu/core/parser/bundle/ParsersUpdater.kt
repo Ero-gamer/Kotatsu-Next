@@ -15,6 +15,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Mutex
@@ -102,6 +105,14 @@ class ParsersUpdater internal constructor(
     }
 
     private val mutex = Mutex()
+
+    private val progressState = MutableStateFlow(PROGRESS_IDLE)
+
+    /**
+     * What a look for newer parsers is doing: [PROGRESS_IDLE], [PROGRESS_CHECKING] while the server is asked, or the
+     * percent (0 to 100) of the download that is under way.
+     */
+    val progress: StateFlow<Int> = progressState.asStateFlow()
 
     @Volatile
     private var lastCheckAt = -1L
@@ -266,7 +277,12 @@ class ParsersUpdater internal constructor(
                     // Before anything is asked for: a server that is failing is not to be asked again at every error
                     lastCheckAt = clock()
                     state.edit { putLong(KEY_LAST_CHECK, lastCheckAt) }
-                    update(store)
+                    progressState.value = PROGRESS_CHECKING
+                    try {
+                        update(store)
+                    } finally {
+                        progressState.value = PROGRESS_IDLE
+                    }
                 }
             }
         } catch (e: CancellationException) {
@@ -379,6 +395,7 @@ class ParsersUpdater internal constructor(
             val source = response.body.source()
             target.sink().buffer().use { sink ->
                 var total = 0L
+                var percent = -1
                 while (true) {
                     val read = source.read(sink.buffer, 64 * 1024L)
                     if (read < 0) break
@@ -387,6 +404,13 @@ class ParsersUpdater internal constructor(
                         throw IOException("${manifest.file} is larger than the manifest was signed for")
                     }
                     sink.emitCompleteSegments()
+                    if (manifest.size > 0) {
+                        val now = (total * 100 / manifest.size).toInt().coerceIn(0, 100)
+                        if (now != percent) {
+                            percent = now
+                            progressState.value = now
+                        }
+                    }
                 }
             }
         }
@@ -624,7 +648,10 @@ class ParsersUpdater internal constructor(
         private val FAILURE_WAIT_MS = TimeUnit.SECONDS.toMillis(15)
         private val STARTUP_WAIT_MS = TimeUnit.SECONDS.toMillis(30)
         private const val MANIFEST_TIMEOUT_S = 10L
-        private const val ARCHIVE_TIMEOUT_S = 120L
+        private const val ARCHIVE_TIMEOUT_S = 900L
+
+        const val PROGRESS_IDLE = -1
+        const val PROGRESS_CHECKING = -2
         private const val MAX_FAILURES = 2
         private const val MAX_REJECTED = 20
 
@@ -637,6 +664,17 @@ class ParsersUpdater internal constructor(
             "org.koitharu.kotatsu.parsers.core.",
         )
 
+        /** Parsers that earlier versions kept in the code cache are moved to [root], or dropped if it has some. */
+        private fun moveFromCodeCache(context: Context, root: File) {
+            val legacy = File(context.codeCacheDir, "parsers")
+            if (!legacy.isDirectory) return
+            runCatching {
+                if (root.exists() || !legacy.renameTo(root)) {
+                    legacy.deleteRecursively()
+                }
+            }.onFailure { it.printStackTraceDebug() }
+        }
+
         private fun newStore(context: Context): ParserBundleStore? {
             val keys = runCatching { ParsersManifest.readKeys(BuildConfig.PARSERS_BUNDLE_KEY) }
                 .onFailure { it.printStackTraceDebug() }
@@ -644,10 +682,13 @@ class ParsersUpdater internal constructor(
             if (keys.isEmpty()) {
                 return null
             }
-            // Where Android means generated code to be kept: never backed up, and emptied when the app is updated,
-            // which is when the parsers inside the app are most likely the newer ones again
+            // In the app's own files, not the code cache: clearing the cache (or a cleaner doing it) must not take the
+            // downloaded parsers away. An update of the app past them is dealt with when they are loaded, see
+            // loadKept; they are kept out of backups by the backup rules
+            val root = File(context.filesDir, "parsers")
+            moveFromCodeCache(context, root)
             return ParserBundleStore(
-                root = File(context.codeCacheDir, "parsers"),
+                root = root,
                 trustedKeys = keys,
                 parent = checkNotNull(ParsersUpdater::class.java.classLoader),
             )

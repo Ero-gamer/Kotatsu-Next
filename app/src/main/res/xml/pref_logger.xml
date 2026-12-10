@@ -37,11 +37,24 @@
 		android:summary="@string/log_muted_tags_summary"
 		android:title="@string/log_muted_tags" />
 
+	<SwitchPreferenceCompat
+		android:defaultValue="false"
+		android:key="log_reader_shortcut"
+		android:summary="@string/log_reader_shortcut_summary"
+		android:title="@string/log_reader_shortcut"
+		app:allowDividerAbove="true" />
+
+	<SwitchPreferenceCompat
+		android:defaultValue="false"
+		android:dependency="log_reader_shortcut"
+		android:key="log_bubble"
+		android:summary="@string/log_bubble_summary"
+		android:title="@string/log_bubble" />
+
 	<Preference
 		android:key="log_open"
 		android:persistent="false"
-		android:title="@string/log_open_viewer"
-		app:allowDividerAbove="true" />
+		android:title="@string/log_open_viewer" />
 
 	<Preference
 		android:key="log_share"
