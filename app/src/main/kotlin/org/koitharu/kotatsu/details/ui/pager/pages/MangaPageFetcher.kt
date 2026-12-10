@@ -23,6 +23,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Response
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
+import org.jsoup.HttpStatusException
 import org.koitharu.kotatsu.core.image.ImageFormatProbe
 import org.koitharu.kotatsu.core.image.PageFormatRegistry
 import org.koitharu.kotatsu.core.network.MangaHttpClient
@@ -49,8 +50,19 @@ private const val THUMBNAIL_PERMITS = 4
 private const val GONE_MEMO_MS = 30_000L
 private const val GONE_MEMO_LIMIT = 256
 
-/** Pages whose image url was refused (expired signed urls), with the time they may be asked for again. */
-private val goneUntil = ConcurrentHashMap<Long, Long>()
+/** A page image url that was refused (an expired signed url), and until when it is not asked for again. */
+private class Gone(val url: String, val until: Long)
+
+private val gone = ConcurrentHashMap<Long, Gone>()
+
+private fun rememberGone(pageId: Long, url: String) {
+    val now = SystemClock.elapsedRealtime()
+    if (gone.size >= GONE_MEMO_LIMIT) {
+        gone.values.removeAll { it.until <= now }
+        if (gone.size >= GONE_MEMO_LIMIT) return // all still fresh: not worth remembering more
+    }
+    gone[pageId] = Gone(url, now + GONE_MEMO_MS)
+}
 
 class MangaPageFetcher(
     private val okHttpClient: OkHttpClient,
@@ -94,21 +106,28 @@ class MangaPageFetcher(
     }
 
     private suspend fun fetchPage(pageUrl: String): FetchResult {
-        goneUntil[page.id]?.let { until ->
-            // Every view of the page asks for it: a url that was just refused is not tried again by each of them
-            if (SystemClock.elapsedRealtime() < until) throw IOException("The image url was refused a moment ago")
-            goneUntil.remove(page.id, until)
+        gone[page.id]?.let { entry ->
+            // Every view of the page asks for it: a url that was just refused is not tried again by each of them.
+            // A different url (the parser handed out a fresh one) is a new request.
+            if (entry.url == pageUrl && SystemClock.elapsedRealtime() < entry.until) {
+                throw IOException("The image url was refused a moment ago")
+            }
+            gone.remove(page.id, entry)
         }
         val request = PageLoader.createPageRequest(pageUrl, page.source)
-        return imageProxyInterceptor.interceptPageRequest(request, okHttpClient).use { response ->
+        val raw = try {
+            imageProxyInterceptor.interceptPageRequest(request, okHttpClient)
+        } catch (e: HttpStatusException) {
+            // The default path throws for an HTTP error instead of handing the response back
+            if (e.statusCode == 403 || e.statusCode == 404 || e.statusCode == 410) rememberGone(page.id, pageUrl)
+            throw e
+        }
+        return raw.use { response ->
             if (!response.isSuccessful) {
-                if (response.code == 403 || response.code == 404 || response.code == 410) {
-                    if (goneUntil.size >= GONE_MEMO_LIMIT) goneUntil.clear()
-                    goneUntil[page.id] = SystemClock.elapsedRealtime() + GONE_MEMO_MS
-                }
+                if (response.code == 403 || response.code == 404 || response.code == 410) rememberGone(page.id, pageUrl)
                 throw HttpException(response.toNetworkResponse())
             }
-            goneUntil.remove(page.id)
+            gone.remove(page.id)
             val mimeType = response.mimeType?.toMimeTypeOrNull()
             val file = response.requireBody().use {
                 pagesCache.set(pageUrl, it.source(), mimeType)

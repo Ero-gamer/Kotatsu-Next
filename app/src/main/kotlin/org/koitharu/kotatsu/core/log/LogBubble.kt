@@ -82,6 +82,7 @@ internal object LogBubble : Application.ActivityLifecycleCallbacks {
         content.findViewById<View>(R.id.log_bubble)?.let { content.removeView(it) }
     }
 
+    @SuppressLint("RtlHardcoded") // positioned by physical translation, so anchored to the physical left
     private fun attach(activity: Activity) {
         val content = contentOf(activity) ?: return
         if (content.findViewById<View>(R.id.log_bubble) != null) return
@@ -103,7 +104,7 @@ internal object LogBubble : Application.ActivityLifecycleCallbacks {
             setOnClickListener { activity.startActivity(Intent(activity, LogViewerActivity::class.java)) }
             setOnTouchListener(DragListener())
         }
-        content.addView(bubble, FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.START))
+        content.addView(bubble, FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.LEFT))
         bubble.post { place(bubble) }
         // The room changes with the window (rotation, split screen): the bubble keeps its share of it
         bubble.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place(bubble) }

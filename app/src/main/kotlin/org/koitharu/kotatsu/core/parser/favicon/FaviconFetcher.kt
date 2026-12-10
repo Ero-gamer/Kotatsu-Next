@@ -97,7 +97,13 @@ class FaviconFetcher(
             if (SystemClock.elapsedRealtime() < until) throw NoSuchElementException("No favicons found")
         }
         // A list binds dozens of sources at once: only a few of them go to the network together
-        return networkPermits.withPermit { fetchFromNetwork(repository, sizePx, cacheKey) }
+        return networkPermits.withPermit {
+            // Asked again while waiting for a permit: whoever went first may have failed meanwhile
+            failedUntil[repository.source.name]?.let { until ->
+                if (SystemClock.elapsedRealtime() < until) throw NoSuchElementException("No favicons found")
+            }
+            fetchFromNetwork(repository, sizePx, cacheKey)
+        }
     }
 
     private suspend fun fetchFromNetwork(
@@ -222,7 +228,8 @@ class FaviconFetcher(
         }
 
         private fun throwNSEE(lastError: Exception?, source: String? = null): Nothing {
-            if (source != null) remember(source, FAILURE_TTL_MS)
+            // A failure of the connection is not held against the source for as long as a source with no icon
+            if (source != null) remember(source, if (lastError != null) NETWORK_FAILURE_TTL_MS else FAILURE_TTL_MS)
             if (lastError != null) {
                 throw lastError
             } else {
