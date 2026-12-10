@@ -121,8 +121,7 @@ object AppLog {
     fun isReaderShortcutEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_READER_SHORTCUT, false)
 
     /** Whether the floating bubble is shown while the logger runs (it needs the reader shortcut to be on). */
-    fun isBubbleEnabled(context: Context): Boolean =
-        isReaderShortcutEnabled(context) && prefs(context).getBoolean(KEY_BUBBLE, false)
+    fun isBubbleEnabled(context: Context): Boolean = isReaderShortcutEnabled(context) && prefs(context).getBoolean(KEY_BUBBLE, false)
 
     val isFullMode: Boolean
         get() = app?.let { prefs(it).getString(KEY_MODE, MODE_NORMAL) == MODE_FULL } == true

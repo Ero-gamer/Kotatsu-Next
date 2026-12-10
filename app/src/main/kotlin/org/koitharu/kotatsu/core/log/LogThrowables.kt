@@ -34,5 +34,4 @@ internal fun Throwable.isExpectedFailure(): Boolean {
     return false
 }
 
-internal fun Throwable.briefDescription(): String =
-    "${javaClass.simpleName}: ${message.orEmpty().take(BRIEF_MESSAGE_LIMIT)}"
+internal fun Throwable.briefDescription(): String = "${javaClass.simpleName}: ${message.orEmpty().take(BRIEF_MESSAGE_LIMIT)}"
