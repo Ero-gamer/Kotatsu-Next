@@ -110,8 +110,7 @@ class MangaPageFetcher(
         imageLoader.fetch(pageUrl, options)
     }
 
-    private fun isGone(key: Long, url: String): Boolean =
-        gone[key]?.let { it.url == url && SystemClock.elapsedRealtime() < it.until } == true
+    private fun isGone(key: Long, url: String): Boolean = gone[key]?.let { it.url == url && SystemClock.elapsedRealtime() < it.until } == true
 
     private suspend fun fetchPage(pageUrl: String): FetchResult {
         gone[page.id]?.let { entry ->
