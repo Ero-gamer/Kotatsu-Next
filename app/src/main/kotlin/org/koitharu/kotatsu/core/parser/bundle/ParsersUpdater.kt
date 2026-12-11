@@ -664,19 +664,25 @@ class ParsersUpdater internal constructor(
             "org.koitharu.kotatsu.parsers.core.",
         )
 
-        /** Parsers that earlier versions kept in the code cache are moved to [root], or dropped if it has some. */
-        private fun moveFromCodeCache(context: Context, root: File) {
+        /**
+         * Parsers that earlier versions kept in the code cache are moved to [root], or dropped if it has some.
+         * Returns the folder to keep parsers in: [root], or the old one while they could not be moved.
+         */
+        private fun moveFromCodeCache(context: Context, root: File): File {
             val legacy = File(context.codeCacheDir, "parsers")
-            if (!legacy.isDirectory) return
-            runCatching {
+            if (!legacy.isDirectory) return root
+            return runCatching {
                 // Dropped only once the new place has parsers of its own (an empty folder there is made way for); a
                 // move that fails leaves them where they are, to be moved at the next start
                 if (root.isDirectory && !root.list().isNullOrEmpty()) {
                     legacy.deleteRecursively()
-                } else if (!root.exists() || root.delete()) {
-                    legacy.renameTo(root)
+                    root
+                } else if ((!root.exists() || root.delete()) && legacy.renameTo(root)) {
+                    root
+                } else {
+                    legacy
                 }
-            }.onFailure { it.printStackTraceDebug() }
+            }.onFailure { it.printStackTraceDebug() }.getOrDefault(legacy)
         }
 
         private fun newStore(context: Context): ParserBundleStore? {
@@ -689,8 +695,7 @@ class ParsersUpdater internal constructor(
             // In the app's own files, not the code cache: clearing the cache (or a cleaner doing it) must not take the
             // downloaded parsers away. An update of the app past them is dealt with when they are loaded, see
             // loadKept; they are kept out of backups by the backup rules
-            val root = File(context.filesDir, "parsers")
-            moveFromCodeCache(context, root)
+            val root = moveFromCodeCache(context, File(context.filesDir, "parsers"))
             return ParserBundleStore(
                 root = root,
                 trustedKeys = keys,

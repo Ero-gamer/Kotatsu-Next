@@ -44,6 +44,7 @@ import org.koitharu.kotatsu.local.data.LocalMangaRepository
 import org.koitharu.kotatsu.local.data.LocalStorageCache
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import coil3.Uri as CoilUri
@@ -119,8 +120,8 @@ class FaviconFetcher(
             remember(name, FAILURE_TTL_MS)
             throw e
         } catch (e: Exception) {
-            // A dead site or no connection: not asked again for a minute
-            remember(name, NETWORK_FAILURE_TTL_MS)
+            // A dead site or no connection: not asked again for a minute; a refusal (login, proxy, limit): five
+            remember(name, if (e is IOException) NETWORK_FAILURE_TTL_MS else FAILURE_TTL_MS)
             throw e
         }
         var lastError: Exception? = null
@@ -231,8 +232,10 @@ class FaviconFetcher(
         }
 
         private fun throwNSEE(lastError: Exception?, source: String? = null): Nothing {
-            // A failure of the connection is not held against the source for as long as a source with no icon
-            if (source != null) remember(source, if (lastError != null) NETWORK_FAILURE_TTL_MS else FAILURE_TTL_MS)
+            // A failure of the connection is not held against the source for as long as a refusal or no icon
+            if (source != null) {
+                remember(source, if (lastError is IOException) NETWORK_FAILURE_TTL_MS else FAILURE_TTL_MS)
+            }
             if (lastError != null) {
                 throw lastError
             } else {

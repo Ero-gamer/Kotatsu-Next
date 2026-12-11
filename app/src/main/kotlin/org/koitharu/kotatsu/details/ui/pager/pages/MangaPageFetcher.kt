@@ -49,6 +49,7 @@ import javax.inject.Inject
 private const val THUMBNAIL_PERMITS = 4
 private const val GONE_MEMO_MS = 30_000L
 private const val GONE_MEMO_LIMIT = 256
+private val GONE_STATUSES = setOf(403, 404, 410)
 
 /** A page image url that was refused (an expired signed url), and until when it is not asked for again. */
 private class Gone(val url: String, val until: Long)
@@ -77,12 +78,16 @@ class MangaPageFetcher(
     override suspend fun fetch(): FetchResult? = gate.withPermit { fetchImpl() }
 
     private suspend fun fetchImpl(): FetchResult? {
-        if (!page.preview.isNullOrEmpty()) {
+        val preview = page.preview
+        if (!preview.isNullOrEmpty() && !isGone(page.id.inv(), preview)) {
             runCatchingCancellable {
-                imageLoader.fetch(checkNotNull(page.preview), options)
+                imageLoader.fetch(preview, options)
             }.onSuccess {
                 noteCachedFormat()
                 return it
+            }.onFailure { e ->
+                // Under its own key: the page url that is asked for next must not make this one forgotten
+                if (e is HttpException && e.response.code in GONE_STATUSES) rememberGone(page.id.inv(), preview)
             }
         }
         val repo = mangaRepositoryFactory.create(page.source)
@@ -105,6 +110,9 @@ class MangaPageFetcher(
         imageLoader.fetch(pageUrl, options)
     }
 
+    private fun isGone(key: Long, url: String): Boolean =
+        gone[key]?.let { it.url == url && SystemClock.elapsedRealtime() < it.until } == true
+
     private suspend fun fetchPage(pageUrl: String): FetchResult {
         gone[page.id]?.let { entry ->
             // Every view of the page asks for it: a url that was just refused is not tried again by each of them.
@@ -119,15 +127,16 @@ class MangaPageFetcher(
             imageProxyInterceptor.interceptPageRequest(request, okHttpClient)
         } catch (e: HttpStatusException) {
             // The default path throws for an HTTP error instead of handing the response back
-            if (e.statusCode == 403 || e.statusCode == 404 || e.statusCode == 410) rememberGone(page.id, pageUrl)
+            if (e.statusCode in GONE_STATUSES) rememberGone(page.id, pageUrl)
             throw e
         }
         return raw.use { response ->
             if (!response.isSuccessful) {
-                if (response.code == 403 || response.code == 404 || response.code == 410) rememberGone(page.id, pageUrl)
+                if (response.code in GONE_STATUSES) rememberGone(page.id, pageUrl)
                 throw HttpException(response.toNetworkResponse())
             }
-            gone.remove(page.id)
+            // Only a refusal of this very url is forgotten: a request for another one may be failing at the same time
+            gone[page.id]?.takeIf { it.url == pageUrl }?.let { gone.remove(page.id, it) }
             val mimeType = response.mimeType?.toMimeTypeOrNull()
             val file = response.requireBody().use {
                 pagesCache.set(pageUrl, it.source(), mimeType)
