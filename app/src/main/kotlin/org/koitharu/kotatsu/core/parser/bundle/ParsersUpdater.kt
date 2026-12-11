@@ -669,9 +669,13 @@ class ParsersUpdater internal constructor(
             val legacy = File(context.codeCacheDir, "parsers")
             if (!legacy.isDirectory) return
             runCatching {
-                // Dropped only once the new place has parsers of its own; a move that fails leaves them where they
-                // are, to be moved at the next start
-                if (root.exists()) legacy.deleteRecursively() else legacy.renameTo(root)
+                // Dropped only once the new place has parsers of its own (an empty folder there is made way for); a
+                // move that fails leaves them where they are, to be moved at the next start
+                if (root.isDirectory && !root.list().isNullOrEmpty()) {
+                    legacy.deleteRecursively()
+                } else if (!root.exists() || root.delete()) {
+                    legacy.renameTo(root)
+                }
             }.onFailure { it.printStackTraceDebug() }
         }
 
