@@ -36,6 +36,9 @@ class AboutSettingsViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** What the look for newer parsers is doing: see [ParsersUpdater.progress]. */
+    val parsersProgress = parsersUpdater.progress
+
     /** Whether newer parsers were found and put in use, or what kept from finding out. */
     val onParsersChecked = MutableEventFlow<Result<Boolean>>()
 

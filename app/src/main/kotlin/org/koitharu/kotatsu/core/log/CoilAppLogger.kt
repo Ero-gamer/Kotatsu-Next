@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.core.log
 
+import coil3.request.NullRequestDataException
 import coil3.util.Logger
 
 /**
@@ -18,6 +19,8 @@ class CoilAppLogger(private val fallback: Logger? = null) : Logger {
         }
 
     override fun log(tag: String, level: Logger.Level, message: String?, throwable: Throwable?) {
+        // A view cleared of its image is a request without data: Coil reports it as an error, but it is not one
+        if (throwable is NullRequestDataException) return
         if (!AppLog.isRunning) {
             fallback?.log(tag, level, message, throwable)
             return
@@ -30,6 +33,12 @@ class CoilAppLogger(private val fallback: Logger? = null) : Logger {
             Logger.Level.Warn -> AppLog.WARN
             Logger.Level.Error -> AppLog.ERROR
         }
-        AppLog.log(priority, "img.load", if (tag.isEmpty()) message.orEmpty() else "$tag: ${message.orEmpty()}", throwable)
+        val text = if (tag.isEmpty()) message.orEmpty() else "$tag: ${message.orEmpty()}"
+        if (throwable != null && throwable.isExpectedFailure()) {
+            // The request log already holds the details of a network failure: no second stack trace for it here
+            AppLog.log(priority, "img.load", "$text (${throwable.briefDescription()})", null)
+        } else {
+            AppLog.log(priority, "img.load", text, throwable)
+        }
     }
 }

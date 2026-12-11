@@ -18,6 +18,15 @@ fun Uri.isZipUri() = scheme.let {
 
 fun Uri.isFileUri() = scheme == URI_SCHEME_FILE
 
+/**
+ * Whether [this] is the address of a page kept on the device (a file or an entry of a downloaded archive) rather than
+ * a path of some site. Such an address is never the parser's to resolve: it would be made into a url of the site.
+ */
+fun String.isOfflinePageUrl(): Boolean = startsWith("$URI_SCHEME_ZIP:") ||
+    startsWith("$URI_SCHEME_FILE:") ||
+    startsWith("$URI_SCHEME_LEGACY_CBZ:") ||
+    startsWith("$URI_SCHEME_LEGACY_ZIP:")
+
 fun Uri.isNetworkUri() = scheme.let {
     it == URI_SCHEME_HTTP || it == URI_SCHEME_HTTPS
 }

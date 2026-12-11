@@ -26,6 +26,9 @@ import co.touchlab.kermit.Severity
 import co.touchlab.kermit.chunked
 import co.touchlab.kermit.mutableLoggerConfigInit
 import com.davemorrissey.labs.subscaleview.SsivLog
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.koitharu.kotatsu.BuildConfig
 import java.io.File
 import java.io.IOException
@@ -58,6 +61,8 @@ object AppLog {
     const val KEY_FILE_MB = "log_file_mb"
     const val KEY_AUTO_PAUSE = "log_auto_pause"
     const val KEY_MUTED_TAGS = "log_muted_tags"
+    const val KEY_READER_SHORTCUT = "log_reader_shortcut"
+    const val KEY_BUBBLE = "log_bubble"
     const val MODE_NORMAL = "normal"
     const val MODE_FULL = "full"
 
@@ -107,6 +112,17 @@ object AppLog {
     val isRunning: Boolean
         get() = running
 
+    private val runningState = MutableStateFlow(false)
+
+    /** Whether the logger runs, as a flow: for what is shown only while it does (the floating bubble). */
+    val runningFlow: StateFlow<Boolean> = runningState.asStateFlow()
+
+    /** Whether the reader menu has a Logger button. */
+    fun isReaderShortcutEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_READER_SHORTCUT, false)
+
+    /** Whether the floating bubble is shown while the logger runs (it needs the reader shortcut to be on). */
+    fun isBubbleEnabled(context: Context): Boolean = isReaderShortcutEnabled(context) && prefs(context).getBoolean(KEY_BUBBLE, false)
+
     val isFullMode: Boolean
         get() = app?.let { prefs(it).getString(KEY_MODE, MODE_NORMAL) == MODE_FULL } == true
 
@@ -115,6 +131,7 @@ object AppLog {
     fun attach(application: Application) {
         if (app != null) return
         app = application
+        LogBubble.install(application)
         store = LogStore(File(application.filesDir, "logs"))
         val config = mutableLoggerConfigInit(emptyList<LogWriter>())
         config.minSeverity = Severity.Assert
@@ -135,6 +152,7 @@ object AppLog {
         config.logWriterList = writers
         prefs(application).registerOnSharedPreferenceChangeListener(prefListener)
         running = true
+        runningState.value = true
         SsivLog.sink = SsivLog.Sink { priority, tag, message, error -> log(priority, "ssiv", "$tag: $message", error) }
         applyConfig()
         installHooks(application)
@@ -160,6 +178,7 @@ object AppLog {
         if (!running) return
         i("applog", "=== logger paused ===")
         running = false
+        runningState.value = false
         minPriority = Int.MAX_VALUE
         SsivLog.sink = null
         mainHandler.removeCallbacks(autoPause)

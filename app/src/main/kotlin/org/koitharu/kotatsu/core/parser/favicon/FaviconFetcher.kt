@@ -20,11 +20,13 @@ import coil3.request.Options
 import coil3.size.pxOrElse
 import coil3.toAndroidUri
 import coil3.toBitmap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import okio.FileSystem
-import okio.IOException
 import okio.Path.Companion.toOkioPath
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException
@@ -42,6 +44,7 @@ import org.koitharu.kotatsu.local.data.LocalMangaRepository
 import org.koitharu.kotatsu.local.data.LocalStorageCache
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import coil3.Uri as CoilUri
@@ -89,19 +92,46 @@ class FaviconFetcher(
                 )
             }
         }
-        // A source whose icon could not be loaded a moment ago is not asked again on every list bind.
-        failedAt[repository.source.name]?.let { at ->
-            if (SystemClock.elapsedRealtime() - at < FAILURE_TTL_MS) throw NoSuchElementException("No favicons found")
+        // A source whose icon could not be loaded a moment ago is not asked again on every list bind
+        failedUntil[repository.source.name]?.let { until ->
+            if (SystemClock.elapsedRealtime() < until) throw NoSuchElementException("No favicons found")
         }
-        var favicons = repository.getFavicons()
+        // A list binds dozens of sources at once: only a few of them go to the network together
+        return networkPermits.withPermit {
+            // Asked again while waiting for a permit: whoever went first may have failed meanwhile
+            failedUntil[repository.source.name]?.let { until ->
+                if (SystemClock.elapsedRealtime() < until) throw NoSuchElementException("No favicons found")
+            }
+            fetchFromNetwork(repository, sizePx, cacheKey)
+        }
+    }
+
+    private suspend fun fetchFromNetwork(
+        repository: ParserMangaRepository,
+        sizePx: Int,
+        cacheKey: String,
+    ): FetchResult {
+        val name = repository.source.name
+        var favicons = try {
+            repository.getFavicons()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: CloudFlareProtectedException) {
+            remember(name, FAILURE_TTL_MS)
+            throw e
+        } catch (e: Exception) {
+            // A dead site or no connection: not asked again for a minute; a refusal (login, proxy, limit): five
+            remember(name, if (e is IOException) NETWORK_FAILURE_TTL_MS else FAILURE_TTL_MS)
+            throw e
+        }
         var lastError: Exception? = null
         while (favicons.isNotEmpty()) {
             currentCoroutineContext().ensureActive()
-            val icon = favicons.find(sizePx) ?: throwNSEE(lastError, repository.source.name)
+            val icon = favicons.find(sizePx) ?: throwNSEE(lastError, name)
             try {
                 val result = imageLoader.fetch(icon.url, options)
                 if (result != null) {
-                    failedAt.remove(repository.source.name)
+                    failedUntil.remove(name)
                     return if (options.diskCachePolicy.writeEnabled) {
                         writeToCache(cacheKey, result)
                     } else {
@@ -111,13 +141,18 @@ class FaviconFetcher(
                     favicons -= icon
                 }
             } catch (e: CloudFlareProtectedException) {
+                remember(name, FAILURE_TTL_MS)
                 throw e
-            } catch (e: IOException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // An IOException, or Coil's HttpException for a refused icon: the next icon is tried, and if none
+                // loads the source gets its cooldown
                 lastError = e
                 favicons -= icon
             }
         }
-        throwNSEE(lastError, repository.source.name)
+        throwNSEE(lastError, name)
     }
 
     private suspend fun fetchPluginIcon(repository: ExternalMangaRepository): FetchResult {
@@ -184,11 +219,23 @@ class FaviconFetcher(
 
         const val FALLBACK_SIZE = 9999 // largest icon
         const val FAILURE_TTL_MS = 5 * 60 * 1000L
+        const val NETWORK_FAILURE_TTL_MS = 60 * 1000L
+        const val NETWORK_PERMITS = 4
 
-        private val failedAt = ConcurrentHashMap<String, Long>()
+        private val networkPermits = Semaphore(NETWORK_PERMITS)
+
+        /** Sources whose icon failed, with the time they may be asked for again. */
+        private val failedUntil = ConcurrentHashMap<String, Long>()
+
+        private fun remember(source: String, ttl: Long) {
+            failedUntil[source] = SystemClock.elapsedRealtime() + ttl
+        }
 
         private fun throwNSEE(lastError: Exception?, source: String? = null): Nothing {
-            if (source != null) failedAt[source] = SystemClock.elapsedRealtime()
+            // A failure of the connection is not held against the source for as long as a refusal or no icon
+            if (source != null) {
+                remember(source, if (lastError is IOException) NETWORK_FAILURE_TTL_MS else FAILURE_TTL_MS)
+            }
             if (lastError != null) {
                 throw lastError
             } else {

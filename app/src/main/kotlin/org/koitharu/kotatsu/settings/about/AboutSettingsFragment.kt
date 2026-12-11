@@ -17,6 +17,7 @@ import org.koitharu.kotatsu.core.github.AppVersion
 import org.koitharu.kotatsu.core.github.VersionId
 import org.koitharu.kotatsu.core.github.isStable
 import org.koitharu.kotatsu.core.nav.router
+import org.koitharu.kotatsu.core.parser.bundle.ParsersUpdater
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.BasePreferenceFragment
 import org.koitharu.kotatsu.core.util.ext.getDisplayMessage
@@ -48,7 +49,8 @@ class AboutSettingsFragment : BasePreferenceFragment(R.string.about) {
                 findPreference<Preference>(KEY_PARSERS_VERSION)?.isEnabled = !isLoading
             }
         viewModel.onUpdateAvailable.observeEvent(viewLifecycleOwner, ::onUpdateAvailable)
-        viewModel.parsers.observe(viewLifecycleOwner, ::onParsersChanged)
+        combine(viewModel.parsers, viewModel.parsersProgress, ::Pair)
+            .observe(viewLifecycleOwner) { (info, progress) -> onParsersChanged(info, progress) }
         viewModel.onParsersChecked.observeEvent(viewLifecycleOwner, ::onParsersChecked)
     }
 
@@ -107,8 +109,17 @@ class AboutSettingsFragment : BasePreferenceFragment(R.string.about) {
         }
     }
 
-    private fun onParsersChanged(info: AboutSettingsViewModel.ParsersInfo?) {
+    private fun onParsersChanged(info: AboutSettingsViewModel.ParsersInfo?, progress: Int) {
         val preference = findPreference<Preference>(KEY_PARSERS_VERSION) ?: return
+        // A look for newer parsers that is under way is shown where it was asked for: it takes a while, and silently
+        if (progress == ParsersUpdater.PROGRESS_CHECKING) {
+            preference.summary = getString(R.string.sources_checking)
+            return
+        }
+        if (progress >= 0) {
+            preference.summary = getString(R.string.sources_downloading, progress)
+            return
+        }
         if (info == null) {
             preference.summary = null
             return

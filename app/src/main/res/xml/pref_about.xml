@@ -32,15 +32,6 @@
 		android:title="@string/changelog" />
 
 	<Preference
-		android:fragment="org.koitharu.kotatsu.settings.LoggerSettingsFragment"
-		android:icon="@drawable/ic_script"
-		android:key="logger"
-		android:persistent="false"
-		android:summary="@string/logger_summary"
-		android:title="@string/logger"
-		app:allowDividerAbove="true" />
-
-	<Preference
 		android:icon="@drawable/ic_book_page"
 		android:key="about_help"
 		android:persistent="false"

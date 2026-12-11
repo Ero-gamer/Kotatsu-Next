@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.details.ui.pager.pages
 
+import android.os.SystemClock
 import androidx.core.net.toUri
 import coil3.ImageLoader
 import coil3.decode.DataSource
@@ -20,6 +21,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Response
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
+import org.jsoup.HttpStatusException
 import org.koitharu.kotatsu.core.image.ImageFormatProbe
 import org.koitharu.kotatsu.core.image.PageFormatRegistry
 import org.koitharu.kotatsu.core.network.MangaHttpClient
@@ -39,10 +41,29 @@ import org.koitharu.kotatsu.parsers.util.requireBody
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.reader.domain.PageLoader
 import java.io.File
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.ZipFile
 import javax.inject.Inject
 
 private const val THUMBNAIL_PERMITS = 4
+private const val GONE_MEMO_MS = 30_000L
+private const val GONE_MEMO_LIMIT = 256
+private val GONE_STATUSES = setOf(403, 404, 410)
+
+/** A page image url that was refused (an expired signed url), and until when it is not asked for again. */
+private class Gone(val url: String, val until: Long)
+
+private val gone = ConcurrentHashMap<Long, Gone>()
+
+private fun rememberGone(pageId: Long, url: String) {
+    val now = SystemClock.elapsedRealtime()
+    if (gone.size >= GONE_MEMO_LIMIT) {
+        gone.values.removeAll { it.until <= now }
+        if (gone.size >= GONE_MEMO_LIMIT) return // all still fresh: not worth remembering more
+    }
+    gone[pageId] = Gone(url, now + GONE_MEMO_MS)
+}
 
 class MangaPageFetcher(
     private val okHttpClient: OkHttpClient,
@@ -57,12 +78,16 @@ class MangaPageFetcher(
     override suspend fun fetch(): FetchResult? = gate.withPermit { fetchImpl() }
 
     private suspend fun fetchImpl(): FetchResult? {
-        if (!page.preview.isNullOrEmpty()) {
+        val preview = page.preview
+        if (!preview.isNullOrEmpty() && !isGone(page.id.inv(), preview)) {
             runCatchingCancellable {
-                imageLoader.fetch(checkNotNull(page.preview), options)
+                imageLoader.fetch(preview, options)
             }.onSuccess {
                 noteCachedFormat()
                 return it
+            }.onFailure { e ->
+                // Under its own key: the page url that is asked for next must not make this one forgotten
+                if (e is HttpException && e.response.code in GONE_STATUSES) rememberGone(page.id.inv(), preview)
             }
         }
         val repo = mangaRepositoryFactory.create(page.source)
@@ -85,12 +110,34 @@ class MangaPageFetcher(
         imageLoader.fetch(pageUrl, options)
     }
 
+    private fun isGone(key: Long, url: String): Boolean = gone[key]?.let { it.url == url && SystemClock.elapsedRealtime() < it.until } == true
+
     private suspend fun fetchPage(pageUrl: String): FetchResult {
+        // The preview can be the very url the page is at: refused as the preview a moment ago, refused as the page too
+        if (isGone(page.id.inv(), pageUrl)) throw IOException("The image url was refused a moment ago")
+        gone[page.id]?.let { entry ->
+            // Every view of the page asks for it: a url that was just refused is not tried again by each of them.
+            // A different url (the parser handed out a fresh one) is a new request.
+            if (entry.url == pageUrl && SystemClock.elapsedRealtime() < entry.until) {
+                throw IOException("The image url was refused a moment ago")
+            }
+            gone.remove(page.id, entry)
+        }
         val request = PageLoader.createPageRequest(pageUrl, page.source)
-        return imageProxyInterceptor.interceptPageRequest(request, okHttpClient).use { response ->
+        val raw = try {
+            imageProxyInterceptor.interceptPageRequest(request, okHttpClient)
+        } catch (e: HttpStatusException) {
+            // The default path throws for an HTTP error instead of handing the response back
+            if (e.statusCode in GONE_STATUSES) rememberGone(page.id, pageUrl)
+            throw e
+        }
+        return raw.use { response ->
             if (!response.isSuccessful) {
+                if (response.code in GONE_STATUSES) rememberGone(page.id, pageUrl)
                 throw HttpException(response.toNetworkResponse())
             }
+            // Only a refusal of this very url is forgotten: a request for another one may be failing at the same time
+            gone[page.id]?.takeIf { it.url == pageUrl }?.let { gone.remove(page.id, it) }
             val mimeType = response.mimeType?.toMimeTypeOrNull()
             val file = response.requireBody().use {
                 pagesCache.set(pageUrl, it.source(), mimeType)
