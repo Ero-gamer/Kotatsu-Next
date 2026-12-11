@@ -105,6 +105,7 @@ internal object LogBubble : Application.ActivityLifecycleCallbacks {
             elevation = activity.dp(ELEVATION_DP).toFloat()
             contentDescription = activity.getString(R.string.logger)
             isClickable = true
+            isFocusable = true
             setOnClickListener { activity.startActivity(Intent(activity, LogViewerActivity::class.java)) }
             setOnTouchListener(DragListener())
         }
@@ -171,19 +172,19 @@ internal object LogBubble : Application.ActivityLifecycleCallbacks {
                     return true
                 }
 
-                MotionEvent.ACTION_UP -> {
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.parent.requestDisallowInterceptTouchEvent(false)
                     if (dragging) {
                         val maxX = (parent.width - v.width).coerceAtLeast(1).toFloat()
                         val maxY = (parent.height - v.height).coerceAtLeast(1).toFloat()
                         fractionX = (v.translationX / maxX).coerceIn(0f, 1f)
                         fractionY = (v.translationY / maxY).coerceIn(0f, 1f)
-                    } else {
+                    } else if (event.actionMasked == MotionEvent.ACTION_UP) {
                         v.performClick()
                     }
+                    dragging = false
                     return true
                 }
-
-                MotionEvent.ACTION_CANCEL -> return true
             }
             return false
         }
