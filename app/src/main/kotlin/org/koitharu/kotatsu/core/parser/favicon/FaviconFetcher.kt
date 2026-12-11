@@ -27,7 +27,6 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import okio.FileSystem
-import okio.IOException
 import okio.Path.Companion.toOkioPath
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException
@@ -143,7 +142,11 @@ class FaviconFetcher(
             } catch (e: CloudFlareProtectedException) {
                 remember(name, FAILURE_TTL_MS)
                 throw e
-            } catch (e: IOException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // An IOException, or Coil's HttpException for a refused icon: the next icon is tried, and if none
+                // loads the source gets its cooldown
                 lastError = e
                 favicons -= icon
             }
