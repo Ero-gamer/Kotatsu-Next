@@ -6,6 +6,7 @@ import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.log.briefDescription
 import org.koitharu.kotatsu.core.log.isExpectedFailure
 import java.io.IOException
+import java.io.InterruptedIOException
 
 /**
  * Feeds the in-app logger with one line per finished request (after retries). Does nothing, apart from one volatile
@@ -34,8 +35,9 @@ class HttpLogInterceptor : Interceptor {
             }
             return response
         } catch (e: IOException) {
-            // Given up on by whoever asked (a screen left, a list scrolled past): not a failure of the request
-            if (chain.call().isCanceled()) throw e
+            // Given up on by whoever asked (a screen left, a list scrolled past): not a failure of the request.
+            // A call deadline cancels the call too, but surfaces as a timeout: that one stays in the log.
+            if (chain.call().isCanceled() && e !is InterruptedIOException) throw e
             val ms = (System.nanoTime() - start) / NANOS_IN_MS
             if (e.isExpectedFailure()) {
                 AppLog.w(TAG, "${request.method} ${request.url} FAILED ${ms}ms: ${e.briefDescription()}")

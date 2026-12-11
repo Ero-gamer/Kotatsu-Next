@@ -85,7 +85,11 @@ internal object LogBubble : Application.ActivityLifecycleCallbacks {
     @SuppressLint("RtlHardcoded") // positioned by physical translation, so anchored to the physical left
     private fun attach(activity: Activity) {
         val content = contentOf(activity) ?: return
-        if (content.findViewById<View>(R.id.log_bubble) != null) return
+        content.findViewById<View>(R.id.log_bubble)?.let {
+            // Dragged on another screen since this one was left: follow the shared position
+            place(it)
+            return
+        }
         val size = activity.dp(SIZE_DP)
         val padding = activity.dp(PADDING_DP)
         val bubble = ImageView(activity).apply {
@@ -107,7 +111,18 @@ internal object LogBubble : Application.ActivityLifecycleCallbacks {
         content.addView(bubble, FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.LEFT))
         bubble.post { place(bubble) }
         // The room changes with the window (rotation, split screen): the bubble keeps its share of it
-        bubble.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place(bubble) }
+        val onParentLayout = View.OnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
+            if (r - l != oldR - oldL || b - t != oldB - oldT) place(bubble)
+        }
+        content.addOnLayoutChangeListener(onParentLayout)
+        bubble.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = Unit
+
+            override fun onViewDetachedFromWindow(v: View) {
+                content.removeOnLayoutChangeListener(onParentLayout)
+                v.removeOnAttachStateChangeListener(this)
+            }
+        })
     }
 
     private fun place(bubble: View) {
