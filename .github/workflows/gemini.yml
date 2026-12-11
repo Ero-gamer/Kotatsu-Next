@@ -37,5 +37,5 @@ jobs:
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: gemini-3.8-flash # Optional, default is `gemini-3.8-flash`
+          GEMINI_MODEL: gemini-4-hydrogen # Optional, default is `gemini-3.8-flash`
           EXCLUDE: "*.md,*.txt,package-lock.json,*.yml,*.yaml"
