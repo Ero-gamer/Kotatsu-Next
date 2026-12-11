@@ -113,6 +113,8 @@ class MangaPageFetcher(
     private fun isGone(key: Long, url: String): Boolean = gone[key]?.let { it.url == url && SystemClock.elapsedRealtime() < it.until } == true
 
     private suspend fun fetchPage(pageUrl: String): FetchResult {
+        // The preview can be the very url the page is at: refused as the preview a moment ago, refused as the page too
+        if (isGone(page.id.inv(), pageUrl)) throw IOException("The image url was refused a moment ago")
         gone[page.id]?.let { entry ->
             // Every view of the page asks for it: a url that was just refused is not tried again by each of them.
             // A different url (the parser handed out a fresh one) is a new request.
