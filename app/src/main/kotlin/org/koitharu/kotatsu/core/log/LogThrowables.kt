@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.core.log
 
+import coil3.network.HttpException
 import org.jsoup.HttpStatusException
 import org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException
 import java.io.InterruptedIOException
@@ -24,7 +25,7 @@ internal fun Throwable.isExpectedFailure(): Boolean {
             current is InterruptedIOException ||
             current is HttpStatusException ||
             current is CloudFlareProtectedException ||
-            current.javaClass.name == "coil3.network.HttpException" ||
+            current is HttpException ||
             (current is NoSuchElementException && current.message == "No favicons found")
         ) {
             return true
