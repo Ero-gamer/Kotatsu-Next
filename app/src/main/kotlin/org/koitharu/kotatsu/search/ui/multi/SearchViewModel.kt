@@ -364,9 +364,7 @@ class SearchViewModel @Inject constructor(
 
     private fun MangaSource.priority(): Int {
         var res = 0
-        if (this is ParserMangaSource) {
-            if (locale.toLocale() == Locale.getDefault()) res += 2
-        }
+        if (this is ParserMangaSource && locale.toLocale() == Locale.getDefault()) res += 2
         return res
     }
 
