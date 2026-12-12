@@ -81,7 +81,9 @@ class SearchActivity :
             decoration = selectionDecoration,
             registryOwner = this,
             callback = this,
-        )
+        ).also { controller ->
+            controller.orderedIdsProvider = { viewModel.getOrderedIds() }
+        }
         val adapter = SearchAdapter(
             listener = this,
             itemClickListener = itemClickListener,

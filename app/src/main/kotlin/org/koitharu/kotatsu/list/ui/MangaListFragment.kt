@@ -113,7 +113,11 @@ abstract class MangaListFragment :
             decoration = MangaSelectionDecoration(binding.root.context),
             registryOwner = this,
             callback = this,
-        )
+        ).also { controller ->
+            controller.orderedIdsProvider = {
+                listAdapter?.items?.mapNotNull { (it as? MangaListModel)?.id }.orEmpty()
+            }
+        }
         paginationListener = PaginationScrollListener(4, this)
         with(binding.recyclerView) {
             setHasFixedSize(true)
@@ -322,14 +326,6 @@ abstract class MangaListFragment :
 
     override fun onActionItemClicked(controller: ListSelectionController, mode: ActionMode?, item: MenuItem): Boolean {
         return when (item.itemId) {
-            R.id.action_select_all -> {
-                val ids = listAdapter?.items?.mapNotNull {
-                    (it as? MangaListModel)?.id
-                } ?: return false
-                selectionController?.addAll(ids)
-                true
-            }
-
             R.id.action_share -> {
                 ShareHelper(requireContext()).shareMangaLinks(selectedItems)
                 mode?.finish()

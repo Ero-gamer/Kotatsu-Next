@@ -5,6 +5,7 @@
 
 	<Preference
 		android:icon="@drawable/ic_manga_source"
+		android:fragment="org.koitharu.kotatsu.settings.sources.similar.SimilarSourcesFragment"
 		android:key="similar_sources"
 		android:persistent="false"
 		android:summary="@string/similar_sources_default"

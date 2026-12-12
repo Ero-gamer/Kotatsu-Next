@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryOwner
 import kotlinx.coroutines.Dispatchers
+import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.ui.list.decor.AbstractSelectionItemDecoration
 import org.koitharu.kotatsu.core.util.ext.toLongArray
 import org.koitharu.kotatsu.core.util.ext.toSet
@@ -37,6 +38,14 @@ class ListSelectionController(
     private var focusedItemId: LongSet? = null
 
     var useActionMode: Boolean = true
+
+    /**
+     * All selectable ids in display order. When set, the controller offers "select all" and "select range"
+     * and a long press on an item while selecting picks everything between it and the last picked item.
+     */
+    var orderedIdsProvider: (() -> List<Long>)? = null
+
+    private var anchorId: Long? = null
 
     val count: Int
         get() = if (focusedItemId != null) 1 else decoration.checkedItemsCount
@@ -64,6 +73,48 @@ class ListSelectionController(
         if (focusedItemId == null) notifySelectionChanged()
     }
 
+    /** Selects every visible entry. */
+    fun selectAll(): Boolean {
+        val ids = orderedIdsProvider?.invoke().orEmpty()
+        if (ids.isEmpty()) return false
+        addAll(ids)
+        return true
+    }
+
+    /** Selects all entries between the first and the last selected one. */
+    fun selectRange(): Boolean {
+        val ids = orderedIdsProvider?.invoke() ?: return false
+        val checked = decoration.checkedItemsIds
+        val first = ids.indexOfFirst { it in checked }
+        val last = ids.indexOfLast { it in checked }
+        if (first < 0 || last <= first) return false
+        decoration.checkAll(ids.subList(first, last + 1))
+        notifySelectionChanged()
+        return true
+    }
+
+    private fun hasGap(ids: List<Long>): Boolean {
+        val checked = decoration.checkedItemsIds
+        val first = ids.indexOfFirst { it in checked }
+        val last = ids.indexOfLast { it in checked }
+        if (first < 0 || last <= first) return false
+        for (i in first..last) {
+            if (ids[i] !in checked) return true
+        }
+        return false
+    }
+
+    private fun selectBetween(from: Long, to: Long): Boolean {
+        val ids = orderedIdsProvider?.invoke() ?: return false
+        val a = ids.indexOf(from)
+        val b = ids.indexOf(to)
+        if (a < 0 || b < 0) return false
+        decoration.checkAll(ids.subList(minOf(a, b), maxOf(a, b) + 1))
+        anchorId = to
+        notifySelectionChanged()
+        return true
+    }
+
     fun addAll(ids: Collection<Long>) {
         if (ids.isEmpty()) {
             return
@@ -87,6 +138,7 @@ class ListSelectionController(
     fun onItemClick(id: Long): Boolean {
         if (decoration.checkedItemsCount != 0) {
             decoration.toggleItemChecked(id)
+            if (id in decoration.checkedItemsIds) anchorId = id
             if (decoration.checkedItemsCount == 0) {
                 actionMode?.finish()
             } else {
@@ -99,7 +151,12 @@ class ListSelectionController(
     }
 
     fun onItemLongClick(view: View, id: Long): Boolean = if (useActionMode) {
-        startSelection(id)
+        val anchor = anchorId
+        if (anchor != null && decoration.checkedItemsCount != 0 && anchor != id && selectBetween(anchor, id)) {
+            true
+        } else {
+            startSelection(id)
+        }
     } else {
         onItemContextClick(view, id)
     }
@@ -109,6 +166,10 @@ class ListSelectionController(
         val menu = PopupMenu(view.context, view)
         callback.onCreateActionMode(this, menu.menuInflater, menu.menu)
         callback.onPrepareActionMode(this, null, menu.menu)
+        if (orderedIdsProvider != null) {
+            menu.menu.findItem(R.id.action_select_all)?.isVisible = false
+            menu.menu.findItem(R.id.action_select_range)?.isVisible = false
+        }
         menu.setForceShowIcon(true)
         if (menu.menu.hasVisibleItems()) {
             menu.setOnMenuItemClickListener { menuItem ->
@@ -126,19 +187,33 @@ class ListSelectionController(
     }
 
     fun startSelection(id: Long): Boolean = startActionMode()?.also {
+        anchorId = id
         decoration.setItemIsChecked(id, true)
         notifySelectionChanged()
     } != null
 
     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean = callback.onCreateActionMode(this, mode.menuInflater, menu)
 
-    override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = callback.onPrepareActionMode(this, mode, menu)
+    override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
+        val result = callback.onPrepareActionMode(this, mode, menu)
+        val ids = orderedIdsProvider?.invoke()
+        if (ids != null) {
+            menu.findItem(R.id.action_select_all)?.isVisible = decoration.checkedItemsCount < ids.size
+            menu.findItem(R.id.action_select_range)?.isVisible = hasGap(ids)
+        }
+        return result
+    }
 
-    override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean = callback.onActionItemClicked(this, mode, item)
+    override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean = when {
+        orderedIdsProvider != null && item.itemId == R.id.action_select_all -> selectAll()
+        orderedIdsProvider != null && item.itemId == R.id.action_select_range -> selectRange()
+        else -> callback.onActionItemClicked(this, mode, item)
+    }
 
     override fun onDestroyActionMode(mode: ActionMode) {
         callback.onDestroyActionMode(this, mode)
         clear()
+        anchorId = null
         actionMode = null
     }
 

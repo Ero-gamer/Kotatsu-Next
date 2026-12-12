@@ -287,10 +287,10 @@ constructor(
             )
         }
 
-    /** Names of the sources "Find similar" searches; empty means the usual search scope. */
-    var similarSources: Set<String>
-        get() = prefs.getStringSet(KEY_SIMILAR_SOURCES, null).orEmpty()
-        set(value) = prefs.edit { putStringSet(KEY_SIMILAR_SOURCES, value) }
+    /** Names of the enabled sources left out of "Find similar"; empty means all enabled sources are searched. */
+    var similarExcludedSources: Set<String>
+        get() = prefs.getStringSet(KEY_SIMILAR_EXCLUDED, null).orEmpty()
+        set(value) = prefs.edit { putStringSet(KEY_SIMILAR_EXCLUDED, value) }
 
     var isSimilarHideEmpty: Boolean
         get() = prefs.getBoolean(KEY_SIMILAR_HIDE_EMPTY, false)
@@ -1373,6 +1373,7 @@ constructor(
         const val KEY_TUNE_WT_POOL = "reader_tune_wt_pool"
         const val KEY_TUNE_NEXT_CHAPTER = "reader_tune_next_chapter"
         const val KEY_SIMILAR_SOURCES = "similar_sources"
+        const val KEY_SIMILAR_EXCLUDED = "similar_excluded_sources"
         const val KEY_SIMILAR_HIDE_EMPTY = "similar_hide_empty"
         const val KEY_EINK_FLASH = "eink_flash"
         const val KEY_EINK_FLASH_DURATION = "eink_flash_duration"

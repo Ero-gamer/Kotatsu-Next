@@ -21,4 +21,16 @@
 		android:title="@string/save"
 		app:showAsAction="ifRoom|withText" />
 
+	<item
+		android:id="@+id/action_select_range"
+		android:icon="@drawable/ic_select_range"
+		android:title="@string/select_range"
+		app:showAsAction="never" />
+
+	<item
+		android:id="@+id/action_select_all"
+		android:icon="?actionModeSelectAllDrawable"
+		android:title="@android:string/selectAll"
+		app:showAsAction="never" />
+
 </menu>
