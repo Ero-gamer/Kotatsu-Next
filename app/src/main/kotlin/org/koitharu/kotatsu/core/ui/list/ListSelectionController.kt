@@ -24,6 +24,7 @@ import org.koitharu.kotatsu.core.util.ext.toSet
 import kotlin.coroutines.EmptyCoroutineContext
 
 private const val KEY_SELECTION = "selection"
+private const val KEY_ANCHOR = "anchor"
 private const val PROVIDER_NAME = "selection_decoration"
 
 class ListSelectionController(
@@ -129,9 +130,10 @@ class ListSelectionController(
     }
 
     override fun saveState(): Bundle {
-        val bundle = Bundle(1)
+        val bundle = Bundle(2)
         // Not the temporary context-popup focus: after recreation it would start a selection with no popup
         bundle.putLongArray(KEY_SELECTION, decoration.checkedItemsIds.toLongArray())
+        anchorId?.let { bundle.putLong(KEY_ANCHOR, it) }
         return bundle
     }
 
@@ -234,11 +236,17 @@ class ListSelectionController(
         }
     }
 
-    private fun restoreState(ids: Collection<Long>) {
+    /** Call when the list behind [orderedIdsProvider] changed: "select all" / "select range" depend on it. */
+    fun onOrderedIdsChanged() {
+        if (orderedIdsProvider != null) actionMode?.invalidate()
+    }
+
+    private fun restoreState(ids: Collection<Long>, anchor: Long?) {
         if (ids.isEmpty() || decoration.checkedItemsCount != 0) {
             return
         }
         decoration.checkAll(ids)
+        anchorId = anchor?.takeIf { it in ids }
         startActionMode()
         notifySelectionChanged()
     }
@@ -271,7 +279,10 @@ class ListSelectionController(
                     Dispatchers.Main.dispatch(EmptyCoroutineContext) {
                         // == Handler.post
                         if (source.lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) {
-                            restoreState(state.getLongArray(KEY_SELECTION)?.toList().orEmpty())
+                            restoreState(
+                                state.getLongArray(KEY_SELECTION)?.toList().orEmpty(),
+                                if (state.containsKey(KEY_ANCHOR)) state.getLong(KEY_ANCHOR) else null,
+                            )
                         }
                     }
                 }

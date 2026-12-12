@@ -100,6 +100,7 @@ class SearchActivity :
         addMenuProvider(SearchMenuProvider(this, viewModel))
 
         viewModel.list.observe(this, adapter)
+        viewModel.list.observe(this) { selectionController.onOrderedIdsChanged() }
         viewModel.onError.observeEvent(this, SnackbarErrorObserver(viewBinding.recyclerView, null))
     }
 

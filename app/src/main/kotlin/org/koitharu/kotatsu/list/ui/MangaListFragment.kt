@@ -225,6 +225,7 @@ abstract class MangaListFragment :
                 if (item is MangaListModel) ids.add(item.id)
             }
             if (ids.isNotEmpty() || list.any { it is EmptyState }) controller.retainAll(ids)
+            controller.onOrderedIdsChanged()
         }
         viewBinding?.recyclerView?.let {
             paginationListener?.postInvalidate(it)

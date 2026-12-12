@@ -80,12 +80,12 @@ class SimilarSourcesFragment :
 
     override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
         val barsInsets = insets.systemBarsInsets
-        val isTablet = !resources.getBoolean(R.bool.is_tablet)
+        val isPhone = !resources.getBoolean(R.bool.is_tablet)
         val isMaster = container?.id == R.id.container_master
         v.setPaddingRelative(
-            if (isTablet && !isMaster) 0 else barsInsets.start(v),
+            if (isPhone && !isMaster) 0 else barsInsets.start(v),
             0,
-            if (isTablet && isMaster) 0 else barsInsets.end(v),
+            if (isPhone && isMaster) 0 else barsInsets.end(v),
             barsInsets.bottom,
         )
         return insets.consumeAllSystemBarsInsets()
