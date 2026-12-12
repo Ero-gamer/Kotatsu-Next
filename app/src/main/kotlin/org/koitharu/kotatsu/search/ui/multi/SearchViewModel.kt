@@ -8,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -92,12 +93,13 @@ class SearchViewModel @Inject constructor(
 
     @OptIn(FlowPreview::class)
     val list: StateFlow<List<ListModel>> = combine(
-        // many sources answer in a burst: merge those updates into one redraw (the first one goes at once)
-        results.debounce { if (it.size <= 1) 0L else RESULTS_DEBOUNCE },
-        isLoading.dropWhile { !it },
+        // many sources answer in a burst: merge those updates into one redraw. Results and the loading flag are
+        // debounced together, so the end of loading is never drawn before the last results (it goes at once).
+        combine(results, isLoading.dropWhile { !it }) { list, loading -> list to loading }
+            .debounce { (list, loading) -> if (!loading || list.size <= 1) 0L else RESULTS_DEBOUNCE },
         includeDisabledSources,
         hideEmpty,
-    ) { list, loading, includeDisabled, hideEmptyVal ->
+    ) { (list, loading), includeDisabled, hideEmptyVal ->
         val filteredList = if (hideEmptyVal) {
             list.filter { it.list.isNotEmpty() }
         } else {
@@ -218,11 +220,18 @@ class SearchViewModel @Inject constructor(
 
     private suspend fun searchSource(source: MangaSource): SearchResultsListModel? = runCatchingCancellable {
         val searchHelper = searchHelperFactory.create(source)
-        // a hung source must not hold one of the parallel slots forever (the rest of the queue would never start)
-        // the helper itself may return null (unsupported filter / nothing found): box it so only a timeout is null here
-        val answer = withTimeoutOrNull(SOURCE_TIMEOUT) { listOf(searchHelper(query, kind)) }
-            ?: throw SocketTimeoutException("Source ${source.name} did not answer in ${SOURCE_TIMEOUT / 1000}s")
-        answer.single()
+        // A hung source must not hold one of the parallel slots forever (the rest of the queue would never start).
+        // The request runs detached: a stalled body read is blocking and cannot be cancelled in place, so the slot
+        // is freed at the deadline and the request is left to end on its own (network timeout) in the background.
+        val request = viewModelScope.async(Dispatchers.IO) { searchHelper(query, kind) }
+        try {
+            // the helper itself may return null (unsupported filter / nothing found): box it, only a timeout is null
+            val answer = withTimeoutOrNull(SOURCE_TIMEOUT) { listOf(request.await()) }
+                ?: throw SocketTimeoutException("Source ${source.name} did not answer in ${SOURCE_TIMEOUT / 1000}s")
+            answer.single()
+        } finally {
+            if (!request.isCompleted) request.cancel()
+        }
     }.fold(
         onSuccess = { result ->
             if (result == null || result.manga.isEmpty()) {
