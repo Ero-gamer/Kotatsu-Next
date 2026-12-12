@@ -217,8 +217,6 @@
     <string name="reverse">ย้อนกลับ</string>
     <string name="tracker_warning">บางอุปกรณ์มีการทำงานของระบบที่แตกต่างกัน ซึ่งอาจทำให้งานในเบื้องหลังเสียหายได้</string>
     <string name="read_more">อ่านเพิ่มเติม</string>
-    <string name="about_app_translation_summary">แปลแอปพลิเคชันนี้</string>
-    <string name="about_app_translation">การแปล</string>
     <string name="auth_complete">ได้รับอนุญาต</string>
     <string name="default_mode">โหมดเริ่มต้น</string>
     <string name="new_sources_text">มีแหล่งมังงะใหม่ให้เลือก</string>
@@ -413,8 +411,6 @@
     <string name="popular_in_week">เป็นที่นิยมสัปดาห์นี้</string>
     <string name="added_long_ago">เพิ่มมานานแล้ว</string>
     <string name="recently_added">เพิ่มล่าสุด</string>
-    <string name="telegram_group">กลุ่ม Discord</string>
-    <string name="user_manual">คู่มือการใช้งาน</string>
     <string name="source_code">ซอร์สโค้ด</string>
     <string name="theme_name_dynamic">ไดนามิกส์</string>
     <string name="show_suspicious_content">แสดงเนื้อหาที่น่าสงสัย</string>

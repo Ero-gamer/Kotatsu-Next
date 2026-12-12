@@ -176,8 +176,6 @@
     <string name="read_more">Подробнее</string>
     <string name="queued">В очереди</string>
     <string name="chapter_is_missing">Глава отсутствует</string>
-    <string name="about_app_translation_summary">Помочь с переводом приложения</string>
-    <string name="about_app_translation">Перевод</string>
     <string name="auth_complete">Авторизация выполнена</string>
     <string name="auth_not_supported_by">Вход в %s не поддерживается</string>
     <string name="text_clear_cookies_prompt">Вы выйдете из всех источников</string>
@@ -720,8 +718,6 @@
     <string name="content_type_game_cg">Игровая CG</string>
     <string name="debug">Отладка</string>
     <string name="source_code">Исходный код</string>
-    <string name="user_manual">Руководство пользователя</string>
-    <string name="telegram_group">Группа в Discord</string>
     <string name="error_image_format">Неподдерживаемый формат изображения: %s</string>
     <string name="genre">Жанр</string>
     <string name="save_manga">Сохранить мангу</string>
@@ -839,17 +835,6 @@
     <string name="main_screen_fab">Показать плавающую кнопку «Продолжить»</string>
     <string name="main_screen_fab_summary">Позволяет продолжить чтение одним кликом. Эта кнопка не отображается в режиме инкогнито или при пустой истории</string>
     <string name="error_corrupted_zip">Повреждённый ZIP-архив (%s)</string>
-    <string name="discord_rpc">Discord Rich Presence</string>
-    <string name="discord_token">Токен Discord</string>
-    <string name="discord_token_summary">Введите свой токен Discord, чтобы включить Rich Presence</string>
-    <string name="discord_token_description">Введите свой токен Discord или нажмите %s, чтобы получить его через браузер</string>
-    <string name="discord_token_hint">Вставьте свой токен Discord сюда</string>
-    <string name="discord_rpc_summary">Покажите свой статус чтения в Discord</string>
-    <string name="obtain">Получить</string>
-    <string name="discord_rpc_description">Чтение манги в Kotatsu — приложение для чтения манги</string>
-    <string name="reading_s">Чтение %s</string>
-    <string name="read_on_s">Читать дальше %s</string>
-    <string name="rpc_skip_nsfw_summary">Не использовать RPC для контента для взрослых</string>
     <string name="invalid_token">Недействительный токен: %s</string>
     <string name="show_floating_control_button">Показать плавающую кнопку управления</string>
     <string name="unavailable">Недоступно</string>

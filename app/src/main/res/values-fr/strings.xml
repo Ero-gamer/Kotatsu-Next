@@ -176,8 +176,6 @@
     <string name="local_storage">Stockage local</string>
     <string name="chapter_is_missing">Le chapitre est manquant</string>
     <string name="queued">En file d\'attente</string>
-    <string name="about_app_translation">Traduction</string>
-    <string name="about_app_translation_summary">Traduire cette application</string>
     <string name="genres">Genres</string>
     <string name="text_clear_cookies_prompt">Vous serez déconnecté de toutes les sources</string>
     <string name="auth_not_supported_by">La connexion sur %s n\'est pas prise en charge</string>
@@ -696,8 +694,6 @@
     <string name="scrobbler_auth_intro">Connectez-vous pour configurer l\'intégration avec %s. Ceci vous permettra de suivre vos progrès de lecture de manga et l\'état</string>
     <string name="unstable_feature_summary">Cette fonction est expérimentale. Assurez-vous d\'avoir une sauvegarde pour éviter la perte de données</string>
     <string name="source_code">Code source</string>
-    <string name="user_manual">Manuel d\'utilisation</string>
-    <string name="telegram_group">Groupe Discord</string>
     <string name="portrait">Portrait</string>
     <string name="landscape">Paysage</string>
     <string name="crop_pages">Recadrer les pages</string>
@@ -857,17 +853,6 @@
     <string name="main_screen_fab">Afficher le bouton flottant Continuer</string>
     <string name="main_screen_fab_summary">Permet de continuer la lecture en un clic. Ce bouton n’apparaîtra pas en mode navigation privée ou lorsque l’historique est vide</string>
     <string name="error_corrupted_zip">Archive ZIP corrompue (%s)</string>
-    <string name="discord_rpc">Présence enrichie Discord</string>
-    <string name="discord_token">Jeton Discord</string>
-    <string name="discord_token_summary">Entre ton jeton Discord pour activer la présence enrichie</string>
-    <string name="discord_token_description">Entre ton jeton Discord ou clique sur %s pour l’obtenir via le navigateur</string>
-    <string name="discord_token_hint">Colle ton jeton Discord ici</string>
-    <string name="discord_rpc_summary">Affiche ton statut de lecture sur Discord</string>
-    <string name="obtain">Obtenir</string>
-    <string name="discord_rpc_description">Lecture de manga sur Kotatsu – une application de lecture de manga</string>
-    <string name="reading_s">Lecture de %s</string>
-    <string name="read_on_s">Lire sur %s</string>
-    <string name="rpc_skip_nsfw_summary">Ne pas utiliser la présence enrichie pour du contenu adulte</string>
     <string name="invalid_token">Jeton invalide : %s</string>
     <string name="show_floating_control_button">Afficher le bouton de commande flottant</string>
     <string name="unavailable">Non disponible</string>

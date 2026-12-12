@@ -168,7 +168,6 @@
     <string name="data_restored_success">Na-restore ang lahat ng data</string>
     <string name="data_restored_with_errors">Ang data ay na-restore, ngunit may mga error</string>
     <string name="reader_mode_hint">Ang napiling konpigurasyon ay maaalala para sa manga na ito</string>
-    <string name="about_app_translation_summary">Isalin ang app na ito</string>
     <string name="auth_complete">Awtorisado na</string>
     <string name="captcha_required">Kinakailangan ang CAPTCHA</string>
     <string name="text_clear_updates_feed_prompt">Linisin nang permanente ang lahat ng update history?</string>
@@ -178,7 +177,6 @@
     <string name="text_clear_cookies_prompt">Mala-log out ka mula sa lahat ng source</string>
     <string name="state_finished">Tapos na</string>
     <string name="text_clear_search_history_prompt">Alisin ang lahat ng kamakailang query sa paghahanap nang permanente\?</string>
-    <string name="about_app_translation">Pagsasalin</string>
     <string name="screenshots_block_nsfw">I-block sa NSFW</string>
     <string name="suggestions_summary">Magmungkahi ng manga batay sa iyong mga kagustuhan</string>
     <string name="suggestions_info">Ang lahat ng data ay lokal lamang na sinusuri sa device na ito at hindi kailanman ipinadala kahit saan.</string>
@@ -708,8 +706,6 @@
     <string name="demographics">Demograpiko</string>
     <string name="content_type_image_set">Set ng mga imahe</string>
     <string name="debug">Mag-debug</string>
-    <string name="user_manual">Manwal ng gumagamit</string>
-    <string name="telegram_group">Grupo sa Discord</string>
     <string name="error_image_format">Di-suportadong format ng imahe: %s</string>
     <string name="content_type_manhua">Manhua</string>
     <string name="content_type_manhwa">Manhwa</string>
@@ -832,15 +828,6 @@
     <string name="unavailable">Di-available</string>
     <string name="show_floating_control_button">Ipakita ang lumulutang na control button</string>
     <string name="invalid_token">Imbalidong token: %s</string>
-    <string name="rpc_skip_nsfw_summary">Huwag gamitin ang RPC para sa pangmatandang content</string>
-    <string name="read_on_s">Basahin sa %s</string>
-    <string name="reading_s">Binabasa ng %s</string>
-    <string name="discord_rpc_description">Bumamasa ng manga sa Kotatsu - isang manga reader app</string>
-    <string name="obtain">Kumuha</string>
-    <string name="discord_rpc_summary">Ipakita ng status ng pagbabasa sa Discord</string>
-    <string name="discord_token_hint">I-paste ang Discord Token dito</string>
-    <string name="discord_token_description">Ilagay ang iyong Discord Token o i-click ang %s para makuha ito gamit ang browser</string>
-    <string name="discord_token_summary">Ilagay ang iyong Discord Token para mapagana ang Rich Presence</string>
     <string name="error_corrupted_zip">Na-corrupt na ZIP archive (%s)</string>
     <string name="main_screen_fab_summary">Pinapayagan na magpatuloy sa pagbabasa sa isang click. Ang button na ito ay hindi lilitaw sa incognito na mode o kung walang laman ang kasaysayan</string>
     <string name="main_screen_fab">Ipakita ang lumulutang na Magpatuloy na button</string>

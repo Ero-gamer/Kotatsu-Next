@@ -90,10 +90,8 @@
     <string name="text_search_holder_secondary">வினவலை மறுசீரமைக்க முயற்சிக்கவும்.</string>
     <string name="backup_saved">காப்புப்பிரதி சேமிக்கப்பட்டது</string>
     <string name="chapter_is_missing">அத்தியாயம் இல்லை</string>
-    <string name="about_app_translation_summary">இந்த பயன்பாட்டை மொழிபெயர்க்கவும்</string>
     <string name="auth_complete">அங்கீகரிக்கப்பட்ட</string>
     <string name="auth_not_supported_by">%s இல் உள்நுழைவது ஆதரிக்கப்படவில்லை</string>
-    <string name="about_app_translation">மொழிபெயர்ப்பு</string>
     <string name="text_clear_cookies_prompt">நீங்கள் அனைத்து மூலங்களிலிருந்தும் வெளியேறுவீர்கள்</string>
     <string name="genres">வகைகள்</string>
     <string name="state_finished">முடிந்தது</string>
@@ -126,8 +124,6 @@
     <string name="content_type_game_cg">விளையாட்டு சி.ஜி</string>
     <string name="debug">பிழைத்திருத்தம்</string>
     <string name="source_code">மூலக் குறியீடு</string>
-    <string name="user_manual">பயனர் கையேடு</string>
-    <string name="telegram_group">தந்தி குழு</string>
     <string name="chapters_all">அனைத்தும்</string>
     <string name="error_image_format">ஆதரிக்கப்படாத பட வடிவம்: %s</string>
     <string name="error_not_image">தவறான வடிவம்: எதிர்பார்க்கப்படும் படம் ஆனால் %s கிடைத்தன</string>
@@ -831,17 +827,6 @@
     <string name="main_screen_fab">மிதக்கும் தொடர்ச்சியான பொத்தானைக் காட்டு</string>
     <string name="main_screen_fab_summary">ஒரே கிளிக்கில் தொடர்ந்து படிக்க அனுமதிக்கிறது. இந்த பொத்தான் மறைநிலை பயன்முறையில் அல்லது வரலாறு காலியாக இருக்கும்போது தோன்றாது</string>
     <string name="error_corrupted_zip">சிதைந்த சிப் காப்பகம் (%s)</string>
-    <string name="discord_rpc">முரண்பாடு பணக்கார இருப்பு</string>
-    <string name="discord_token">முரண்பாடு கிள்ளாக்கு</string>
-    <string name="discord_token_summary">பணக்கார இருப்பை செயல்படுத்த உங்கள் டிச்கார்ட் கிள்ளாக்கை உள்ளிடவும்</string>
-    <string name="discord_token_description">உங்கள் டிச்கார்ட் கிள்ளாக்கை உள்ளிடவும் அல்லது உலாவியைப் பயன்படுத்தி அதைப் பெற %s ஐக் சொடுக்கு செய்க</string>
-    <string name="discord_token_hint">உங்கள் டிச்கார்ட் கிள்ளாக்கை இங்கே ஒட்டவும்</string>
-    <string name="discord_rpc_summary">முரண்பாட்டில் உங்கள் வாசிப்பு நிலையைக் காட்டுங்கள்</string>
-    <string name="obtain">பெறுங்கள்</string>
-    <string name="discord_rpc_description">கோட்டாட்சுவில் மங்காவைப் படித்தல் - ஒரு மங்கா ரீடர் பயன்பாடு</string>
-    <string name="reading_s">படித்தல் %s</string>
-    <string name="read_on_s">%s படிக்கவும்</string>
-    <string name="rpc_skip_nsfw_summary">வயதுவந்த உள்ளடக்கத்திற்கு RPC ஐப் பயன்படுத்த வேண்டாம்</string>
     <string name="invalid_token">தவறான டோக்கன்: %s</string>
     <string name="show_floating_control_button">மிதக்கும் கட்டுப்பாட்டு பொத்தானைக் காட்டு</string>
     <string name="unavailable">கிடைக்கவில்லை</string>

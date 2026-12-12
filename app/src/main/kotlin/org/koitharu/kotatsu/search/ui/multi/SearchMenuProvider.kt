@@ -28,6 +28,7 @@ class SearchMenuProvider(
                 SearchKind.TAG -> R.id.action_kind_tag
             },
         )?.isChecked = true
+        menu.findItem(R.id.action_filter_pinned_only)?.isVisible = !viewModel.isCustomSimilar
         menu.findItem(R.id.action_filter_hide_empty)?.isChecked = viewModel.isHideEmpty
     }
 

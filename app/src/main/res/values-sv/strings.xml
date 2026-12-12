@@ -115,8 +115,6 @@
     <string name="read_more">Läs mer</string>
     <string name="queued">Köad</string>
     <string name="chapter_is_missing">Kapitlet saknas</string>
-    <string name="about_app_translation_summary">Översätt denna app</string>
-    <string name="about_app_translation">Översättning</string>
     <string name="auth_complete">Auktoriserad</string>
     <string name="auth_not_supported_by">Inloggning på %s stöds inte</string>
     <string name="state_finished">Färdig</string>
@@ -619,9 +617,7 @@
     <string name="popular_in_month">Populära denna månad</string>
     <string name="original_language">Originalspråk</string>
     <string name="demographics">Demografi</string>
-    <string name="user_manual">Användarhandbok</string>
     <string name="source_code">Källkod</string>
-    <string name="telegram_group">Discord-grupp</string>
     <string name="genre">Genre</string>
     <string name="download_added">Nedladdning tillagd</string>
     <string name="more_options">Fler val</string>

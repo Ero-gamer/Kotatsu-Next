@@ -217,8 +217,6 @@
     <string name="scale_mode">Tryb skalowania</string>
     <string name="clear_cookies">Wyczyść ciasteczka</string>
     <string name="cookies_cleared">Wszystkie ciasteczka wyczyszczone</string>
-    <string name="about_app_translation_summary">Przetłumacz tą aplikację</string>
-    <string name="about_app_translation">Tłumaczenie</string>
     <string name="cannot_find_available_storage">Brak dostępnej pamięci</string>
     <string name="other_storage">Inny</string>
     <string name="search_results">Wyniki wyszukiwania</string>
@@ -706,8 +704,6 @@
     <string name="content_type_game_cg">Grafika z gry</string>
     <string name="content_type_doujinshi">Doujinshi</string>
     <string name="source_code">Kod źródłowy</string>
-    <string name="user_manual">Instrukcja użytkownika</string>
-    <string name="telegram_group">Grupa Discord</string>
     <string name="debug">Debugowanie</string>
     <string name="error_image_format">Niewspierany format obrazu: %s</string>
     <string name="downloads_background">Pobieranie w tle</string>

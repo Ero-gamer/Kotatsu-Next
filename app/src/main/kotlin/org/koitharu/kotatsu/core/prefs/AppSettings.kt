@@ -974,16 +974,6 @@ constructor(
     val is32BitColorsEnabled: Boolean
         get() = prefs.getBoolean(KEY_32BIT_COLOR, false)
 
-    val isDiscordRpcEnabled: Boolean
-        get() = prefs.getBoolean(KEY_DISCORD_RPC, false)
-
-    val isDiscordRpcSkipNsfw: Boolean
-        get() = prefs.getBoolean(KEY_DISCORD_RPC_SKIP_NSFW, false)
-
-    var discordToken: String?
-        get() = prefs.getString(KEY_DISCORD_TOKEN, null)?.trim()?.nullIfEmpty()
-        set(value) = prefs.edit { putString(KEY_DISCORD_TOKEN, value?.nullIfEmpty()) }
-
     val isPeriodicalBackupEnabled: Boolean
         get() = prefs.getBoolean(KEY_BACKUP_PERIODICAL_ENABLED, false)
 
@@ -1495,9 +1485,6 @@ constructor(
         const val KEY_BACKUP_TG_ENABLED = "backup_periodic_tg_enabled"
         const val KEY_BACKUP_TG_CHAT = "backup_periodic_tg_chat_id"
         const val KEY_MANGA_LIST_BADGES = "manga_list_badges"
-        const val KEY_DISCORD_RPC = "discord_rpc"
-        const val KEY_DISCORD_RPC_SKIP_NSFW = "discord_rpc_skip_nsfw"
-        const val KEY_DISCORD_TOKEN = "discord_token"
         const val KEY_ACTIVE_SOURCE_PRESET = "active_source_preset"
 
         /** Device-bound or secret: never written to a backup, never imported, never erased by a restore. */
@@ -1519,7 +1506,6 @@ constructor(
             KEY_PROXY_LOGIN,
             KEY_PROXY_PASSWORD,
             KEY_INCOGNITO_MODE,
-            KEY_DISCORD_TOKEN,
         )
 
         private val FLOAT_PREFERENCE_KEYS =
@@ -1534,10 +1520,7 @@ constructor(
         const val KEY_APP_VERSION = "app_version"
         const val KEY_IGNORE_DOZE = "ignore_dose"
         const val KEY_TRACKER_DEBUG = "tracker_debug"
-        const val KEY_LINK_WEBLATE = "about_app_translation"
-        const val KEY_LINK_DISCORD = "about_discord"
         const val KEY_LINK_GITHUB = "about_github"
-        const val KEY_LINK_MANUAL = "about_help"
         const val KEY_PROXY_TEST = "proxy_test"
         const val KEY_OPEN_BROWSER = "open_browser"
         const val KEY_HANDLE_LINKS = "handle_links"

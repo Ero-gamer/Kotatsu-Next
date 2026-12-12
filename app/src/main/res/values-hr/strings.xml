@@ -157,8 +157,6 @@
     <string name="read_more">Čitaj više</string>
     <string name="queued">U redu čekanja</string>
     <string name="chapter_is_missing">Poglavlje nedostaje</string>
-    <string name="about_app_translation_summary">Prevedi ovu aplikaciju</string>
-    <string name="about_app_translation">Prijevod</string>
     <string name="auth_complete">Ovlašteni</string>
     <string name="auth_not_supported_by">Prijava na %s nije podržana</string>
     <string name="text_clear_cookies_prompt">Bit ćete odjavljeni sa svih izvora</string>
@@ -728,7 +726,6 @@
     <string name="delete_old_backups_summary">Automatski izbriši stare sigurnosne kopije datoteka radi uštede memorije</string>
     <string name="error_image_format">Nepodržani format slika: %s</string>
     <string name="content_type_game_cg">Igra (generirano od računala)</string>
-    <string name="user_manual">Upute</string>
     <string name="debug">Otklanjanje grešaka</string>
     <string name="plugin_incompatible_with_cause">Greška dodatka: %s\nProvjerite koristite li najnoviju verziju dodatka i aplikacije Kotatsu</string>
     <string name="unstable_feature_summary">Ova je funkcija eksperimentalna. Provjerite imate li sigurnosnu kopiju kako biste izbjegli gubljenje podataka</string>
@@ -736,7 +733,6 @@
     <string name="content_type_artist_cg">Umjetnik (generirano od računala)</string>
     <string name="content_type_image_set">Skup slika</string>
     <string name="source_code">Izvorni kod</string>
-    <string name="telegram_group">Discord grupa</string>
     <string name="save_manga">Spremi manga</string>
     <string name="download_added">Preuzimanje je dodano</string>
     <string name="fixing_manga">Popravljanje mange</string>
@@ -840,15 +836,6 @@
     <string name="main_screen_fab">Prikaži plutajući gumb „Nastavi”</string>
     <string name="main_screen_fab_summary">Omogućuje nastavak čitanja jednim klikom. Ovaj se gumb neće prikazivati u anonimnom modusu ili kada je povijest prazna</string>
     <string name="error_corrupted_zip">Oštećena ZIP arhiva (%s)</string>
-    <string name="discord_token">Discord token</string>
-    <string name="discord_token_description">Unesi svoj Discord token ili klikni %s za dobivanje tokena putem preglednika</string>
-    <string name="discord_token_hint">Ovdje umetni svoj Discord token</string>
-    <string name="discord_rpc_summary">Prikaži svoje stanje čitanja na Discordu</string>
-    <string name="obtain">Nabavi</string>
-    <string name="discord_rpc_description">Čitanje manga na Kotatsu – aplikaciji za čitanje manga</string>
-    <string name="reading_s">Čitaš %s</string>
-    <string name="read_on_s">Čitaj na %s</string>
-    <string name="rpc_skip_nsfw_summary">Ne koristi Rich Presence klijent (RPC) za sadržaj za odrasle</string>
     <string name="invalid_token">Nevažeći token: %s</string>
     <string name="show_floating_control_button">Prikaži plutajući gumb kontrola</string>
     <string name="unavailable">Nedostupno</string>
@@ -857,8 +844,6 @@
     <string name="chapters_load_failed">Neuspjelo učitavanje popisa poglavlja</string>
     <string name="telegram_integration">Telegram integracija</string>
     <string name="test_parser">Testiraj izvor mange</string>
-    <string name="discord_rpc">Discord Rich Presence</string>
-    <string name="discord_token_summary">Unesi svoj Discord token za uključivanje Rich Presence podataka</string>
     <string name="saved_filters">Spremljeni filtri</string>
     <string name="enter_name">Upiši ime</string>
     <string name="reader_chapter_toast_summary">Prikaži skočnu poruku s naslovom poglavlja kada je promijenjen</string>

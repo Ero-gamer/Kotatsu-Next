@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<string name="url_github" translatable="false">https://github.com/Ero-gamer/Kotatsu-Next</string>
-	<string name="url_discord" translatable="false">https://discord.gg/sfPJSQNxfW</string>
-	<string name="url_weblate" translatable="false">https://hosted.weblate.org/engage/kotatsu</string>
-	<string name="url_user_manual" translatable="false">https://kotatsu.app/manuals/guides/getting-started/</string>
 	<string name="account_type_sync" translatable="false">org.kotatsu.sync</string>
 	<string name="github_updates_repo" translatable="false">Ero-gamer/Kotatsu-Next</string>
 	<string name="shikimori_clientId" translatable="false">Mw6F0tPEOgyV7F9U9Twg50Q8SndMY7hzIOfXg0AX_XU</string>
@@ -16,8 +13,6 @@
     <string name="sync_authority_favourites">io.github.kotatsu.next.favourites</string>
     <string name="sync_authority_history">io.github.kotatsu.next.history</string>
 	<string name="tg_backup_bot_name" translatable="false">kotatsu_backup_bot</string>
-	<string name="discord_app_id" translatable="false">1395464028611940393</string>
-	<string name="app_icon_url" translatable="false">https://raw.githubusercontent.com/KotatsuApp/Kotatsu/refs/heads/devel/metadata/en-US/icon.png</string>
 	<string-array name="values_theme" translatable="false">
 		<item>-1</item>
 		<item>1</item>

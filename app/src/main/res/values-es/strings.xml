@@ -169,8 +169,6 @@
     <string name="text_history_holder_primary">Lo que leas se mostrará aquí</string>
     <string name="text_empty_holder_primary">Está un poco vacío aquí…</string>
     <string name="chapter_is_missing">Falta un capítulo</string>
-    <string name="about_app_translation_summary">Traducir esta aplicación</string>
-    <string name="about_app_translation">Traducción</string>
     <string name="queued">En la cola</string>
     <string name="read_more">Leer más</string>
     <string name="backup_saved">Copia de seguridad guardada correctamente</string>
@@ -718,9 +716,7 @@
     <string name="content_type_doujinshi">Dōjinshi</string>
     <string name="content_type_game_cg">Juego CG</string>
     <string name="content_type_image_set">Conjunto de imágenes</string>
-    <string name="user_manual">Manual de usuario</string>
     <string name="source_code">Código fuente</string>
-    <string name="telegram_group">Grupo de Discord</string>
     <string name="debug">Depurar</string>
     <string name="error_image_format">Formato de imagen no compatible: %s</string>
     <string name="start_download">Iniciar descarga</string>
@@ -837,17 +833,6 @@
     <string name="main_screen_fab">Mostrar botón Continuar, flotante</string>
     <string name="main_screen_fab_summary">Permite continuar leyendo con un solo clic. Este botón no aparecerá en modo incógnito ni cuando el historial esté vacío</string>
     <string name="error_corrupted_zip">Archivo ZIP dañado (%s)</string>
-    <string name="discord_rpc">Presencia enriquecida con Discord</string>
-    <string name="discord_token">Token de Discord</string>
-    <string name="discord_token_summary">Introduce tu token de Discord para habilitar la presencia enriquecida</string>
-    <string name="discord_token_description">Introduce tu token de Discord o haz clic en %s para obtenerlo mediante el navegador</string>
-    <string name="discord_token_hint">Pega aquí tu token de Discord</string>
-    <string name="discord_rpc_summary">Muestra tu estado de lectura en Discord</string>
-    <string name="obtain">Obtener</string>
-    <string name="discord_rpc_description">Leer manga en Kotatsu: una aplicación para leer manga</string>
-    <string name="reading_s">Leyendo %s</string>
-    <string name="read_on_s">Sigue leyendo en %s</string>
-    <string name="rpc_skip_nsfw_summary">No utilice RPC para contenido de adultos</string>
     <string name="invalid_token">Token no válido: %s</string>
     <string name="show_floating_control_button">Mostrar botón de control, flotante</string>
     <string name="unavailable">No disponible</string>

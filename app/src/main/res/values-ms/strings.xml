@@ -238,8 +238,6 @@
     <string name="queued">Dibariskan</string>
     <string name="chapter_is_missing">Bab ini hilang</string>
     <string name="backup_saved">Sandaran disimpan</string>
-    <string name="about_app_translation">Terjemahan</string>
-    <string name="about_app_translation_summary">Terjemahkan apl ini</string>
     <string name="error_occurred">Sebuah ralat telah berlaku</string>
     <string name="share_s">Kongsi %s</string>
     <string name="nothing_found">Tiada dijumpai</string>
@@ -726,8 +724,6 @@
     <string name="content_type_game_cg">Permainan CG</string>
     <string name="debug">Awakutu</string>
     <string name="source_code">Kod sumber</string>
-    <string name="user_manual">Manual Pengguna</string>
-    <string name="telegram_group">Kumpulan Discord</string>
     <string name="error_image_format">Format imej yang tidak disokong: %s</string>
     <string name="error_not_image">Format tidak sah: Imej yang diharapkan tetapi mendapat %s</string>
     <string name="start_download">Mula muat turun</string>
@@ -839,17 +835,6 @@
     <string name="main_screen_fab">Tunjukkan butang Terus Terapung</string>
     <string name="main_screen_fab_summary">Membolehkan terus membaca dalam satu klik. Butang ini tidak akan muncul dalam mod penyamaran atau ketika sejarah kosong</string>
     <string name="error_corrupted_zip">Arkib zip yang rosak (%s)</string>
-    <string name="discord_rpc">Discord Kehadiran yang kaya</string>
-    <string name="discord_token">Token Discord</string>
-    <string name="discord_token_summary">Masukkan token Discord anda untuk membolehkan kehadiran yang kaya</string>
-    <string name="discord_token_description">Masukkan token atau klik Discord anda atau klik %s untuk menggunakannya menggunakan penyemak imbas</string>
-    <string name="discord_token_hint">Tampalkan token Discord anda di sini</string>
-    <string name="discord_rpc_summary">Tunjukkan status bacaan anda pada Discord</string>
-    <string name="obtain">Memperoleh</string>
-    <string name="discord_rpc_description">Membaca Manga di Kotatsu - Aplikasi Pembaca Manga</string>
-    <string name="reading_s">Membaca %s</string>
-    <string name="read_on_s">Baca terus %s</string>
-    <string name="rpc_skip_nsfw_summary">Jangan gunakan RPC untuk kandungan dewasa</string>
     <string name="invalid_token">Token tidak sah: %s</string>
     <string name="show_floating_control_button">Tunjukkan butang kawalan terapung</string>
     <string name="unavailable">Tidak tersedia</string>

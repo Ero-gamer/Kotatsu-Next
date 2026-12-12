@@ -10,8 +10,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.R
-import org.koitharu.kotatsu.core.model.getTitle
-import org.koitharu.kotatsu.core.model.isNsfw
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.BasePreferenceFragment
@@ -19,7 +17,6 @@ import org.koitharu.kotatsu.core.ui.dialog.buildAlertDialog
 import org.koitharu.kotatsu.core.util.ext.getDisplayMessage
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.viewLifecycleScope
-import org.koitharu.kotatsu.explore.data.MangaSourcesRepository
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.scrobbling.common.ui.ScrobblerAuthHelper
 import org.koitharu.kotatsu.settings.utils.SplitSwitchPreference
@@ -37,9 +34,6 @@ class ServicesSettingsFragment :
     @Inject
     lateinit var scrobblerAuthHelper: ScrobblerAuthHelper
 
-    @Inject
-    lateinit var sourcesRepository: MangaSourcesRepository
-
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.pref_services)
         findPreference<SplitSwitchPreference>(AppSettings.KEY_STATS_ENABLED)?.let {
@@ -54,7 +48,6 @@ class ServicesSettingsFragment :
         super.onViewCreated(view, savedInstanceState)
         bindSuggestionsSummary()
         bindStatsSummary()
-        bindSimilarSummary()
         settings.subscribe(this)
     }
 
@@ -75,16 +68,10 @@ class ServicesSettingsFragment :
         when (key) {
             AppSettings.KEY_SUGGESTIONS -> bindSuggestionsSummary()
             AppSettings.KEY_STATS_ENABLED -> bindStatsSummary()
-            AppSettings.KEY_SIMILAR_SOURCES -> bindSimilarSummary()
         }
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean = when (preference.key) {
-        AppSettings.KEY_SIMILAR_SOURCES -> {
-            chooseSimilarSources()
-            true
-        }
-
         AppSettings.KEY_SHIKIMORI -> {
             handleScrobblerClick(ScrobblerService.SHIKIMORI)
             true
@@ -142,35 +129,6 @@ class ServicesSettingsFragment :
         } else {
             router.openScrobblerSettings(scrobblerService)
         }
-    }
-
-    private fun bindSimilarSummary() {
-        val count = settings.similarSources.size
-        findPreference<Preference>(AppSettings.KEY_SIMILAR_SOURCES)?.summary = if (count == 0) {
-            getString(R.string.similar_sources_default)
-        } else {
-            getString(R.string.similar_sources_summary, count)
-        }
-    }
-
-    private fun chooseSimilarSources() {
-        val context = context ?: return
-        val skipNsfw = settings.isNsfwContentDisabled
-        val sources = sourcesRepository.allMangaSources
-            .filter { !skipNsfw || !it.isNsfw() }
-            .map { it.name to it.getTitle(context) }
-            .sortedBy { it.second.lowercase() }
-        val selected = settings.similarSources.toMutableSet()
-        val checked = BooleanArray(sources.size) { sources[it].first in selected }
-        buildAlertDialog(context) {
-            setTitle(R.string.similar_sources)
-            setMultiChoiceItems(sources.map { it.second }.toTypedArray(), checked) { _, which, isChecked ->
-                if (isChecked) selected.add(sources[which].first) else selected.remove(sources[which].first)
-            }
-            setPositiveButton(android.R.string.ok) { _, _ -> settings.similarSources = selected }
-            setNeutralButton(R.string.clear) { _, _ -> settings.similarSources = emptySet() }
-            setNegativeButton(android.R.string.cancel, null)
-        }.show()
     }
 
     private fun bindSuggestionsSummary() {

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.runInterruptible
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.nav.MangaIntent
 import org.koitharu.kotatsu.core.os.NetworkState
@@ -141,7 +142,21 @@ class DetailsLoadUseCase @Inject constructor(
                 ),
             )
         }
-        val remoteDetails = remoteDeferred.await().getOrThrow()
+        val remoteDetails = remoteDeferred.await().getOrElse { e ->
+            AppLog.w("details", "remote load failed for ${manga.source.name}, local copy: ${localManga != null}", e)
+            if (localManga == null) throw e
+            // the saved copy is readable: a failed remote refresh (e.g. network just came back) is not an error
+            emit(
+                MangaDetails(
+                    manga = manga,
+                    localManga = localManga,
+                    override = override,
+                    description = localManga.manga.description?.parseAsHtml(withImages = true),
+                    isLoaded = true,
+                ),
+            )
+            return@coroutineScope
+        }
         val mangaDetails = MangaDetails(
             manga = remoteDetails,
             localManga = localManga,

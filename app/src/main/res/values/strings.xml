@@ -226,8 +226,6 @@
     <string name="read_more">Read more</string>
     <string name="queued">Queued</string>
     <string name="chapter_is_missing">The chapter is missing</string>
-    <string name="about_app_translation_summary">Translate this app</string>
-    <string name="about_app_translation">Translation</string>
     <string name="auth_complete">Authorized</string>
     <string name="auth_not_supported_by">Logging in on %s is not supported</string>
     <string name="text_clear_cookies_prompt">You will be logged out from all sources</string>
@@ -593,11 +591,12 @@
     <string name="category_collapsed">Collapsed</string>
     <string name="tune_auto">Automatic</string>
     <string name="find_similar">Find similar</string>
-    <string name="similar_sources">Find similar: sources</string>
+    <string name="similar_sources">Sources</string>
+    <string name="similar_settings_summary">Sources to search and empty-result filter</string>
     <string name="similar_sources_summary">%d selected</string>
     <string name="similar_sources_default">Same as the normal search</string>
-    <string name="similar_hide_empty">Find similar: hide empty results</string>
-    <string name="similar_hide_empty_summary">Hide sources that returned nothing or failed</string>
+    <string name="similar_hide_empty">Hide empty results</string>
+    <string name="similar_hide_empty_summary">Remembered. Hide sources that returned nothing or failed</string>
     <string name="clear">Clear</string>
     <string name="sync_settings">Synchronization settings</string>
     <string name="server_address">Server address</string>
@@ -1025,8 +1024,6 @@
     <string name="content_type_game_cg">Game CG</string>
     <string name="debug">Debug</string>
     <string name="source_code">Source code</string>
-    <string name="user_manual">User manual</string>
-    <string name="telegram_group">Discord group</string>
     <string name="error_image_format">Unsupported image format: %s</string>
     <string name="error_not_image">Invalid format: expected image but got %s</string>
     <string name="start_download">Start download</string>
@@ -1150,18 +1147,6 @@
     <string name="main_screen_fab">Show floating Continue button</string>
     <string name="main_screen_fab_summary">Allows to continue reading in a one click. This button will not appear in incognito mode or when the history is empty</string>
     <string name="error_corrupted_zip">Corrupted ZIP archive (%s)</string>
-    <string name="discord" translatable="false">Discord</string>
-    <string name="discord_rpc">Discord Rich Presence</string>
-    <string name="discord_token">Discord Token</string>
-    <string name="discord_token_summary">Enter your Discord Token to enable Rich Presence</string>
-    <string name="discord_token_description">Enter your Discord Token or click %s to get it using browser</string>
-    <string name="discord_token_hint">Paste your Discord Token here</string>
-    <string name="discord_rpc_summary">Show your reading status on Discord</string>
-    <string name="obtain">Obtain</string>
-    <string name="discord_rpc_description">Reading manga on Kotatsu - a manga reader app</string>
-    <string name="reading_s">Reading %s</string>
-    <string name="read_on_s">Read on %s</string>
-    <string name="rpc_skip_nsfw_summary">Do not use RPC for adult content</string>
     <string name="invalid_token">Invalid token: %s</string>
     <string name="show_floating_control_button">Show floating control button</string>
     <string name="unavailable">Unavailable</string>

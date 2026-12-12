@@ -128,7 +128,6 @@
     <string name="backup_saved">Záloha uložena</string>
     <string name="queued">Ve frontě</string>
     <string name="chapter_is_missing">Chybí kapitola</string>
-    <string name="about_app_translation">Překlad</string>
     <string name="auth_complete">Autorizováno</string>
     <string name="auth_not_supported_by">Přihlášení na %s není podporováno</string>
     <string name="text_clear_cookies_prompt">Budete odhlášeni ze všech zdrojů</string>
@@ -397,7 +396,6 @@
     <string name="suggestions_updating">Aktualizují se návrhy</string>
     <string name="tracker_warning">Některá zařízení mají jiné systémové chování, to může rozbít procesy na pozadí.</string>
     <string name="read_more">Číst více</string>
-    <string name="about_app_translation_summary">Přeložte tuto aplikaci</string>
     <string name="confirm">Potvrdit</string>
     <string name="suggestions_excluded_genres">Vynechat žánry</string>
     <string name="download_slowdown_summary">Pomohá předejít zablokování vaší IP adresy</string>
@@ -732,7 +730,6 @@
     <string name="updated_long_ago">Aktualizováno dávno</string>
     <string name="scrobbler_auth_required">Přihlašte se do %s abyste mohli pokračovat</string>
     <string name="no_alternatives_found">Pro \"%s\" nebyly nalezeny žádné alternativy</string>
-    <string name="telegram_group">Discord slupina</string>
     <string name="allow_always">Povolit vždy</string>
     <string name="allow_once">Pouze tentokrát</string>
     <string name="landscape">Na šířku</string>
@@ -749,7 +746,6 @@
     <string name="content_type_image_set">Sada obrázků</string>
     <string name="content_type_game_cg">Hra CG</string>
     <string name="source_code">Zdrojový kód</string>
-    <string name="user_manual">Uživatelský manuál</string>
     <string name="chapter_selection_hint">Můžete vybrat kapitoly ke stažení dlouhým stisknutím na ně v listu kapitol.</string>
     <string name="screen_orientation">Otočení obrazovky</string>
     <string name="portrait">Na výšku</string>
@@ -850,17 +846,6 @@
     <string name="main_screen_fab">Zobrazit plovoucí tlačítko Pokračovat</string>
     <string name="main_screen_fab_summary">Umožňuje pokračovat ve čtení jedním kliknutím. Toto tlačítko se nezobrazí v režimu inkognito nebo když je historie prázdná</string>
     <string name="error_corrupted_zip">Poškozený ZIP archiv (%s)</string>
-    <string name="discord_rpc">Discord Rich Presence</string>
-    <string name="discord_token">Discord Token</string>
-    <string name="discord_token_summary">Zadejte svůj Discord Token, abyste zapnuli Rich Presence</string>
-    <string name="discord_token_description">Zadejte svůj Discord Token nebo klikněte na %s, abyste ho získali pomocí prohlížeče</string>
-    <string name="discord_token_hint">Vložte svůj Discord Token zde</string>
-    <string name="discord_rpc_summary">Zobrazit stav čtení na Discordu</string>
-    <string name="obtain">Získat</string>
-    <string name="discord_rpc_description">Čte mangu na Kotatsu - aplikace pro čtení mangy</string>
-    <string name="reading_s">Čtení %s</string>
-    <string name="read_on_s">Číst na %s</string>
-    <string name="rpc_skip_nsfw_summary">Nepoužívat RPC pro mangu pro dospělé</string>
     <string name="invalid_token">Neplatný token: %s</string>
     <string name="show_floating_control_button">Zobrazit plovoucí ovládací tlačítko</string>
     <string name="unavailable">Nedostupné</string>

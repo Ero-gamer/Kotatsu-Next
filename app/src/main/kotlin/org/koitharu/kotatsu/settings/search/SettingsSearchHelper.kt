@@ -22,7 +22,6 @@ import org.koitharu.kotatsu.settings.ServicesSettingsFragment
 import org.koitharu.kotatsu.settings.StorageAndNetworkSettingsFragment
 import org.koitharu.kotatsu.settings.SuggestionsSettingsFragment
 import org.koitharu.kotatsu.settings.about.AboutSettingsFragment
-import org.koitharu.kotatsu.settings.discord.DiscordSettingsFragment
 import org.koitharu.kotatsu.settings.sources.SourcesSettingsFragment
 import org.koitharu.kotatsu.settings.tracker.TrackerSettingsFragment
 import org.koitharu.kotatsu.settings.userdata.BackupsSettingsFragment
@@ -58,6 +57,12 @@ class SettingsSearchHelper @Inject constructor(
         preferenceManager.inflateTo(result, R.xml.pref_downloads, emptyList(), DownloadsSettingsFragment::class.java)
         preferenceManager.inflateTo(result, R.xml.pref_tracker, emptyList(), TrackerSettingsFragment::class.java)
         preferenceManager.inflateTo(result, R.xml.pref_services, emptyList(), ServicesSettingsFragment::class.java)
+        preferenceManager.inflateTo(
+            result,
+            R.xml.pref_similar,
+            listOf(context.getString(R.string.services)),
+            SimilarSettingsFragment::class.java,
+        )
         preferenceManager.inflateTo(result, R.xml.pref_about, emptyList(), AboutSettingsFragment::class.java)
         preferenceManager.inflateTo(
             result,
@@ -82,12 +87,6 @@ class SettingsSearchHelper @Inject constructor(
             R.xml.pref_suggestions,
             listOf(context.getString(R.string.services)),
             SuggestionsSettingsFragment::class.java,
-        )
-        preferenceManager.inflateTo(
-            result,
-            R.xml.pref_discord,
-            listOf(context.getString(R.string.services)),
-            DiscordSettingsFragment::class.java,
         )
         preferenceManager.inflateTo(
             result,

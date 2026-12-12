@@ -17592,9 +17592,6 @@ HSPLorg/koitharu/kotatsu/settings/about/AppUpdateViewModel_HiltModules_KeyModule
 HSPLorg/koitharu/kotatsu/settings/about/changelog/ChangelogViewModel_HiltModules$KeyModule;->provide()Z
 HSPLorg/koitharu/kotatsu/settings/about/changelog/ChangelogViewModel_HiltModules_BindsModule_Binds_LazyMapKey;-><clinit>()V
 HSPLorg/koitharu/kotatsu/settings/about/changelog/ChangelogViewModel_HiltModules_KeyModule_Provide_LazyMapKey;-><clinit>()V
-HSPLorg/koitharu/kotatsu/settings/discord/DiscordSettingsViewModel_HiltModules$KeyModule;->provide()Z
-HSPLorg/koitharu/kotatsu/settings/discord/DiscordSettingsViewModel_HiltModules_BindsModule_Binds_LazyMapKey;-><clinit>()V
-HSPLorg/koitharu/kotatsu/settings/discord/DiscordSettingsViewModel_HiltModules_KeyModule_Provide_LazyMapKey;-><clinit>()V
 HSPLorg/koitharu/kotatsu/settings/nav/NavConfigViewModel_HiltModules$KeyModule;->provide()Z
 HSPLorg/koitharu/kotatsu/settings/nav/NavConfigViewModel_HiltModules_BindsModule_Binds_LazyMapKey;-><clinit>()V
 HSPLorg/koitharu/kotatsu/settings/nav/NavConfigViewModel_HiltModules_KeyModule_Provide_LazyMapKey;-><clinit>()V
@@ -23077,7 +23074,6 @@ Lorg/koitharu/kotatsu/scrobbling/common/ui/selector/ScrobblingSelectorSheet_Gene
 Lorg/koitharu/kotatsu/scrobbling/common/ui/selector/ScrobblingSelectorViewModel_HiltModules$KeyModule;
 Lorg/koitharu/kotatsu/scrobbling/common/ui/selector/ScrobblingSelectorViewModel_HiltModules_BindsModule_Binds_LazyMapKey;
 Lorg/koitharu/kotatsu/scrobbling/common/ui/selector/ScrobblingSelectorViewModel_HiltModules_KeyModule_Provide_LazyMapKey;
-Lorg/koitharu/kotatsu/scrobbling/discord/ui/DiscordAuthActivity_GeneratedInjector;
 Lorg/koitharu/kotatsu/scrobbling/kitsu/data/KitsuAuthenticator;
 Lorg/koitharu/kotatsu/scrobbling/kitsu/data/KitsuInterceptor$Companion;
 Lorg/koitharu/kotatsu/scrobbling/kitsu/data/KitsuInterceptor;
@@ -23182,10 +23178,6 @@ Lorg/koitharu/kotatsu/settings/about/changelog/ChangelogFragment_GeneratedInject
 Lorg/koitharu/kotatsu/settings/about/changelog/ChangelogViewModel_HiltModules$KeyModule;
 Lorg/koitharu/kotatsu/settings/about/changelog/ChangelogViewModel_HiltModules_BindsModule_Binds_LazyMapKey;
 Lorg/koitharu/kotatsu/settings/about/changelog/ChangelogViewModel_HiltModules_KeyModule_Provide_LazyMapKey;
-Lorg/koitharu/kotatsu/settings/discord/DiscordSettingsFragment_GeneratedInjector;
-Lorg/koitharu/kotatsu/settings/discord/DiscordSettingsViewModel_HiltModules$KeyModule;
-Lorg/koitharu/kotatsu/settings/discord/DiscordSettingsViewModel_HiltModules_BindsModule_Binds_LazyMapKey;
-Lorg/koitharu/kotatsu/settings/discord/DiscordSettingsViewModel_HiltModules_KeyModule_Provide_LazyMapKey;
 Lorg/koitharu/kotatsu/settings/log/LogViewerActivity_GeneratedInjector;
 Lorg/koitharu/kotatsu/settings/nav/NavConfigFragment_GeneratedInjector;
 Lorg/koitharu/kotatsu/settings/nav/NavConfigViewModel_HiltModules$KeyModule;

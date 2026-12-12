@@ -176,8 +176,6 @@
     <string name="scale_mode">Modalità scala</string>
     <string name="chapter_is_missing">Capitolo mancante</string>
     <string name="queued">In coda</string>
-    <string name="about_app_translation">Traduzione</string>
-    <string name="about_app_translation_summary">Traduci questa applicazione</string>
     <string name="genres">Generi</string>
     <string name="text_clear_cookies_prompt">Sarai disconnesso/a da tutte le fonti in cui sei autorizzato/a</string>
     <string name="auth_not_supported_by">L\'autorizzazione su %s non è supportata</string>
@@ -709,8 +707,6 @@
     <string name="demographic_seinen">Seinen</string>
     <string name="source_code">Codice sorgente</string>
     <string name="start_download">Inizia download</string>
-    <string name="user_manual">Manuale utente</string>
-    <string name="telegram_group">Gruppo Discord</string>
     <string name="screen_orientation">Orientamento schermo</string>
     <string name="chapters_all">Tutti</string>
     <string name="save_manga_confirm">Salvare il manga selezionato? Potrebbe utilizzare traffico dati e spazio nella memoria interna</string>
@@ -839,19 +835,8 @@
     <string name="main_screen_fab">Mostra il pulsante fluttuante Continua</string>
     <string name="main_screen_fab_summary">Permette di continuare la lettura con un solo tocco. Questo pulsante non apparirà in modalità in incognito o quando la cronologia è vuota</string>
     <string name="error_corrupted_zip">Archivio ZIP danneggato (%s)</string>
-    <string name="discord_rpc">Discord Rich Presence</string>
-    <string name="discord_token">Token Discord</string>
-    <string name="discord_rpc_summary">Mostra il tuo stato di lettura su Discord</string>
-    <string name="obtain">Ottieni</string>
-    <string name="discord_rpc_description">Leggendo manga su Kotatsu - un’app per leggere manga</string>
-    <string name="reading_s">Leggendo %s</string>
-    <string name="read_on_s">Leggendo su %s</string>
     <string name="invalid_token">Token non valido: %s</string>
     <string name="show_floating_control_button">Mostra pulsante di controllo fluttuante</string>
-    <string name="discord_token_summary">Inserisci il tuo token Discord per abilitare la Rich Presence</string>
-    <string name="discord_token_description">Inserisci il tuo token Discord o clicca %s per ottenerlo utilizzando il browser</string>
-    <string name="discord_token_hint">Incolla il tuo token Discord qui</string>
-    <string name="rpc_skip_nsfw_summary">Non utilizzare RPC per contenuti per adulti</string>
     <string name="unavailable">Non disponibile</string>
     <string name="manga_restricted_description">Questo manga non è disponibile per la lettura da questa fonte. Prova a cercarlo in altre fonti o aprilo in un browser per maggiori informazioni</string>
     <string name="no_chapters_in_manga">Questo manga non contiene capitoli</string>
