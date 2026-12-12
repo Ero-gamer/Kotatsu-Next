@@ -126,7 +126,7 @@ class SimilarSourcesFragment :
         }
     }
 
-    private class SourceItemData(
+    private data class SourceItemData(
         val source: MangaSource,
         val isPinned: Boolean,
     )
