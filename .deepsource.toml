@@ -1,0 +1,8 @@
+version = 1
+
+[[analyzers]]
+name = "kotlin"
+
+[analyzers.meta]
+# Hilt requires lateinit injected fields; rest are style noise.
+disable_issues = ["KT-W1047", "KT-W1009", "KT-W1064", "KT-R1006", "KT-W1042"]

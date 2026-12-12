@@ -6,12 +6,15 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.joinAll
@@ -19,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.model.LocalMangaSource
 import org.koitharu.kotatsu.core.model.UnknownMangaSource
@@ -46,10 +50,13 @@ import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.search.domain.SearchKind
 import org.koitharu.kotatsu.search.domain.SearchV2Helper
+import java.net.SocketTimeoutException
 import java.util.Locale
 import javax.inject.Inject
 
 private const val MAX_PARALLELISM = 4
+private const val SOURCE_TIMEOUT = 25_000L
+private const val RESULTS_DEBOUNCE = 120L
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
@@ -72,19 +79,27 @@ class SearchViewModel @Inject constructor(
     /** Opened by "Find similar": searches the sources chosen for it in settings and remembers "hide empty". */
     val isSimilar = savedStateHandle.get<Boolean>(AppRouter.KEY_SIMILAR) ?: false
     private val similarNames: Set<String> = if (isSimilar) settings.similarSources else emptySet()
-    private val similarAvailable: List<MangaSource> by lazy { if (similarNames.isEmpty()) emptyList() else getSimilarSources() }
+    private val similarAvailable: List<MangaSource> by lazy {
+        if (similarNames.isEmpty()) emptyList() else getSimilarSources()
+    }
+
+    /** Sources picked in the Find similar settings: searched as is, "pinned only" is not applied to them. */
+    val isCustomSimilar: Boolean get() = similarNames.isNotEmpty()
     private var hideEmpty = MutableStateFlow(isSimilar && settings.isSimilarHideEmpty)
     val isHideEmpty: Boolean get() = hideEmpty.value
     private val results = MutableStateFlow<List<SearchResultsListModel>>(emptyList())
 
     private var searchJob: Job? = null
 
+    @OptIn(FlowPreview::class)
     val list: StateFlow<List<ListModel>> = combine(
-        results,
-        isLoading.dropWhile { !it },
+        // many sources answer in a burst: merge those updates into one redraw. Results and the loading flag are
+        // debounced together, so the end of loading is never drawn before the last results (it goes at once).
+        combine(results, isLoading.dropWhile { !it }) { list, loading -> list to loading }
+            .debounce { (list, loading) -> if (!loading || list.size <= 1) 0L else RESULTS_DEBOUNCE },
         includeDisabledSources,
         hideEmpty,
-    ) { list, loading, includeDisabled, hideEmptyVal ->
+    ) { (list, loading), includeDisabled, hideEmptyVal ->
         val filteredList = if (hideEmptyVal) {
             list.filter { it.list.isNotEmpty() }
         } else {
@@ -106,7 +121,7 @@ class SearchViewModel @Inject constructor(
 
             loading -> filteredList + LoadingFooter()
 
-            includeDisabled || similarAvailable.isNotEmpty() -> filteredList
+            includeDisabled || isCustomSimilar -> filteredList
 
             else -> filteredList + ButtonFooter(R.string.search_disabled_sources)
         }
@@ -179,19 +194,14 @@ class SearchViewModel @Inject constructor(
             prevJob?.cancelAndJoin()
             // With sources picked for "Find similar", only those are searched (the title would just match itself
             // in history, favourites and the library).
-            val custom = similarNames.isNotEmpty() && similarAvailable.isNotEmpty()
+            val custom = isCustomSimilar
             if (!custom) {
                 appendResult(searchHistory())
                 appendResult(searchFavorites())
                 appendResult(searchLocal())
             }
             val sources = if (custom) {
-                if (pinnedOnly.value) {
-                    val pinned = sourcesRepository.getPinnedSources()
-                    similarAvailable.filter { it in pinned }
-                } else {
-                    similarAvailable
-                }
+                similarAvailable
             } else {
                 getPresetSourcesOrDefault()
             }
@@ -210,7 +220,18 @@ class SearchViewModel @Inject constructor(
 
     private suspend fun searchSource(source: MangaSource): SearchResultsListModel? = runCatchingCancellable {
         val searchHelper = searchHelperFactory.create(source)
-        searchHelper(query, kind)
+        // A hung source must not hold one of the parallel slots forever (the rest of the queue would never start).
+        // The request runs detached: a stalled body read is blocking and cannot be cancelled in place, so the slot
+        // is freed at the deadline and the request is left to end on its own (network timeout) in the background.
+        val request = viewModelScope.async(Dispatchers.IO) { searchHelper(query, kind) }
+        try {
+            // the helper itself may return null (unsupported filter / nothing found): box it, only a timeout is null
+            val answer = withTimeoutOrNull(SOURCE_TIMEOUT) { listOf(request.await()) }
+                ?: throw SocketTimeoutException("Source ${source.name} did not answer in ${SOURCE_TIMEOUT / 1000}s")
+            answer.single()
+        } finally {
+            if (!request.isCompleted) request.cancel()
+        }
     }.fold(
         onSuccess = { result ->
             if (result == null || result.manga.isEmpty()) {
@@ -343,9 +364,7 @@ class SearchViewModel @Inject constructor(
 
     private fun MangaSource.priority(): Int {
         var res = 0
-        if (this is ParserMangaSource) {
-            if (locale.toLocale() == Locale.getDefault()) res += 2
-        }
+        if (this is ParserMangaSource && locale.toLocale() == Locale.getDefault()) res += 2
         return res
     }
 

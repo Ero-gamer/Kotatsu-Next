@@ -186,8 +186,6 @@
     <string name="read_more">了解详情</string>
     <string name="queued">等待</string>
     <string name="chapter_is_missing">该章缺失</string>
-    <string name="about_app_translation_summary">协助翻译</string>
-    <string name="about_app_translation">协助翻译</string>
     <string name="auth_complete">授权</string>
     <string name="auth_not_supported_by">不支持在%s上登录</string>
     <string name="text_clear_cookies_prompt">会导致退出所有已登录图源</string>
@@ -719,8 +717,6 @@
     <string name="content_type_artist_cg">艺术家CG</string>
     <string name="debug">调试</string>
     <string name="source_code">源代码</string>
-    <string name="user_manual">用户手册</string>
-    <string name="telegram_group">Discord 群组</string>
     <string name="manga_with_downloaded_chapters">当存在已下载章节的漫画时</string>
     <string name="error_image_format">不支持的图片格式：%s</string>
     <string name="save_manga">下载漫画</string>
@@ -836,16 +832,6 @@
     <string name="reader_navigation_inverted">反转操作</string>
     <string name="reader_navigation_inverted_summary">将音量键和硬件设备方向键的导航方向交换 (左/上/下/右)</string>
     <string name="error_corrupted_zip">损坏的 ZIP 文件 (%s)</string>
-    <string name="discord_rpc">绑定 Discord 状态</string>
-    <string name="discord_token">Discord Token</string>
-    <string name="discord_token_summary">在这里输入你的 Discord Token 来绑定 Discord 状态</string>
-    <string name="discord_token_description">输入你的 Discord Token 或者点击 %s 打开内置浏览器获取 Token</string>
-    <string name="discord_token_hint">在这里复制你的 Discord Token</string>
-    <string name="discord_rpc_summary">在 Discord 个人信息栏内显示你的阅读状态</string>
-    <string name="obtain">获取</string>
-    <string name="discord_rpc_description">正在 Kotatsu - 一个漫画阅读软件上阅读漫画</string>
-    <string name="reading_s">正在阅读 %s</string>
-    <string name="rpc_skip_nsfw_summary">阅读成人内容时不在 Discord 上显示阅读状态</string>
     <string name="invalid_token">非法Token：%s</string>
     <string name="show_floating_control_button">显示浮动控制按钮</string>
     <string name="unavailable">不可用</string>
@@ -857,7 +843,6 @@
     <string name="search_everywhere">在所有图源搜索</string>
     <string name="additional_action_required">需要额外操作</string>
     <string name="book_effect">护眼模式（蓝光过滤）</string>
-    <string name="read_on_s">在 %s 查看</string>
     <string name="pull_to_prev_chapter">松开即可阅读上一章</string>
     <string name="pull_to_next_chapter">松开即可阅读下一章</string>
     <string name="pull_top_no_prev">到头了</string>

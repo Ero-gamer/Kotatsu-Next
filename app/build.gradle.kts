@@ -291,9 +291,6 @@ dependencies {
     }
     implementation(libs.disk.lru.cache)
     implementation(libs.markwon)
-    implementation(libs.kizzyrpc) {
-        exclude(group = "org.jetbrains.kotlin", module = "kotlin-android-extensions-runtime")
-    }
 
     implementation(libs.acra.dialog)
     implementation(libs.conscrypt.android)

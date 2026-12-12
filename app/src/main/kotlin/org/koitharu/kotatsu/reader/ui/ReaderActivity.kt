@@ -308,11 +308,6 @@ class ReaderActivity :
         viewModel.onPause()
     }
 
-    override fun onStop() {
-        super.onStop()
-        viewModel.onStop()
-    }
-
     override fun onProvideAssistContent(outContent: AssistContent) {
         super.onProvideAssistContent(outContent)
         viewModel.getMangaOrNull()?.publicUrl?.toUriOrNull()?.let { outContent.webUri = it }
@@ -322,7 +317,6 @@ class ReaderActivity :
 
     override fun onIdle() {
         viewModel.saveCurrentState(readerManager.currentReader?.getCurrentState())
-        viewModel.onIdle()
     }
 
     override fun onVisibilityChanged(v: View, visibility: Int) {

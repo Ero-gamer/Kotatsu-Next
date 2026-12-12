@@ -83,7 +83,6 @@
     <string name="suggestions_enable">تفعيل الاقتراحات</string>
     <string name="clear_feed">مسح الموجز</string>
     <string name="welcome">مرحبا</string>
-    <string name="about_app_translation_summary">ترجمة هذا التطبيق</string>
     <string name="vibration">اهتزاز</string>
     <string name="no_update_available">لا يوجد تحديثات</string>
     <string name="remove_category">حذف</string>
@@ -121,7 +120,6 @@
     <string name="_s_deleted_from_local_storage">تم حذف \"%s\" من التخزين المحلي</string>
     <string name="saved_manga">المانجا المحفوظة</string>
     <string name="open_in_browser">الفتح في المتصفح</string>
-    <string name="about_app_translation">ترجمة</string>
     <string name="notifications">الإشعارات</string>
     <string name="reverse">العكس</string>
     <string name="track_sources">البحث عن تحديثات</string>
@@ -706,8 +704,6 @@
     <string name="content_type_game_cg">CG اللعبة</string>
     <string name="debug">تصحيح الأخطاء</string>
     <string name="source_code">التعليمات البرمجية المصدرية</string>
-    <string name="user_manual">دليل المستخدم</string>
-    <string name="telegram_group">مجموعة Discord</string>
     <string name="landscape">أفقي</string>
     <string name="portrait">معرض</string>
     <string name="captcha_required_message">مطلوب اختبار CAPTCHA</string>

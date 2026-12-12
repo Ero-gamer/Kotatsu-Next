@@ -176,8 +176,6 @@
     <string name="text_empty_holder_primary">Неяк тут пуста…</string>
     <string name="chapter_is_missing">Глава адсутнічае</string>
     <string name="queued">У чарзе</string>
-    <string name="about_app_translation_summary">Дапамагчы з перакладам праграмы</string>
-    <string name="about_app_translation">Пераклад</string>
     <string name="text_clear_cookies_prompt">Вы выйдзеце з усіх крыніц, у якіх вы аўтарызаваны</string>
     <string name="auth_not_supported_by">Аўтарызацыя на %s не падтрымліваецца</string>
     <string name="auth_complete">Аўтарызацыя выканана</string>
@@ -720,8 +718,6 @@
     <string name="content_type_game_cg">Гульнявая CG</string>
     <string name="debug">Адладка</string>
     <string name="source_code">Зыходны код</string>
-    <string name="user_manual">Кіраўніцтва карыстальніка</string>
-    <string name="telegram_group">Група ў Discord</string>
     <string name="error_image_format">Фармат відарыса не падтрымліваецца: %s</string>
     <string name="start_download">Пачаць загрузку</string>
     <string name="save_manga_confirm">Захаваць выбраную мангу? Гэта можа заняць трафік і месца на дыску</string>
@@ -839,17 +835,6 @@
     <string name="main_screen_fab">Паказаць плаваючую кнопку «Працягнуць»</string>
     <string name="main_screen_fab_summary">Дазваляе працягнуць чытанне адным пстрычкай мышы. Гэтая кнопка не адлюстроўваецца ў рэжыме інкогніта або калі гісторыя пустая</string>
     <string name="error_corrupted_zip">Пашкоджаны ZIP-архіў (%s)</string>
-    <string name="discord_rpc">Discord Rich Presence</string>
-    <string name="discord_token">Токен Discord</string>
-    <string name="discord_token_summary">Увядзіце свой токен Discord, каб уключыць Rich Presence</string>
-    <string name="discord_token_description">Увядзіце свой токен Discord або націсніце %s, каб атрымаць яго з дапамогай браўзера</string>
-    <string name="discord_token_hint">Устаўце сюды свой токен Discord</string>
-    <string name="discord_rpc_summary">Пакажыце свой статус чытання ў Discord</string>
-    <string name="obtain">Атрымаць</string>
-    <string name="discord_rpc_description">Чытанне мангі на Kotatsu - праграма для чытання мангі</string>
-    <string name="reading_s">Чытанне %s</string>
-    <string name="read_on_s">Чытаць далей %s</string>
-    <string name="rpc_skip_nsfw_summary">Не выкарыстоўваць RPC для дарослага кантэнту</string>
     <string name="invalid_token">Няправільны токен: %s</string>
     <string name="show_floating_control_button">Паказаць плаваючую кнопку кіравання</string>
     <string name="unavailable">Недаступна</string>

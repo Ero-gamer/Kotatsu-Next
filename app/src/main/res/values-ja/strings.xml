@@ -163,7 +163,6 @@
     <string name="captcha_required">CAPTCHAが必要です</string>
     <string name="default_s">デフォルト:%s</string>
     <string name="yesterday">昨日</string>
-    <string name="about_app_translation">このアプリを翻訳</string>
     <string name="data_restored_success">全てのデータが復元されました</string>
     <string name="data_restored">復元</string>
     <string name="preparing_">準備中…</string>
@@ -181,7 +180,6 @@
     <string name="genres">ジャンル</string>
     <string name="scale_mode">スケールモード</string>
     <string name="today">今日</string>
-    <string name="about_app_translation_summary">Kotatsuを翻訳する(Weblateのサイトに移動します)</string>
     <string name="next">次のページ</string>
     <string name="silent">サイレント</string>
     <string name="sign_in">サインイン</string>
@@ -662,7 +660,6 @@
     <string name="content_type_doujinshi">同人誌</string>
     <string name="debug">デバッグ</string>
     <string name="source_code">ソースコード</string>
-    <string name="user_manual">ユーザーマニュアル</string>
     <string name="error_image_format">サポートされていない画像形式: %s</string>
     <string name="error_not_image">無効な形式です: 画像が期待されましたが %s が入力されました</string>
     <string name="start_download">ダウンロード開始</string>
@@ -750,17 +747,6 @@
     <string name="main_screen_fab">フローティングの「続行」ボタンを表示</string>
     <string name="main_screen_fab_summary">ワンクリックで読み続けられます。このボタンはシークレットモード時や履歴が空の時には表示されません</string>
     <string name="error_corrupted_zip">破損したZIPアーカイブ(%s)</string>
-    <string name="discord_rpc">Discord リッチプレゼンス</string>
-    <string name="discord_token">Discordトークン</string>
-    <string name="discord_token_summary">リッチプレゼンスを有効にするには、Discordトークンを入力してください</string>
-    <string name="discord_token_description">Discord トークンを入力するか、%s をクリックしてブラウザーで取得します</string>
-    <string name="discord_token_hint">ここにDiscordトークンを貼り付けてください</string>
-    <string name="discord_rpc_summary">Discordで読み取りステータスを表示</string>
-    <string name="obtain">アクセス</string>
-    <string name="discord_rpc_description">Kotatsuで漫画を読む - 漫画リーダーアプリ</string>
-    <string name="reading_s">読書 %s</string>
-    <string name="read_on_s">%s で読む</string>
-    <string name="rpc_skip_nsfw_summary">成人向けコンテンツに RPC を使用しないでください</string>
     <string name="invalid_token">無効なトークン: %s</string>
     <string name="show_floating_control_button">「続行」ボタンをフローティングで表示</string>
     <string name="unavailable">利用案内</string>

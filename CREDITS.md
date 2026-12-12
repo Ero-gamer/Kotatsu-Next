@@ -53,7 +53,6 @@ file and each project's source link satisfy. Versions are in `gradle/libs.versio
 | org.json | https://github.com/stleary/JSON-java | JSON License (public-domain style, "good not evil") |
 | disk-lru-cache | https://github.com/solkin/disk-lru-cache | MIT |
 | WorkInspector (debug builds only) | https://github.com/Koitharu/WorkInspector | GPL-3.0 |
-| KizzyRPC | https://github.com/dead8309/KizzyRPC | Apache-2.0 |
 
 ## Build/quality tooling (not shipped)
 | Tool | Source | License |

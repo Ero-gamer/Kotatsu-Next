@@ -139,7 +139,6 @@
     <string name="tracker_warning">Beberapa perangkat mempunyai perilaku sistem yang berbeda, yang mungkin akan merusak tugas latar belakang.</string>
     <string name="read_more">Baca lebih lanjut</string>
     <string name="chapter_is_missing">Bab ini tidak ada</string>
-    <string name="about_app_translation">Terjemahan</string>
     <string name="auth_not_supported_by">Masuk pada %s tidak didukung</string>
     <string name="text_clear_cookies_prompt">Anda akan keluar dari semua sumber</string>
     <string name="genres">Genre</string>
@@ -231,7 +230,6 @@
     <string name="text_clear_updates_feed_prompt">Bersihkan semua riwayat pembaruan secara permanen\?</string>
     <string name="sign_in">Masuk</string>
     <string name="default_s">Standar: %s</string>
-    <string name="about_app_translation_summary">Terjemahkan aplikasi ini</string>
     <string name="zoom_mode_fit_center">Pas tengah</string>
     <string name="zoom_mode_fit_height">Pas tinggi</string>
     <string name="zoom_mode_fit_width">Pas lebar</string>
@@ -730,7 +728,6 @@
     <string name="demographic_shoujo">Shoujo</string>
     <string name="manga_replaced">Manga \"%1$s\" (%2$s) diganti dengan \"%3$s\" (%4$s)</string>
     <string name="content_type_manhua">Komik Mandarin (manhua)</string>
-    <string name="user_manual">Manual pengguna</string>
     <string name="destination_directory">Direktori tujuan</string>
     <string name="demographic_josei">Josei</string>
     <string name="download_new_chapters">Unduh bab baru</string>
@@ -739,7 +736,6 @@
     <string name="source_code">Kode sumber</string>
     <string name="download_cellular_confirm">Izinkan mengunduh melalui jaringan seluler?</string>
     <string name="demographics">Demografis</string>
-    <string name="telegram_group">Grup discord</string>
     <string name="more_options">Opsi lainnya</string>
     <string name="popular_in_week">Populer minggu ini</string>
     <string name="popular_in_month">Populer bulan ini</string>
@@ -838,25 +834,14 @@
     <string name="main_screen_fab_summary">Memungkinkan untuk melanjutkan membaca dengan satu klik. Tombol ini tidak akan ditampilkan dalam mode privat atau saat riwayat kosong</string>
     <string name="local_storage_cleanup">Pembersihan penyimpanan lokal</string>
     <string name="collapse">Sembunyikan</string>
-    <string name="discord_rpc">Status Aktivitas Discord</string>
-    <string name="discord_token">Token Discord</string>
-    <string name="discord_token_summary">Masukkan Token Discord Anda untuk mengaktifkan status aktivitas</string>
-    <string name="discord_token_description">Masukkan Token Discord Anda atau klik %s untuk mendapatkannya melalui browser</string>
-    <string name="discord_token_hint">Tempelkan Token Discord Anda di sini</string>
-    <string name="discord_rpc_summary">Tampilkan status membaca Anda di Discord</string>
-    <string name="discord_rpc_description">Membaca manga di Kotatsu - aplikasi pembaca manga</string>
     <string name="manga_restricted_description">Manga ini tidak tersedia untuk dibaca di sumber ini. Coba cari di sumber lain atau buka di browser untuk informasi lebih lanjut</string>
     <string name="chapters_load_failed">Gagal memuat daftar bab</string>
-    <string name="rpc_skip_nsfw_summary">Jangan gunakan RPC untuk konten dewasa</string>
     <string name="show_floating_control_button">Tampilkan tombol kontrol mengambang</string>
     <string name="unavailable">Tidak tersedia</string>
     <string name="invalid_token">Token tidak valid: %s</string>
     <string name="no_chapters_in_manga">Manga ini tidak mengandung bab apa pun</string>
     <string name="telegram_integration">Integrasi Telegram</string>
     <string name="test_parser">Uji sumber manga</string>
-    <string name="reading_s">Membaca %s</string>
-    <string name="read_on_s">Baca terus %s</string>
-    <string name="obtain">Memperoleh</string>
     <string name="pull_to_prev_chapter">Lepas untuk membuka bab sebelumnya</string>
     <string name="pull_to_next_chapter">Lepas untuk membuka bab selanjutnya</string>
     <string name="pull_top_no_prev">Tidak ada bab sebelumnya</string>
