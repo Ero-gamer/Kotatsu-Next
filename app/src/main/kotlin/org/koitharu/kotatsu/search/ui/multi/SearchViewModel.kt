@@ -219,8 +219,10 @@ class SearchViewModel @Inject constructor(
     private suspend fun searchSource(source: MangaSource): SearchResultsListModel? = runCatchingCancellable {
         val searchHelper = searchHelperFactory.create(source)
         // a hung source must not hold one of the parallel slots forever (the rest of the queue would never start)
-        withTimeoutOrNull(SOURCE_TIMEOUT) { searchHelper(query, kind) }
+        // the helper itself may return null (unsupported filter / nothing found): box it so only a timeout is null here
+        val answer = withTimeoutOrNull(SOURCE_TIMEOUT) { listOf(searchHelper(query, kind)) }
             ?: throw SocketTimeoutException("Source ${source.name} did not answer in ${SOURCE_TIMEOUT / 1000}s")
+        answer.single()
     }.fold(
         onSuccess = { result ->
             if (result == null || result.manga.isEmpty()) {
