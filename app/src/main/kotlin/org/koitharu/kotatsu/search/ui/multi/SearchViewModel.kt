@@ -83,7 +83,7 @@ class SearchViewModel @Inject constructor(
     }
 
     /** Sources picked in the Find similar settings: searched as is, "pinned only" is not applied to them. */
-    val isCustomSimilar: Boolean get() = similarNames.isNotEmpty() && similarAvailable.isNotEmpty()
+    val isCustomSimilar: Boolean get() = similarNames.isNotEmpty()
     private var hideEmpty = MutableStateFlow(isSimilar && settings.isSimilarHideEmpty)
     val isHideEmpty: Boolean get() = hideEmpty.value
     private val results = MutableStateFlow<List<SearchResultsListModel>>(emptyList())
@@ -119,7 +119,7 @@ class SearchViewModel @Inject constructor(
 
             loading -> filteredList + LoadingFooter()
 
-            includeDisabled || similarAvailable.isNotEmpty() -> filteredList
+            includeDisabled || isCustomSimilar -> filteredList
 
             else -> filteredList + ButtonFooter(R.string.search_disabled_sources)
         }
