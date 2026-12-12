@@ -27,6 +27,7 @@ import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.model.LocalMangaSource
 import org.koitharu.kotatsu.core.model.UnknownMangaSource
 import org.koitharu.kotatsu.core.model.isNsfw
+import org.koitharu.kotatsu.core.model.unwrap
 import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.ListMode
@@ -78,13 +79,10 @@ class SearchViewModel @Inject constructor(
 
     /** Opened by "Find similar": searches the sources chosen for it in settings and remembers "hide empty". */
     val isSimilar = savedStateHandle.get<Boolean>(AppRouter.KEY_SIMILAR) ?: false
-    private val similarNames: Set<String> = if (isSimilar) settings.similarSources else emptySet()
-    private val similarAvailable: List<MangaSource> by lazy {
-        if (similarNames.isEmpty()) emptyList() else getSimilarSources()
-    }
+    private val similarExcluded: Set<String> = if (isSimilar) settings.similarExcludedSources else emptySet()
 
-    /** Sources picked in the Find similar settings: searched as is, "pinned only" is not applied to them. */
-    val isCustomSimilar: Boolean get() = similarNames.isNotEmpty()
+    /** Find similar searches the enabled sources minus the excluded ones; "pinned only" is not applied to them. */
+    val isCustomSimilar: Boolean get() = isSimilar
     private var hideEmpty = MutableStateFlow(isSimilar && settings.isSimilarHideEmpty)
     val isHideEmpty: Boolean get() = hideEmpty.value
     private val results = MutableStateFlow<List<SearchResultsListModel>>(emptyList())
@@ -130,6 +128,8 @@ class SearchViewModel @Inject constructor(
     init {
         doSearch()
     }
+
+    fun getOrderedIds(): List<Long> = results.value.flatMap { group -> group.list.map { it.id } }.distinct()
 
     fun getItems(ids: LongSet): Set<Manga> {
         val snapshot = results.value
@@ -201,7 +201,7 @@ class SearchViewModel @Inject constructor(
                 appendResult(searchLocal())
             }
             val sources = if (custom) {
-                similarAvailable
+                getSimilarSources()
             } else {
                 getPresetSourcesOrDefault()
             }
@@ -368,9 +368,11 @@ class SearchViewModel @Inject constructor(
         return res
     }
 
-    private fun getSimilarSources(): List<MangaSource> {
+    private suspend fun getSimilarSources(): List<MangaSource> {
         val skipNsfw = settings.isNsfwContentDisabled
-        return sourcesRepository.allMangaSources.filter { it.name in similarNames && (!skipNsfw || !it.isNsfw()) }
+        return sourcesRepository.getEnabledSources().filter {
+            it.unwrap() is ParserMangaSource && it.name !in similarExcluded && (!skipNsfw || !it.isNsfw())
+        }
     }
 
     private suspend fun getPresetSourcesOrDefault(): List<MangaSource> {
