@@ -109,7 +109,7 @@ class SearchActivity :
                 .flatMap { group -> group.list.map { it.id } }
                 .distinct()
             shownIds = ids
-            // Titles that left the results (retry, filter) must not stay selected; keep it while the loading placeholder shows
+            // Titles that left the results (retry, filter) must not stay selected; keep them under the placeholder
             if (ids.isNotEmpty() || list.none { it is LoadingState }) selectionController.retainAll(ids.toSet())
             selectionController.onOrderedIdsChanged()
         }
