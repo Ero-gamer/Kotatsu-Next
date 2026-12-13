@@ -140,7 +140,11 @@ class ListSelectionController(
     fun onItemClick(id: Long): Boolean {
         if (decoration.checkedItemsCount != 0) {
             decoration.toggleItemChecked(id)
-            if (id in decoration.checkedItemsIds) anchorId = id else if (anchorId == id) anchorId = null
+            if (id in decoration.checkedItemsIds) {
+                anchorId = id
+            } else if (anchorId == id) {
+                anchorId = null
+            }
             if (decoration.checkedItemsCount == 0) {
                 actionMode?.finish()
             } else {
