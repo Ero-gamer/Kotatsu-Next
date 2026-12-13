@@ -30,6 +30,8 @@ import org.koitharu.kotatsu.list.ui.MangaSelectionDecoration
 import org.koitharu.kotatsu.list.ui.adapter.MangaListListener
 import org.koitharu.kotatsu.list.ui.adapter.TypedListSpacingDecoration
 import org.koitharu.kotatsu.list.ui.model.ListHeader
+import org.koitharu.kotatsu.list.ui.model.LoadingFooter
+import org.koitharu.kotatsu.list.ui.model.LoadingState
 import org.koitharu.kotatsu.list.ui.model.MangaListModel
 import org.koitharu.kotatsu.list.ui.size.DynamicItemSizeResolver
 import org.koitharu.kotatsu.parsers.model.Manga
@@ -49,6 +51,9 @@ class SearchActivity :
 
     private val viewModel by viewModels<SearchViewModel>()
     private lateinit var selectionController: ListSelectionController
+
+    /** Ids of rows on screen (committed to the adapter), so select-all skips results still in the debounce. */
+    private var shownIds: List<Long> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,7 +86,9 @@ class SearchActivity :
             decoration = selectionDecoration,
             registryOwner = this,
             callback = this,
-        )
+        ).also { controller ->
+            controller.orderedIdsProvider = { shownIds }
+        }
         val adapter = SearchAdapter(
             listener = this,
             itemClickListener = itemClickListener,
@@ -97,7 +104,17 @@ class SearchActivity :
 
         addMenuProvider(SearchMenuProvider(this, viewModel))
 
-        viewModel.list.observe(this, adapter)
+        viewModel.list.observe(this) { list ->
+            adapter.emit(list)
+            val ids = list.filterIsInstance<SearchResultsListModel>()
+                .flatMap { group -> group.list.map { it.id } }
+                .distinct()
+            shownIds = ids
+            // Titles that left the results (retry, filter) must not stay selected; wait until loading ends so
+            // a restored selection survives while its source is still answering
+            if (list.none { it is LoadingState || it is LoadingFooter }) selectionController.retainAll(ids.toSet())
+            selectionController.onOrderedIdsChanged()
+        }
         viewModel.onError.observeEvent(this, SnackbarErrorObserver(viewBinding.recyclerView, null))
     }
 

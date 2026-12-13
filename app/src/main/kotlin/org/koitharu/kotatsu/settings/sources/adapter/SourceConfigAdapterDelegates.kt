@@ -19,6 +19,7 @@ import org.koitharu.kotatsu.settings.sources.model.SourceConfigItem
 
 fun sourceConfigItemDelegate2(
     listener: SourceConfigListener,
+    showMenu: Boolean = true,
 ) = adapterDelegateViewBinding<SourceConfigItem.SourceItem, SourceConfigItem, ItemSourceConfigBinding>(
     { layoutInflater, parent ->
         ItemSourceConfigBinding.inflate(
@@ -44,7 +45,7 @@ fun sourceConfigItemDelegate2(
         binding.textViewTitle.text = item.source.getTitle(context)
         binding.imageViewAdd.isGone = item.isEnabled || !item.isAvailable
         binding.imageViewRemove.isVisible = item.isEnabled && item.isDisableAvailable
-        binding.imageViewMenu.isVisible = item.isEnabled
+        binding.imageViewMenu.isVisible = showMenu && item.isEnabled
         binding.textViewTitle.drawableStart = if (item.isPinned) iconPinned else null
         binding.textViewDescription.text = item.source.getSummary(context)
         binding.imageViewIcon.setImageAsync(item.source)
