@@ -50,6 +50,9 @@ class SearchActivity :
     private val viewModel by viewModels<SearchViewModel>()
     private lateinit var selectionController: ListSelectionController
 
+    /** Ids of the rows on screen (committed to the adapter): select-all must not pick up results still in the debounce. */
+    private var shownIds: List<Long> = emptyList()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(ActivitySearchBinding.inflate(layoutInflater))
@@ -82,7 +85,7 @@ class SearchActivity :
             registryOwner = this,
             callback = this,
         ).also { controller ->
-            controller.orderedIdsProvider = { viewModel.getOrderedIds() }
+            controller.orderedIdsProvider = { shownIds }
         }
         val adapter = SearchAdapter(
             listener = this,
@@ -99,8 +102,16 @@ class SearchActivity :
 
         addMenuProvider(SearchMenuProvider(this, viewModel))
 
-        viewModel.list.observe(this, adapter)
-        viewModel.list.observe(this) { selectionController.onOrderedIdsChanged() }
+        viewModel.list.observe(this) { list ->
+            adapter.emit(list)
+            val ids = list.filterIsInstance<SearchResultsListModel>()
+                .flatMap { group -> group.list.map { it.id } }
+                .distinct()
+            shownIds = ids
+            // Titles that left the results (retry, filter) must not stay selected; keep the selection while loading
+            if (ids.isNotEmpty()) selectionController.retainAll(ids.toSet())
+            selectionController.onOrderedIdsChanged()
+        }
         viewModel.onError.observeEvent(this, SnackbarErrorObserver(viewBinding.recyclerView, null))
     }
 

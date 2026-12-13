@@ -129,8 +129,6 @@ class SearchViewModel @Inject constructor(
         doSearch()
     }
 
-    fun getOrderedIds(): List<Long> = results.value.flatMap { group -> group.list.map { it.id } }.distinct()
-
     fun getItems(ids: LongSet): Set<Manga> {
         val snapshot = results.value
         val result = ArraySet<Manga>(ids.size)
