@@ -70,6 +70,8 @@ class ListSelectionController(
         val stale = decoration.checkedItemsIds.toSet().filterNot { it in validIds }
         if (stale.isEmpty()) return
         stale.forEach { decoration.setItemIsChecked(it, false) }
+        // A range must not start from an item that is gone
+        anchorId?.let { if (it !in validIds) anchorId = null }
         // A context popup on one item owns the screen: prune the checked ids now, report once it closes
         if (focusedItemId == null) notifySelectionChanged()
     }
@@ -172,10 +174,9 @@ class ListSelectionController(
         val menu = PopupMenu(view.context, view)
         callback.onCreateActionMode(this, menu.menuInflater, menu.menu)
         callback.onPrepareActionMode(this, null, menu.menu)
-        if (orderedIdsProvider != null) {
-            menu.menu.findItem(R.id.action_select_all)?.isVisible = false
-            menu.menu.findItem(R.id.action_select_range)?.isVisible = false
-        }
+        // Selecting many titles needs the action mode, not the popup of a single title
+        menu.menu.findItem(R.id.action_select_all)?.isVisible = false
+        menu.menu.findItem(R.id.action_select_range)?.isVisible = false
         menu.setForceShowIcon(true)
         if (menu.menu.hasVisibleItems()) {
             menu.setOnMenuItemClickListener { menuItem ->
@@ -203,10 +204,10 @@ class ListSelectionController(
     override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
         val result = callback.onPrepareActionMode(this, mode, menu)
         val ids = orderedIdsProvider?.invoke()
-        if (ids != null) {
-            menu.findItem(R.id.action_select_all)?.isVisible = decoration.checkedItemsCount < ids.size
-            menu.findItem(R.id.action_select_range)?.isVisible = hasGap(ids)
-        }
+        // Checked ids that are not on screen (restored, still loading) must not hide "select all"
+        val checked = decoration.checkedItemsIds
+        menu.findItem(R.id.action_select_all)?.isVisible = ids != null && ids.any { it !in checked }
+        menu.findItem(R.id.action_select_range)?.isVisible = ids != null && hasGap(ids)
         return result
     }
 
