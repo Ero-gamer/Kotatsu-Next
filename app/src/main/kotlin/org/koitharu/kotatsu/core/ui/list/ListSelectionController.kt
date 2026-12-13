@@ -174,9 +174,11 @@ class ListSelectionController(
         val menu = PopupMenu(view.context, view)
         callback.onCreateActionMode(this, menu.menuInflater, menu.menu)
         callback.onPrepareActionMode(this, null, menu.menu)
-        // Selecting many titles needs the action mode, not the popup of a single title
-        menu.menu.findItem(R.id.action_select_all)?.isVisible = false
-        menu.menu.findItem(R.id.action_select_range)?.isVisible = false
+        if (orderedIdsProvider != null) {
+            // Selecting many titles needs the action mode, not the popup of a single title
+            menu.menu.findItem(R.id.action_select_all)?.isVisible = false
+            menu.menu.findItem(R.id.action_select_range)?.isVisible = false
+        }
         menu.setForceShowIcon(true)
         if (menu.menu.hasVisibleItems()) {
             menu.setOnMenuItemClickListener { menuItem ->
@@ -204,10 +206,13 @@ class ListSelectionController(
     override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
         val result = callback.onPrepareActionMode(this, mode, menu)
         val ids = orderedIdsProvider?.invoke()
-        // Checked ids that are not on screen (restored, still loading) must not hide "select all"
-        val checked = decoration.checkedItemsIds
-        menu.findItem(R.id.action_select_all)?.isVisible = ids != null && ids.any { it !in checked }
-        menu.findItem(R.id.action_select_range)?.isVisible = ids != null && hasGap(ids)
+        // Without a provider the callback owns these actions (chapters)
+        if (ids != null) {
+            // Checked ids that are not on screen (restored, still loading) must not hide "select all"
+            val checked = decoration.checkedItemsIds
+            menu.findItem(R.id.action_select_all)?.isVisible = ids.any { it !in checked }
+            menu.findItem(R.id.action_select_range)?.isVisible = hasGap(ids)
+        }
         return result
     }
 
