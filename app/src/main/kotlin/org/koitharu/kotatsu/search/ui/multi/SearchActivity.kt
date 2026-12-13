@@ -50,7 +50,7 @@ class SearchActivity :
     private val viewModel by viewModels<SearchViewModel>()
     private lateinit var selectionController: ListSelectionController
 
-    /** Ids of the rows on screen (committed to the adapter): select-all must not pick up results still in the debounce. */
+    /** Ids of rows on screen (committed to the adapter), so select-all skips results still in the debounce. */
     private var shownIds: List<Long> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
