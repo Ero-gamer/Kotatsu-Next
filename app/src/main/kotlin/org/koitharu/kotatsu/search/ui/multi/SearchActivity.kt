@@ -30,6 +30,7 @@ import org.koitharu.kotatsu.list.ui.MangaSelectionDecoration
 import org.koitharu.kotatsu.list.ui.adapter.MangaListListener
 import org.koitharu.kotatsu.list.ui.adapter.TypedListSpacingDecoration
 import org.koitharu.kotatsu.list.ui.model.ListHeader
+import org.koitharu.kotatsu.list.ui.model.LoadingState
 import org.koitharu.kotatsu.list.ui.model.MangaListModel
 import org.koitharu.kotatsu.list.ui.size.DynamicItemSizeResolver
 import org.koitharu.kotatsu.parsers.model.Manga
@@ -108,8 +109,8 @@ class SearchActivity :
                 .flatMap { group -> group.list.map { it.id } }
                 .distinct()
             shownIds = ids
-            // Titles that left the results (retry, filter) must not stay selected; keep the selection while loading
-            if (ids.isNotEmpty()) selectionController.retainAll(ids.toSet())
+            // Titles that left the results (retry, filter) must not stay selected; keep it while the loading placeholder shows
+            if (ids.isNotEmpty() || list.none { it is LoadingState }) selectionController.retainAll(ids.toSet())
             selectionController.onOrderedIdsChanged()
         }
         viewModel.onError.observeEvent(this, SnackbarErrorObserver(viewBinding.recyclerView, null))
