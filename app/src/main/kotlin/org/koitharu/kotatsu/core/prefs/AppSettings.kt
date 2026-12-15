@@ -91,6 +91,19 @@ constructor(
             prefs.getString(KEY_THEME, null)?.toIntOrNull()
                 ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
 
+    var isAutoTrackEnabled: Boolean
+        get() = prefs.getBoolean(KEY_SCROBBLER_AUTO_TRACK, true)
+        set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_AUTO_TRACK, value) }
+
+    /** Titles the user unlinked from a tracker: auto-track must not link them again. */
+    fun isAutoTrackDeclined(serviceId: Int, mangaId: Long): Boolean =
+        "$serviceId:$mangaId" in prefs.getStringSet(KEY_SCROBBLER_AUTO_DECLINED, null).orEmpty()
+
+    fun declineAutoTrack(serviceId: Int, mangaId: Long) {
+        val updated = prefs.getStringSet(KEY_SCROBBLER_AUTO_DECLINED, null).orEmpty() + "$serviceId:$mangaId"
+        prefs.edit { putStringSet(KEY_SCROBBLER_AUTO_DECLINED, updated) }
+    }
+
     val colorScheme: ColorScheme
         get() = prefs.getEnumValue(KEY_COLOR_THEME, ColorScheme.default)
 
@@ -1383,6 +1396,8 @@ constructor(
         const val KEY_TUNE_NEXT_CHAPTER = "reader_tune_next_chapter"
         const val KEY_SIMILAR_SOURCES = "similar_sources"
         const val KEY_SIMILAR_EXCLUDED = "similar_excluded_sources"
+        const val KEY_SCROBBLER_AUTO_TRACK = "scrobbler_auto_track"
+        const val KEY_SCROBBLER_AUTO_DECLINED = "scrobbler_auto_declined"
         const val KEY_SIMILAR_HIDE_EMPTY = "similar_hide_empty"
         const val KEY_EINK_FLASH = "eink_flash"
         const val KEY_EINK_FLASH_DURATION = "eink_flash_duration"

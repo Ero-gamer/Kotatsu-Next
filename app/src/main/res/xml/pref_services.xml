@@ -47,6 +47,13 @@
 
 	<PreferenceCategory android:title="@string/tracking">
 
+		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:icon="@drawable/ic_sync"
+			android:key="scrobbler_auto_track"
+			android:summary="@string/tracker_auto_track_summary"
+			android:title="@string/tracker_auto_track" />
+
 		<Preference
 			android:icon="@drawable/ic_anilist"
 			android:key="anilist"

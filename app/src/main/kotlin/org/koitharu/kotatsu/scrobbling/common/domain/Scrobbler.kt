@@ -73,6 +73,20 @@ abstract class Scrobbler(
         repository.createRate(mangaId, targetId)
     }
 
+    /**
+     * Links [mangaId] to [targetId] and syncs [localChapter] only when it is ahead of the tracker's
+     * progress, so existing higher progress is never lowered. Returns the chapter count on the tracker.
+     */
+    suspend fun linkAndSyncNonDowngrading(mangaId: Long, targetId: Long, localChapter: Int): Int {
+        repository.createRate(mangaId, targetId)
+        val entity = db.getScrobblingDao().find(scrobblerService.id, mangaId) ?: return localChapter.coerceAtLeast(0)
+        if (localChapter > entity.chapter) {
+            repository.updateRate(entity.id, entity.mangaId, localChapter)
+            return localChapter
+        }
+        return entity.chapter
+    }
+
     suspend fun scrobble(manga: Manga, chapterId: Long) {
         var chapters = manga.chapters
         if (chapters.isNullOrEmpty()) {

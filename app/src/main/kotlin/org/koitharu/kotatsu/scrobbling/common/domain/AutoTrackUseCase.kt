@@ -1,0 +1,107 @@
+package org.koitharu.kotatsu.scrobbling.common.domain
+
+import android.os.SystemClock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import org.koitharu.kotatsu.core.db.MangaDatabase
+import org.koitharu.kotatsu.core.prefs.AppSettings
+import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
+import org.koitharu.kotatsu.core.util.ext.processLifecycleScope
+import org.koitharu.kotatsu.parsers.model.Manga
+import org.koitharu.kotatsu.parsers.util.findById
+import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerManga
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Links an unlinked manga on every connected tracker while the user reads it. Only a confident,
+ * unique title match is linked (and synced without lowering tracker progress); anything else is left
+ * alone, and is not searched again for a while so reading never turns into a stream of tracker requests.
+ */
+@Singleton
+class AutoTrackUseCase @Inject constructor(
+    private val db: MangaDatabase,
+    private val settings: AppSettings,
+    private val scrobblers: Set<@JvmSuppressWildcards Scrobbler>,
+) {
+
+    private val inFlight = ConcurrentHashMap.newKeySet<Pair<Int, Long>>()
+
+    /** When a manga was last tried on a tracker, and how long to wait before trying again. */
+    private val retryNotBefore = ConcurrentHashMap<Pair<Int, Long>, Long>()
+
+    /** Fire-and-forget: call after the reading history is persisted. */
+    fun onChapterReadAsync(manga: Manga, chapterId: Long) {
+        if (!settings.isAutoTrackEnabled) return
+        val connected = scrobblers.filter { it.isEnabled }
+        if (connected.isEmpty()) return
+        val chapter = resolveChapterNumber(manga, chapterId)
+        processLifecycleScope.launch(Dispatchers.Default) {
+            for (scrobbler in connected) {
+                runCatchingCancellable {
+                    process(manga, chapter, scrobbler)
+                }.onFailure { it.printStackTraceDebug() }
+            }
+        }
+    }
+
+    private suspend fun process(manga: Manga, chapter: Int, scrobbler: Scrobbler) {
+        val service = scrobbler.scrobblerService
+        val key = service.id to manga.id
+        if (settings.isAutoTrackDeclined(service.id, manga.id)) return
+        val now = SystemClock.elapsedRealtime()
+        if (now < (retryNotBefore[key] ?: 0L)) return
+        if (!inFlight.add(key)) return
+        try {
+            if (db.getScrobblingDao().find(service.id, manga.id) != null) {
+                // already linked: history updates arrive often, so do not ask the database every time
+                retryNotBefore[key] = now + NO_MATCH_COOLDOWN_MS
+                return
+            }
+            val match = try {
+                findMatch(manga, scrobbler)
+            } catch (e: Exception) {
+                // a rate limit or an outage: back off for a short while, and rethrow for the log
+                retryNotBefore[key] = now + ERROR_COOLDOWN_MS
+                throw e
+            }
+            if (match == null) {
+                retryNotBefore[key] = now + NO_MATCH_COOLDOWN_MS
+                return
+            }
+            scrobbler.linkAndSyncNonDowngrading(manga.id, match.id, chapter)
+        } finally {
+            inFlight.remove(key)
+        }
+    }
+
+    private suspend fun findMatch(manga: Manga, scrobbler: Scrobbler): ScrobblerManga? {
+        val merged = LinkedHashMap<Long, ScrobblerManga>()
+        for (query in TrackerTitleMatcher.buildSearchQueries(manga.title, manga.altTitles)) {
+            for (candidate in scrobbler.findManga(query, 0)) {
+                merged.putIfAbsent(candidate.id, candidate)
+            }
+            val result = TrackerTitleMatcher.match(manga.title, manga.altTitles, merged.values.toList())
+            if (result is TrackerTitleMatcher.MatchResult.Exact) return result.match
+        }
+        return null
+    }
+
+    companion object {
+
+        private const val NO_MATCH_COOLDOWN_MS = 6 * 60 * 60 * 1000L
+        private const val ERROR_COOLDOWN_MS = 15 * 60 * 1000L
+
+        fun resolveChapterNumber(manga: Manga, chapterId: Long): Int {
+            val chapters = manga.chapters ?: return 0
+            val chapter = chapters.findById(chapterId) ?: return 0
+            return if (chapter.number > 0f) {
+                chapter.number.toInt()
+            } else {
+                chapters.filter { it.branch == chapter.branch }.indexOf(chapter) + 1
+            }
+        }
+    }
+}

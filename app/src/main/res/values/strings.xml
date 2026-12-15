@@ -1562,4 +1562,6 @@
     <string name="log_mark">Add marker</string>
     <string name="log_marked">Marker added</string>
     <string name="log_not_started">The logger is stopped. Start it to record.</string>
+    <string name="tracker_auto_track">Auto-track when reading</string>
+    <string name="tracker_auto_track_summary">Link unlinked series to connected trackers when you read them, only on a confident title match</string>
 </resources>
