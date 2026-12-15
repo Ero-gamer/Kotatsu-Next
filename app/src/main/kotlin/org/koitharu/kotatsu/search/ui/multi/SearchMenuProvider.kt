@@ -7,7 +7,16 @@ import android.view.MenuItem
 import androidx.core.view.MenuProvider
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.nav.router
+import org.koitharu.kotatsu.parsers.model.MangaState
 import org.koitharu.kotatsu.search.domain.SearchKind
+
+private val STATE_ITEMS = listOf(
+    R.id.action_state_ongoing to MangaState.ONGOING,
+    R.id.action_state_finished to MangaState.FINISHED,
+    R.id.action_state_paused to MangaState.PAUSED,
+    R.id.action_state_abandoned to MangaState.ABANDONED,
+    R.id.action_state_upcoming to MangaState.UPCOMING,
+)
 
 class SearchMenuProvider(
     private val activity: SearchActivity,
@@ -30,9 +39,18 @@ class SearchMenuProvider(
         )?.isChecked = true
         menu.findItem(R.id.action_filter_pinned_only)?.isVisible = !viewModel.isCustomSimilar
         menu.findItem(R.id.action_filter_hide_empty)?.isChecked = viewModel.isHideEmpty
+        val selected = viewModel.selectedStates.value
+        for ((id, state) in STATE_ITEMS) {
+            menu.findItem(id)?.isChecked = state in selected
+        }
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        STATE_ITEMS.firstOrNull { it.first == menuItem.itemId }?.let { (_, state) ->
+            viewModel.toggleState(state)
+            menuItem.isChecked = state in viewModel.selectedStates.value
+            return true
+        }
         when (menuItem.itemId) {
             R.id.action_filter_pinned_only -> {
                 menuItem.isChecked = !menuItem.isChecked
