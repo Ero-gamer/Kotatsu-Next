@@ -66,6 +66,15 @@ constructor(
     // SharedPreferences if MMKV cannot load). Same SharedPreferences contract either way.
     private val prefs: SharedPreferences = MmkvPreferences.openAppSettings(context)
 
+    init {
+        if (!prefs.contains(KEY_COLOR_THEME)) {
+            // Existing installs keep the previous default; fresh installs get the new one.
+            val isExistingInstall = prefs.all.isNotEmpty() || context.getDatabasePath("kotatsu-db").exists()
+            val initialScheme = if (isExistingInstall) ColorScheme.legacyDefault else ColorScheme.default
+            prefs.edit { putEnumValue(KEY_COLOR_THEME, initialScheme) }
+        }
+    }
+
     /** Lets `androidx.preference` screens read/write [prefs] (their own manager would use the XML file). */
     val preferenceDataStore: PreferenceDataStore by lazy(LazyThreadSafetyMode.PUBLICATION) {
         SharedPreferencesDataStore(prefs)

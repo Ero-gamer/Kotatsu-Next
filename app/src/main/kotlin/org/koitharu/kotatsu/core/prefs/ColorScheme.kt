@@ -62,6 +62,14 @@ enum class ColorScheme(
 
         val default: ColorScheme
             get() = if (DynamicColors.isDynamicColorAvailable()) {
+                EXPRESSIVE
+            } else {
+                DEFAULT
+            }
+
+        /** The default before Expressive: kept for installs that upgrade without a stored theme. */
+        val legacyDefault: ColorScheme
+            get() = if (DynamicColors.isDynamicColorAvailable()) {
                 MONET
             } else {
                 DEFAULT
