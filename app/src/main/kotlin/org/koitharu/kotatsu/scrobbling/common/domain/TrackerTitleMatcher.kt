@@ -143,33 +143,39 @@ object TrackerTitleMatcher {
         if (aNoArt.length >= 4 && aNoArt == bNoArt) {
             return if (bHadBrackets && !aHadBrackets) 0.91f else 0.97f
         }
+        return fuzzyScore(aCompact, bCompact, a, b)
+    }
+
+    /** Blend of edit distance and shared words, plus guarded boosts for typos and added subtitles. */
+    private fun fuzzyScore(aCompact: String, bCompact: String, a: String, b: String): Float {
         val tokensA = a.split(' ').filter { it.isNotEmpty() }.toSet()
         val tokensB = b.split(' ').filter { it.isNotEmpty() }.toSet()
         val union = tokensA.union(tokensB).size
         val jaccard = if (union == 0) 0f else tokensA.intersect(tokensB).size.toFloat() / union
         val maxLen = max(aCompact.length, bCompact.length)
-        val minLen = min(aCompact.length, bCompact.length)
         val dist = levenshtein(aCompact, bCompact)
         val levSim = if (maxLen == 0) 0f else 1f - dist.toFloat() / maxLen
-        // 1-2 character typo or possessive on longer titles; off when the digits differ ("Title" vs "Title 2").
+        val blended = (0.58f * levSim + 0.42f * jaccard).coerceAtMost(0.95f)
+        return max(max(blended, typoBoost(aCompact, bCompact, dist, levSim)), containsBoost(aCompact, bCompact))
+            .coerceIn(0f, 0.95f)
+    }
+
+    /** 1-2 character typo or possessive on longer titles; off when the digits differ ("Title" vs "Title 2"). */
+    private fun typoBoost(aCompact: String, bCompact: String, dist: Int, levSim: Float): Float {
+        val minLen = min(aCompact.length, bCompact.length)
         val digitsEqual = aCompact.filter { it.isDigit() } == bCompact.filter { it.isDigit() }
-        val typoBoost = if (
-            digitsEqual &&
+        val isTypo = digitsEqual &&
             ((minLen >= 10 && dist <= 2) || (minLen >= 7 && dist == 1)) &&
             abs(aCompact.length - bCompact.length) <= 2
-        ) {
-            (levSim * 0.98f).coerceAtMost(0.95f)
-        } else {
-            0f
-        }
-        // Capped below the auto-link threshold so a spin-off never auto-links to its base series.
-        val containsBoost = if (minLen >= 4 && (aCompact.contains(bCompact) || bCompact.contains(aCompact))) {
-            (0.70f * (minLen.toFloat() / maxLen) + 0.16f).coerceAtMost(0.87f)
-        } else {
-            0f
-        }
-        val blended = (0.58f * levSim + 0.42f * jaccard).coerceAtMost(0.95f)
-        return max(max(blended, typoBoost), containsBoost).coerceIn(0f, 0.95f)
+        return if (isTypo) (levSim * 0.98f).coerceAtMost(0.95f) else 0f
+    }
+
+    /** Capped below the auto-link threshold so a spin-off never auto-links to its base series. */
+    private fun containsBoost(aCompact: String, bCompact: String): Float {
+        val minLen = min(aCompact.length, bCompact.length)
+        val maxLen = max(aCompact.length, bCompact.length)
+        val contains = minLen >= 4 && (aCompact.contains(bCompact) || bCompact.contains(aCompact))
+        return if (contains) (0.70f * (minLen.toFloat() / maxLen) + 0.16f).coerceAtMost(0.87f) else 0f
     }
 
     private fun evaluate(localTitles: List<String>, candidate: ScrobblerManga): Scored {
@@ -234,7 +240,7 @@ object TrackerTitleMatcher {
         // A unique high-confidence fuzzy match: a 1-2 character typo, a missing article, minor phrasing.
         val clearFuzzyWinner = top.score >= FUZZY_AUTO_THRESHOLD &&
             runnerUpScore < FUZZY_RUNNER_UP_MAX &&
-            (top.score - runnerUpScore) >= FUZZY_MIN_MARGIN
+            top.score - runnerUpScore >= FUZZY_MIN_MARGIN
         return if (strictBeatsRunnerUp || clearFuzzyWinner) {
             MatchResult.Exact(top.manga, top.score)
         } else {
