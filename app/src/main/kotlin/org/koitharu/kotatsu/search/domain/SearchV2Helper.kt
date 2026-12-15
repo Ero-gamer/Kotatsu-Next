@@ -48,8 +48,7 @@ class SearchV2Helper @AssistedInject constructor(
         return SearchResults(listFilter = listFilter, sortOrder = sortOrder, manga = result)
     }
 
-    fun supportsStateFilter(kind: SearchKind): Boolean =
-        kind == SearchKind.TAG || mangaRepositoryFactory.create(source).filterCapabilities.isSearchWithFiltersSupported
+    fun supportsStateFilter(kind: SearchKind): Boolean = kind == SearchKind.TAG || mangaRepositoryFactory.create(source).filterCapabilities.isSearchWithFiltersSupported
 
     private suspend fun MangaRepository.getFilter(
         query: String,
