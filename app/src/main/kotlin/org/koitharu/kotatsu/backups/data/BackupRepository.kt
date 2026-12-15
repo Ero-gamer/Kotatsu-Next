@@ -444,9 +444,45 @@ class BackupRepository @Inject constructor(
         getMangaDao().upsert(manga.toEntity(), tags)
     }
 
-    private suspend inline fun <T> Sequence<T>.restoreToDb(crossinline block: suspend MangaDatabase.(T) -> Unit): CompositeResult = restoreEach { item ->
-        database.withTransaction {
-            database.block(item)
+    /**
+     * Records go to the database in batches of [RESTORE_BATCH_SIZE] per transaction: one commit per record is
+     * far slower on a large library. A failed batch is redone record by record, so one bad record costs only itself.
+     * A record that cannot be read ends the section, but everything read before it is restored first.
+     */
+    private suspend inline fun <T> Sequence<T>.restoreToDb(crossinline block: suspend MangaDatabase.(T) -> Unit): CompositeResult {
+        var result = CompositeResult.EMPTY
+        val iterator = iterator()
+        val batch = ArrayList<T>(RESTORE_BATCH_SIZE)
+        while (true) {
+            batch.clear()
+            var readError: Throwable? = null
+            while (batch.size < RESTORE_BATCH_SIZE) {
+                val item = runCatchingCancellable {
+                    if (iterator.hasNext()) iterator.next() else null
+                }.getOrElse { e ->
+                    readError = e
+                    null
+                } ?: break
+                batch.add(item)
+            }
+            if (batch.isNotEmpty()) {
+                val batched = runCatchingCancellable {
+                    database.withTransaction {
+                        for (item in batch) database.block(item)
+                    }
+                }
+                if (batched.isSuccess) {
+                    repeat(batch.size) { result += Result.success(Unit) }
+                } else {
+                    for (item in batch) {
+                        result += runCatchingCancellable {
+                            database.withTransaction { database.block(item) }
+                        }
+                    }
+                }
+            }
+            readError?.let { return result + CompositeResult.failure(it) }
+            if (batch.size < RESTORE_BATCH_SIZE) return result
         }
     }
 
@@ -469,5 +505,10 @@ class BackupRepository @Inject constructor(
             } ?: return result
             result += runCatchingCancellable { block(item) }
         }
+    }
+
+    private companion object {
+
+        const val RESTORE_BATCH_SIZE = 50
     }
 }
