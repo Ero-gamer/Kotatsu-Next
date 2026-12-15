@@ -52,8 +52,7 @@ object DownloadIntegrity {
         }
     }
 
-    private fun ByteArray.startsWith(vararg prefix: Int): Boolean =
-        size >= prefix.size && prefix.indices.all { this[it] == prefix[it].toByte() }
+    private fun ByteArray.startsWith(vararg prefix: Int): Boolean = size >= prefix.size && prefix.indices.all { this[it] == prefix[it].toByte() }
 
     private fun ByteArray.isWebp(): Boolean = size >= 12 &&
         this[0] == 'R'.code.toByte() && this[1] == 'I'.code.toByte() &&
@@ -61,11 +60,10 @@ object DownloadIntegrity {
         this[8] == 'W'.code.toByte() && this[9] == 'E'.code.toByte() &&
         this[10] == 'B'.code.toByte() && this[11] == 'P'.code.toByte()
 
-    private fun readLittleEndianUInt32(data: ByteArray, offset: Int): Long =
-        (data[offset].toLong() and 0xFF) or
-            ((data[offset + 1].toLong() and 0xFF) shl 8) or
-            ((data[offset + 2].toLong() and 0xFF) shl 16) or
-            ((data[offset + 3].toLong() and 0xFF) shl 24)
+    private fun readLittleEndianUInt32(data: ByteArray, offset: Int): Long = (data[offset].toLong() and 0xFF) or
+        ((data[offset + 1].toLong() and 0xFF) shl 8) or
+        ((data[offset + 2].toLong() and 0xFF) shl 16) or
+        ((data[offset + 3].toLong() and 0xFF) shl 24)
 
     private fun RandomAccessFile.tailContains(length: Long, window: Int, needle: ByteArray): Boolean {
         val size = minOf(length, window.toLong()).toInt()

@@ -96,8 +96,7 @@ constructor(
         set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_AUTO_TRACK, value) }
 
     /** Titles the user unlinked from a tracker: auto-track must not link them again. */
-    fun isAutoTrackDeclined(serviceId: Int, mangaId: Long): Boolean =
-        "$serviceId:$mangaId" in prefs.getStringSet(KEY_SCROBBLER_AUTO_DECLINED, null).orEmpty()
+    fun isAutoTrackDeclined(serviceId: Int, mangaId: Long): Boolean = "$serviceId:$mangaId" in prefs.getStringSet(KEY_SCROBBLER_AUTO_DECLINED, null).orEmpty()
 
     fun declineAutoTrack(serviceId: Int, mangaId: Long) {
         val updated = prefs.getStringSet(KEY_SCROBBLER_AUTO_DECLINED, null).orEmpty() + "$serviceId:$mangaId"
