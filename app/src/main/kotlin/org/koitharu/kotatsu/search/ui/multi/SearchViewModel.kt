@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
@@ -179,14 +180,6 @@ class SearchViewModel @Inject constructor(
             if (state in current) current - state else current + state
         }
         refreshFilterCapableSources(updated)
-    }
-
-    private fun <T> MutableStateFlow<T>.updateAndGet(transform: (T) -> T): T {
-        while (true) {
-            val prev = value
-            val next = transform(prev)
-            if (compareAndSet(prev, next)) return next
-        }
     }
 
     /** Re-asks the sources that can combine a state with the query, so the filter is not limited to page one. */
@@ -419,7 +412,11 @@ class SearchViewModel @Inject constructor(
     )
 
     private fun appendResult(item: SearchResultsListModel?) {
-        if (item != null) {
+        if (item == null) return
+        // a state refresh may have put this source's newer row in already: do not add the stale one beside it
+        val isStale = item.titleResId == 0 &&
+            results.value.any { it.titleResId == 0 && it.source == item.source }
+        if (!isStale) {
             results.append(item)
         }
     }
@@ -467,9 +464,10 @@ class SearchViewModel @Inject constructor(
     ): List<SearchResultsListModel> {
         if (states.isEmpty()) return rows
         return rows.mapNotNull { row ->
-            if (row.error != null && row.list.isEmpty()) return@mapNotNull null
+            // a failed source stays visible: hiding it would read as "nothing found"
+            if (row.error != null && row.list.isEmpty()) return@mapNotNull row
             val serverApplied = row.listFilter?.states.orEmpty()
-            val isServerFiltered = serverApplied.isNotEmpty() && serverApplied == states
+            val isServerFiltered = serverApplied.isNotEmpty() && states.containsAll(serverApplied)
             val items = row.list.filter { item ->
                 val st = item.manga.state
                 if (isServerFiltered) st == null || st in states else st in states

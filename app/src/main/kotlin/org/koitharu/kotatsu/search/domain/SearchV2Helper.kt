@@ -48,7 +48,15 @@ class SearchV2Helper @AssistedInject constructor(
         return SearchResults(listFilter = listFilter, sortOrder = sortOrder, manga = result)
     }
 
-    fun supportsStateFilter(kind: SearchKind): Boolean = kind == SearchKind.TAG || mangaRepositoryFactory.create(source).filterCapabilities.isSearchWithFiltersSupported
+    /** True when a state can be sent to the source along with the query, so re-querying on a toggle can help. */
+    suspend fun supportsStateFilter(kind: SearchKind): Boolean {
+        val repository = mangaRepositoryFactory.create(source)
+        val canCombine = kind == SearchKind.TAG || repository.filterCapabilities.isSearchWithFiltersSupported
+        return canCombine &&
+            runCatchingCancellable { repository.getFilterOptions().availableStates }
+                .getOrDefault(emptySet())
+                .isNotEmpty()
+    }
 
     private suspend fun MangaRepository.getFilter(
         query: String,
