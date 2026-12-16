@@ -735,12 +735,15 @@ class TrackerBackfillViewModel @Inject constructor(
             ScrobblerService.ANILIST,
             ScrobblerService.MAL,
             ScrobblerService.SHIKIMORI,
+            ScrobblerService.MANGABAKA,
             -> 2
         }
 
         private fun scanPaceMsFor(service: ScrobblerService): Long = when (service) {
             ScrobblerService.KITSU -> 80L
-            ScrobblerService.MAL -> 400L
+            ScrobblerService.MAL,
+            ScrobblerService.MANGABAKA,
+            -> 400L
             ScrobblerService.SHIKIMORI -> 450L
             ScrobblerService.ANILIST -> 1_050L
         }

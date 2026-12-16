@@ -633,6 +633,7 @@
     <string name="proxy">Proxy</string>
     <string name="invalid_value_message">Invalid value</string>
     <string name="kitsu" translatable="false">Kitsu</string>
+    <string name="mangabaka" translatable="false">MangaBaka</string>
     <string name="email_password_enter_hint">Enter your email and password to continue</string>
     <string name="downloaded">Downloaded</string>
     <string name="images_proxy_title">Images optimization proxy</string>
@@ -1613,5 +1614,5 @@
     <string name="tracker_backfill_dont_ask">Don\'t ask again</string>
     <string name="tracker_link_and_sync">Link &amp; sync %1$d series</string>
     <string name="tracker_no_connected_title">No tracker connected</string>
-    <string name="tracker_no_connected_summary">Sign in to a tracker (AniList, MyAnimeList, Kitsu or Shikimori) first.</string>
+    <string name="tracker_no_connected_summary">Sign in to a tracker (AniList, MyAnimeList, Kitsu, Shikimori or MangaBaka) first.</string>
 </resources>

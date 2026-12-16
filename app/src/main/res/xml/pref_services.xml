@@ -82,6 +82,13 @@
 			app:icon="@drawable/ic_mal" />
 
 		<Preference
+			android:icon="@drawable/ic_mangabaka"
+			android:key="mangabaka"
+			android:summary="@string/loading_"
+			android:title="@string/mangabaka"
+			app:icon="@drawable/ic_mangabaka" />
+
+		<Preference
 			android:icon="@drawable/ic_shikimori"
 			android:key="shikimori"
 			android:summary="@string/loading_"
