@@ -69,7 +69,7 @@ import java.time.format.TextStyle as DateTextStyle
  */
 @Composable
 fun StatsScreenBento(
-    state: StatsUiState = sampleStatsUiState(StatsRange.MONTH),
+    state: StatsUiState,
     modifier: Modifier = Modifier,
     onRangeSelect: (StatsRange) -> Unit = {},
     onAllCategoriesClick: () -> Unit = {},
@@ -135,7 +135,9 @@ private fun BentoContent(
         CategoryChips(state.categories, state.isUnfiltered, onAllCategoriesClick, onCategoryToggle)
         Spacer(Modifier.height(16.dp))
         if (state.isEmpty) {
-            StatsEmptyCard(Modifier.padding(horizontal = 16.dp))
+            if (!state.isLoading) {
+                StatsEmptyCard(Modifier.padding(horizontal = 16.dp))
+            }
         } else {
             BentoBody(state, dark, onSeriesClick)
         }
@@ -460,14 +462,16 @@ private fun TimeTile(state: StatsUiState, tones: HueTones, badge: HueTones, modi
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val falling = (state.trendPercent ?: 0) < 0
-            Icon(
-                painter = painterResource(R.drawable.ic_trending_small),
-                contentDescription = null,
-                tint = tones.onContainer,
-                modifier = Modifier
-                    .size(14.dp)
-                    .graphicsLayer { scaleY = if (falling) -1f else 1f },
-            )
+            if (state.trendPercent != null) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_trending_small),
+                    contentDescription = null,
+                    tint = tones.onContainer,
+                    modifier = Modifier
+                        .size(14.dp)
+                        .graphicsLayer { scaleY = if (falling) -1f else 1f },
+                )
+            }
             Spacer(Modifier.width(4.dp))
             Text(
                 text = state.trendText(),
@@ -640,7 +644,7 @@ private fun WeekChart(state: StatsUiState, dark: Boolean) {
     val cs = MaterialTheme.colorScheme
     val week = state.lastSevenDays
     val max = week.maxOfOrNull { it.minutes }?.coerceAtLeast(1) ?: 1
-    val peakIndex = week.indices.maxByOrNull { week[it].minutes } ?: -1
+    val peakIndex = week.indices.filter { week[it].minutes > 0 }.maxByOrNull { week[it].minutes } ?: -1
     val normal = StatsHue.COBALT.tones(dark)
     val peak = StatsHue.CORAL.tones(dark)
     Column(

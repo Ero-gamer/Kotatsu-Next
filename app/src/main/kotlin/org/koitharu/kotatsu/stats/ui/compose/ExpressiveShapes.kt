@@ -18,8 +18,6 @@ import kotlin.math.sin
 
 /**
  * Outlines of Material 3 Expressive shapes as points in the unit square (x0, y0, x1, y1, ...).
- * Compose shapes and the share card's Canvas both draw from these, so the PNG uses the very same
- * cookies and clovers as the story.
  */
 object ShapeGeometry {
 

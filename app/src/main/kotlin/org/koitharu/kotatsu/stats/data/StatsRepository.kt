@@ -121,7 +121,7 @@ class StatsRepository @Inject constructor(
         }
 
         // Streaks from all recorded reading dates
-        val allTimestamps = dao.getAllSessionTimestamps()
+        val allTimestamps = dao.getSessionTimestamps(selectedCategories)
         val activeDates = allTimestamps.mapTo(HashSet()) { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
         var currentStreak = 0
         var cursor = if (today in activeDates) today else today.minusDays(1)
