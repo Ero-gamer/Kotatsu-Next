@@ -29,7 +29,8 @@ object DownloadIntegrity {
         if (expectedContentLength >= 0L && length != expectedContentLength) {
             throw IOException("Incomplete download of ${file.name}: expected $expectedContentLength bytes, got $length")
         }
-        if (length < HEADER_BYTES) return
+        // no supported image format fits in fewer bytes: a recognizable header may have been cut off
+        if (length < HEADER_BYTES) throw IOException("Downloaded image is too short: ${file.name} ($length bytes)")
         RandomAccessFile(file, "r").use { raf ->
             val header = ByteArray(HEADER_BYTES)
             raf.readFully(header)

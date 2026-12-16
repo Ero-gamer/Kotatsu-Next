@@ -133,7 +133,8 @@ class SuggestionsWorker @AssistedInject constructor(
     private fun isAppOnScreen(): Boolean {
         val state = ActivityManager.RunningAppProcessInfo()
         ActivityManager.getMyMemoryState(state)
-        return state.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+        return state.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND ||
+            state.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
