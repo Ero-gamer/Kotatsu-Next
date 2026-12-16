@@ -106,6 +106,7 @@ import org.koitharu.kotatsu.settings.sources.catalog.SourcesCatalogActivity
 import org.koitharu.kotatsu.settings.storage.MangaDirectorySelectDialog
 import org.koitharu.kotatsu.settings.storage.directories.MangaDirectoriesActivity
 import org.koitharu.kotatsu.settings.tracker.categories.TrackerCategoriesConfigSheet
+import org.koitharu.kotatsu.settings.userdata.storage.ManageDownloadsActivity
 import org.koitharu.kotatsu.stats.ui.StatsActivity
 import org.koitharu.kotatsu.stats.ui.sheet.MangaStatsSheet
 import org.koitharu.kotatsu.suggestions.ui.SuggestionsActivity
@@ -360,6 +361,8 @@ class AppRouter private constructor(
     }
 
     fun openStatistic() = startActivity(StatsActivity::class.java)
+
+    fun openManageDownloads() = startActivity(ManageDownloadsActivity::class.java)
 
     @CheckResult
     fun openExternalBrowser(

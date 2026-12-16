@@ -309,6 +309,10 @@
 			android:name="org.koitharu.kotatsu.stats.ui.StatsActivity"
 			android:label="@string/reading_stats" />
 		<activity
+			android:name="org.koitharu.kotatsu.settings.userdata.storage.ManageDownloadsActivity"
+			android:exported="false"
+			android:label="@string/manage_downloaded_content" />
+		<activity
 			android:name="org.koitharu.kotatsu.alternatives.ui.AlternativesActivity"
 			android:label="@string/alternatives" />
 		<activity
