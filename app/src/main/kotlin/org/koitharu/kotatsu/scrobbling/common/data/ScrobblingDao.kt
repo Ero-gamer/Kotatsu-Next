@@ -20,6 +20,12 @@ abstract class ScrobblingDao {
     @Query("SELECT * FROM scrobblings WHERE scrobbler = :scrobbler")
     abstract fun observe(scrobbler: Int): Flow<List<ScrobblingEntity>>
 
+    @Query("SELECT manga_id FROM scrobblings WHERE scrobbler = :scrobbler")
+    abstract suspend fun findLinkedMangaIds(scrobbler: Int): List<Long>
+
+    @Query("SELECT target_id FROM scrobblings WHERE scrobbler = :scrobbler")
+    abstract suspend fun findLinkedTargetIds(scrobbler: Int): List<Long>
+
     @Upsert
     abstract suspend fun upsert(entity: ScrobblingEntity)
 

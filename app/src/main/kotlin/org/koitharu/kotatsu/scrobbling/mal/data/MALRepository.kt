@@ -17,11 +17,13 @@ import org.koitharu.kotatsu.parsers.util.parseJson
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerRepository
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerStorage
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblingEntity
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerLibraryEntry
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerManga
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerMangaInfo
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerType
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerUser
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblingStatus
 import java.security.SecureRandom
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -29,6 +31,7 @@ import javax.inject.Singleton
 private const val REDIRECT_URI = "kotatsu://mal-auth"
 private const val BASE_WEB_URL = "https://myanimelist.net"
 private const val BASE_API_URL = "https://api.myanimelist.net/v2"
+private const val MAX_LIST_PAGES = 20
 
 @Singleton
 class MALRepository @Inject constructor(
@@ -238,5 +241,73 @@ class MALRepository @Inject constructor(
         val codeVerifier = ByteArray(50)
         SecureRandom().nextBytes(codeVerifier)
         return Base64.encodeToString(codeVerifier, Base64.NO_WRAP or Base64.NO_PADDING or Base64.URL_SAFE)
+    }
+
+    override suspend fun fetchUserList(): List<ScrobblerLibraryEntry> {
+        val result = ArrayList<ScrobblerLibraryEntry>()
+        var nextUrl: String? = BASE_API_URL.toHttpUrl().newBuilder()
+            .addPathSegment("users")
+            .addPathSegment("@me")
+            .addPathSegment("mangalist")
+            .addQueryParameter("fields", "list_status,alternative_titles,main_picture")
+            .addQueryParameter("limit", "500")
+            .addQueryParameter("nsfw", "true")
+            .build()
+            .toString()
+        var pages = 0
+        while (nextUrl != null && pages < MAX_LIST_PAGES) {
+            pages++
+            val request = Request.Builder().url(nextUrl).get().build()
+            val response = okHttp.newCall(request).await().parseJson()
+            result.addAll(parseUserListPage(response))
+            nextUrl = response.optJSONObject("paging")?.getStringOrNull("next")
+        }
+        return result.distinctBy { it.targetId }
+    }
+
+    private fun parseUserListPage(response: JSONObject): List<ScrobblerLibraryEntry> {
+        val data = response.optJSONArray("data") ?: return emptyList()
+        val out = ArrayList<ScrobblerLibraryEntry>(data.length())
+        for (i in 0 until data.length()) {
+            val item = data.optJSONObject(i) ?: continue
+            val node = item.optJSONObject("node") ?: continue
+            val id = node.optLong("id", 0L)
+            val title = node.getStringOrNull("title") ?: continue
+            if (id == 0L) continue
+            val listStatus = item.optJSONObject("list_status")
+            val altObj = node.optJSONObject("alternative_titles")
+            val alts = buildList {
+                altObj?.getStringOrNull("en")?.let(::add)
+                altObj?.getStringOrNull("ja")?.let(::add)
+                val synonyms = altObj?.optJSONArray("synonyms")
+                for (k in 0 until (synonyms?.length() ?: 0)) {
+                    synonyms?.optString(k)?.takeIf { it.isNotBlank() }?.let(::add)
+                }
+            }.filter { it != title }.distinct()
+            val picture = node.optJSONObject("main_picture")
+            val isRereading = listStatus?.optBoolean("is_rereading", false) == true
+            out.add(
+                ScrobblerLibraryEntry(
+                    service = ScrobblerService.MAL,
+                    rateId = id.toInt(),
+                    targetId = id,
+                    title = title,
+                    altTitles = alts,
+                    coverUrl = picture?.getStringOrNull("large") ?: picture?.getStringOrNull("medium"),
+                    status = when (listStatus?.getStringOrNull("status")) {
+                        "plan_to_read" -> ScrobblingStatus.PLANNED
+                        "reading" -> if (isRereading) ScrobblingStatus.RE_READING else ScrobblingStatus.READING
+                        "completed" -> ScrobblingStatus.COMPLETED
+                        "on_hold" -> ScrobblingStatus.ON_HOLD
+                        "dropped" -> ScrobblingStatus.DROPPED
+                        else -> null
+                    },
+                    chaptersRead = listStatus?.optInt("num_chapters_read", 0) ?: 0,
+                    rating = ((listStatus?.optDouble("score", 0.0)?.toFloat() ?: 0f) / 10f).coerceIn(0f, 1f),
+                    externalUrl = "$BASE_WEB_URL/manga/$id",
+                ),
+            )
+        }
+        return out
     }
 }

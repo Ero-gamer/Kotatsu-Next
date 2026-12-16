@@ -22,13 +22,16 @@ import org.koitharu.kotatsu.parsers.util.urlEncoded
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerRepository
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerStorage
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblingEntity
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerLibraryEntry
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerManga
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerMangaInfo
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerUser
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblingStatus
 import org.koitharu.kotatsu.scrobbling.kitsu.data.KitsuInterceptor.Companion.VND_JSON
 
 private const val BASE_WEB_URL = "https://kitsu.app"
+private const val MAX_LIST_PAGES = 20
 
 class KitsuRepository(
     @ApplicationContext context: Context,
@@ -249,5 +252,71 @@ class KitsuRepository(
         is Number -> rawValue.toLong()
         is String -> rawValue.toLong()
         else -> throw IllegalArgumentException("Value $rawValue at \"$name\" is not of type long")
+    }
+
+    override suspend fun fetchUserList(): List<ScrobblerLibraryEntry> {
+        val userId = (cachedUser ?: loadUser()).id
+        val result = ArrayList<ScrobblerLibraryEntry>()
+        var nextUrl: String? = "$BASE_WEB_URL/api/edge/library-entries" +
+            "?filter[userId]=$userId&filter[kind]=manga&include=manga&page[limit]=500"
+        var pages = 0
+        while (nextUrl != null && pages < MAX_LIST_PAGES) {
+            pages++
+            val request = Request.Builder().get().url(nextUrl).build()
+            val response = okHttp.newCall(request).await().parseJson().ensureSuccess()
+            result.addAll(parseUserListPage(response))
+            nextUrl = response.optJSONObject("links")?.getStringOrNull("next")
+        }
+        return result.distinctBy { it.targetId }
+    }
+
+    private fun parseUserListPage(response: JSONObject): List<ScrobblerLibraryEntry> {
+        val mangaById = HashMap<Long, JSONObject>()
+        val included = response.optJSONArray("included")
+        for (i in 0 until (included?.length() ?: 0)) {
+            val obj = included?.optJSONObject(i) ?: continue
+            if (obj.optString("type") == "manga") {
+                mangaById[obj.optString("id").toLongOrNull() ?: continue] = obj
+            }
+        }
+        val data = response.optJSONArray("data") ?: return emptyList()
+        val out = ArrayList<ScrobblerLibraryEntry>(data.length())
+        for (i in 0 until data.length()) {
+            val entry = data.optJSONObject(i) ?: continue
+            val rateId = entry.optString("id").toIntOrNull() ?: continue
+            val attrs = entry.optJSONObject("attributes") ?: continue
+            val mangaId = entry.optJSONObject("relationships")
+                ?.optJSONObject("manga")
+                ?.optJSONObject("data")
+                ?.optString("id")
+                ?.toLongOrNull() ?: continue
+            val mangaAttrs = mangaById[mangaId]?.optJSONObject("attributes") ?: continue
+            val titles = mangaAttrs.optJSONObject("titles")?.valuesToStringList().orEmpty()
+            val title = mangaAttrs.getStringOrNull("canonicalTitle") ?: titles.firstOrNull() ?: continue
+            val poster = mangaAttrs.optJSONObject("posterImage")
+            val slug = mangaAttrs.getStringOrNull("slug") ?: mangaId.toString()
+            out.add(
+                ScrobblerLibraryEntry(
+                    service = ScrobblerService.KITSU,
+                    rateId = rateId,
+                    targetId = mangaId,
+                    title = title,
+                    altTitles = titles.filter { it != title }.distinct(),
+                    coverUrl = poster?.getStringOrNull("medium") ?: poster?.getStringOrNull("small"),
+                    status = when (attrs.getStringOrNull("status")) {
+                        "planned" -> ScrobblingStatus.PLANNED
+                        "current" -> ScrobblingStatus.READING
+                        "completed" -> ScrobblingStatus.COMPLETED
+                        "on_hold" -> ScrobblingStatus.ON_HOLD
+                        "dropped" -> ScrobblingStatus.DROPPED
+                        else -> null
+                    },
+                    chaptersRead = attrs.getIntOrDefault("progress", 0),
+                    rating = (attrs.getFloatOrDefault("ratingTwenty", 0f) / 20f).coerceIn(0f, 1f),
+                    externalUrl = "$BASE_WEB_URL/manga/$slug",
+                ),
+            )
+        }
+        return out
     }
 }

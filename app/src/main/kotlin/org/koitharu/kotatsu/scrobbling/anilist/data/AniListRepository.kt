@@ -21,11 +21,13 @@ import org.koitharu.kotatsu.parsers.util.toIntUp
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerRepository
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerStorage
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblingEntity
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerLibraryEntry
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerManga
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerMangaInfo
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerType
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerUser
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblingStatus
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
@@ -208,6 +210,85 @@ class AniListRepository @Inject constructor(
 			""",
         )
         return ScrobblerMangaInfo(response.getJSONObject("data").getJSONObject("Media"))
+    }
+
+    override suspend fun fetchUserList(): List<ScrobblerLibraryEntry> {
+        val userId = (cachedUser ?: loadUser()).id
+        val scoreFormat = ScoreFormat.of(storage[KEY_SCORE_FORMAT])
+        val json = doRequest(
+            REQUEST_QUERY,
+            """
+            MediaListCollection(userId: $userId, type: MANGA) {
+                lists {
+                    entries {
+                        id
+                        mediaId
+                        status
+                        score
+                        progress
+                        media {
+                            title { userPreferred romaji english native }
+                            synonyms
+                            coverImage { large medium }
+                            siteUrl
+                        }
+                    }
+                }
+            }
+            """,
+        )
+        return parseUserList(json, scoreFormat)
+    }
+
+    private fun parseUserList(response: JSONObject, scoreFormat: ScoreFormat): List<ScrobblerLibraryEntry> {
+        val lists = response.optJSONObject("data")?.optJSONObject("MediaListCollection")?.optJSONArray("lists")
+            ?: return emptyList()
+        val seen = LinkedHashMap<Long, ScrobblerLibraryEntry>()
+        for (i in 0 until lists.length()) {
+            val entries = lists.optJSONObject(i)?.optJSONArray("entries") ?: continue
+            for (j in 0 until entries.length()) {
+                val entry = entries.optJSONObject(j) ?: continue
+                val mediaId = entry.optLong("mediaId", 0L)
+                if (mediaId == 0L || mediaId in seen) continue
+                val media = entry.optJSONObject("media") ?: continue
+                val titles = media.optJSONObject("title")
+                val title = titles?.getStringOrNull("userPreferred")
+                    ?: titles?.getStringOrNull("romaji")
+                    ?: titles?.getStringOrNull("english")
+                    ?: continue
+                val alts = buildList {
+                    titles?.getStringOrNull("romaji")?.let(::add)
+                    titles?.getStringOrNull("english")?.let(::add)
+                    titles?.getStringOrNull("native")?.let(::add)
+                    val synonyms = media.optJSONArray("synonyms")
+                    for (k in 0 until (synonyms?.length() ?: 0)) {
+                        synonyms?.optString(k)?.takeIf { it.isNotBlank() }?.let(::add)
+                    }
+                }.filter { it != title }.distinct()
+                val cover = media.optJSONObject("coverImage")
+                seen[mediaId] = ScrobblerLibraryEntry(
+                    service = ScrobblerService.ANILIST,
+                    rateId = entry.optInt("id", 0),
+                    targetId = mediaId,
+                    title = title,
+                    altTitles = alts,
+                    coverUrl = cover?.getStringOrNull("large") ?: cover?.getStringOrNull("medium"),
+                    status = when (entry.getStringOrNull("status")) {
+                        "PLANNING" -> ScrobblingStatus.PLANNED
+                        "CURRENT" -> ScrobblingStatus.READING
+                        "REPEATING" -> ScrobblingStatus.RE_READING
+                        "COMPLETED" -> ScrobblingStatus.COMPLETED
+                        "PAUSED" -> ScrobblingStatus.ON_HOLD
+                        "DROPPED" -> ScrobblingStatus.DROPPED
+                        else -> null
+                    },
+                    chaptersRead = entry.optInt("progress", 0),
+                    rating = scoreFormat.normalize(entry.optDouble("score", 0.0).toFloat()),
+                    externalUrl = media.getStringOrNull("siteUrl").orEmpty(),
+                )
+            }
+        }
+        return seen.values.toList()
     }
 
     private suspend fun saveRate(json: JSONObject, mangaId: Long) {
