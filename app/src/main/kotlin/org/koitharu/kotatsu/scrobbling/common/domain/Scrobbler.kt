@@ -19,6 +19,7 @@ import org.koitharu.kotatsu.parsers.util.findById
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerRepository
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblingEntity
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerLibraryEntry
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerManga
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerMangaInfo
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
@@ -68,6 +69,8 @@ abstract class Scrobbler(
     }
 
     suspend fun findManga(query: String, offset: Int): List<ScrobblerManga> = repository.findManga(query, offset)
+
+    suspend fun fetchUserList(): List<ScrobblerLibraryEntry> = repository.fetchUserList()
 
     suspend fun linkManga(mangaId: Long, targetId: Long) {
         repository.createRate(mangaId, targetId)

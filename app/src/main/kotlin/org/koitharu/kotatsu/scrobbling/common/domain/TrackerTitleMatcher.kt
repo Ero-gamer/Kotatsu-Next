@@ -37,6 +37,7 @@ object TrackerTitleMatcher {
     private const val CLOSE_RUNNER_UP_THRESHOLD = 0.92f
     private const val MAX_QUERIES = 3
     private const val MAX_LEVENSHTEIN_LENGTH = 120
+    private const val MAX_AMBIGUOUS_CANDIDATES = 8
 
     sealed interface MatchResult {
 
@@ -49,6 +50,12 @@ object TrackerTitleMatcher {
         /** No candidate at all. */
         data object NoMatch : MatchResult
     }
+
+    /** A tracker candidate with its title-similarity score (0f..1f). */
+    data class ScoredCandidate(
+        val manga: ScrobblerManga,
+        val score: Float,
+    )
 
     private data class Scored(
         val manga: ScrobblerManga,
@@ -251,6 +258,27 @@ object TrackerTitleMatcher {
         } else {
             MatchResult.Ambiguous
         }
+    }
+
+    /** Best [limit] candidates for a manual pick, most similar first. */
+    fun rankCandidates(
+        title: String,
+        altTitles: Collection<String>,
+        candidates: List<ScrobblerManga>,
+        limit: Int = MAX_AMBIGUOUS_CANDIDATES,
+    ): List<ScoredCandidate> {
+        val distinct = candidates.distinctBy { it.id }
+        val localTitles = unpackTitles(title, altTitles)
+        if (localTitles.isEmpty()) return distinct.take(limit).map { ScoredCandidate(it, 0f) }
+        return distinct
+            .map { evaluate(localTitles, it) }
+            .sortedWith(
+                compareByDescending<Scored> { it.score }
+                    .thenByDescending { it.matchedLocalCount }
+                    .thenByDescending { it.manga.popularity },
+            )
+            .take(limit)
+            .map { ScoredCandidate(it.manga, it.score) }
     }
 
     private fun levenshtein(a: String, b: String): Int {
