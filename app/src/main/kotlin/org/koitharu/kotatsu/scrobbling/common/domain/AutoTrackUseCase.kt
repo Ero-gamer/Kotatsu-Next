@@ -71,7 +71,13 @@ class AutoTrackUseCase @Inject constructor(
                 retryNotBefore[key] = now + NO_MATCH_COOLDOWN_MS
                 return
             }
-            scrobbler.linkAndSyncNonDowngrading(manga.id, match.id, chapter)
+            try {
+                scrobbler.linkAndSyncNonDowngrading(manga.id, match.id, chapter)
+            } catch (e: Exception) {
+                // a failed tracker write must not be retried on every history update
+                retryNotBefore[key] = now + ERROR_COOLDOWN_MS
+                throw e
+            }
         } finally {
             inFlight.remove(key)
         }

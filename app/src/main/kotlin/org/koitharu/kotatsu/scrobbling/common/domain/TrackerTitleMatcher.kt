@@ -50,7 +50,7 @@ object TrackerTitleMatcher {
         data object NoMatch : MatchResult
     }
 
-    private class Scored(
+    private data class Scored(
         val manga: ScrobblerManga,
         val score: Float,
         val isStrictExact: Boolean,
@@ -98,7 +98,9 @@ object TrackerTitleMatcher {
             val p = raw.trim().trimEnd(',', ';', '/', '|', '-')
             if (p.length >= 2 && p.lowercase(Locale.ROOT) !in JUNK_ALT_TITLES) out.add(p)
         }
-        for (raw in listOf(title) + altTitles) {
+        // the primary title is one title even when it holds a separator ("Fate/Zero"); only alternatives are split
+        title.trim().takeIf { it.isNotEmpty() }?.let(::accept)
+        for (raw in altTitles) {
             val trimmed = raw.trim()
             if (trimmed.isNotEmpty()) ALT_SPLIT_REGEX.split(trimmed).forEach(::accept)
         }
@@ -155,7 +157,10 @@ object TrackerTitleMatcher {
         val maxLen = max(aCompact.length, bCompact.length)
         val dist = levenshtein(aCompact, bCompact)
         val levSim = if (maxLen == 0) 0f else 1f - dist.toFloat() / maxLen
-        val blended = (0.58f * levSim + 0.42f * jaccard).coerceAtMost(0.95f)
+        val digitsEqual = aCompact.filter { it.isDigit() } == bCompact.filter { it.isDigit() }
+        // differing digits ("Title 1" vs "Title 2") are different volumes or seasons: never auto-link on a blend
+        val blendCap = if (digitsEqual) 0.95f else FUZZY_AUTO_THRESHOLD - 0.01f
+        val blended = (0.58f * levSim + 0.42f * jaccard).coerceAtMost(blendCap)
         return max(max(blended, typoBoost(aCompact, bCompact, dist, levSim)), containsBoost(aCompact, bCompact))
             .coerceIn(0f, 0.95f)
     }
@@ -252,20 +257,20 @@ object TrackerTitleMatcher {
         if (a == b) return 0
         if (a.isEmpty()) return b.length
         if (b.isEmpty()) return a.length
-        val sa = a.take(MAX_LEVENSHTEIN_LENGTH)
-        val sb = b.take(MAX_LEVENSHTEIN_LENGTH)
-        var prev = IntArray(sb.length + 1) { it }
-        var curr = IntArray(sb.length + 1)
-        for (i in 1..sa.length) {
+        // too long to compare cheaply; never report a prefix match as a near-identical title
+        if (a.length > MAX_LEVENSHTEIN_LENGTH || b.length > MAX_LEVENSHTEIN_LENGTH) return max(a.length, b.length)
+        var prev = IntArray(b.length + 1) { it }
+        var curr = IntArray(b.length + 1)
+        for (i in 1..a.length) {
             curr[0] = i
-            for (j in 1..sb.length) {
-                val cost = if (sa[i - 1] == sb[j - 1]) 0 else 1
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
                 curr[j] = min(min(curr[j - 1] + 1, prev[j] + 1), prev[j - 1] + cost)
             }
             val tmp = prev
             prev = curr
             curr = tmp
         }
-        return prev[sb.length]
+        return prev[b.length]
     }
 }
