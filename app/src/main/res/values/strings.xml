@@ -1604,4 +1604,14 @@
     <string name="manage_downloads_sort_oldest">Oldest first</string>
     <string name="manage_downloads_sort_title">A–Z</string>
     <string name="manage_downloads_to_free">%1$s to free</string>
+    <string name="tracker_backfill">Link existing library</string>
+    <string name="tracker_backfill_summary">Scan your favourites and history to link unlinked series to your trackers</string>
+    <string name="tracker_backfill_prompt_title">Auto-track your existing library?</string>
+    <string name="tracker_backfill_prompt_text">You have %1$d unlinked series in your library. Match and sync them to your tracker without overwriting higher progress.</string>
+    <string name="tracker_backfill_review">Review &amp; Link</string>
+    <string name="tracker_backfill_later">Later</string>
+    <string name="tracker_backfill_dont_ask">Don\'t ask again</string>
+    <string name="tracker_link_and_sync">Link &amp; sync %1$d series</string>
+    <string name="tracker_no_connected_title">No tracker connected</string>
+    <string name="tracker_no_connected_summary">Sign in to a tracker (AniList, MyAnimeList, Kitsu or Shikimori) first.</string>
 </resources>

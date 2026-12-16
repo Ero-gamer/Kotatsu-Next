@@ -91,6 +91,10 @@ constructor(
             prefs.getString(KEY_THEME, null)?.toIntOrNull()
                 ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
 
+    var isBackfillPrompted: Boolean
+        get() = prefs.getBoolean(KEY_SCROBBLER_BACKFILL_PROMPTED, false)
+        set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_BACKFILL_PROMPTED, value) }
+
     var isAutoTrackEnabled: Boolean
         get() = prefs.getBoolean(KEY_SCROBBLER_AUTO_TRACK, true)
         set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_AUTO_TRACK, value) }
@@ -1396,6 +1400,8 @@ constructor(
         const val KEY_SIMILAR_SOURCES = "similar_sources"
         const val KEY_SIMILAR_EXCLUDED = "similar_excluded_sources"
         const val KEY_SCROBBLER_AUTO_TRACK = "scrobbler_auto_track"
+        const val KEY_SCROBBLER_BACKFILL = "scrobbler_backfill"
+        const val KEY_SCROBBLER_BACKFILL_PROMPTED = "scrobbler_backfill_prompted"
         const val KEY_SCROBBLER_AUTO_DECLINED = "scrobbler_auto_declined"
         const val KEY_SIMILAR_HIDE_EMPTY = "similar_hide_empty"
         const val KEY_EINK_FLASH = "eink_flash"

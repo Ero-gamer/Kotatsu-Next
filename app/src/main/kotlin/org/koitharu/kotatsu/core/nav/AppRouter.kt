@@ -92,6 +92,7 @@ import org.koitharu.kotatsu.reader.ui.colorfilter.ColorFilterConfigActivity
 import org.koitharu.kotatsu.reader.ui.config.ReaderConfigSheet
 import org.koitharu.kotatsu.reader.ui.info.ImageInfoSheet
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
+import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.config.ScrobblerConfigActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.selector.ScrobblingSelectorSheet
 import org.koitharu.kotatsu.search.domain.SearchKind
@@ -342,6 +343,10 @@ class AppRouter private constructor(
     }
 
     fun openReaderTapGridSettings() = startActivity(ReaderTapGridConfigActivity::class.java)
+
+    fun openTrackerBackfill(scrobbler: ScrobblerService? = null) {
+        startActivity(TrackerBackfillActivity.newIntent(contextOrNull() ?: return, scrobbler))
+    }
 
     fun openScrobblerSettings(scrobbler: ScrobblerService) {
         startActivity(

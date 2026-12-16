@@ -2,8 +2,12 @@ package org.koitharu.kotatsu.scrobbling.common.ui.config
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import androidx.activity.viewModels
+import androidx.core.view.MenuProvider
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -38,6 +42,22 @@ class ScrobblerConfigActivity :
         setContentView(ActivityScrobblerConfigBinding.inflate(layoutInflater))
         setTitle(viewModel.titleResId)
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
+        addMenuProvider(
+            object : MenuProvider {
+                override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                    menu.add(Menu.NONE, MENU_BACKFILL, 0, R.string.tracker_backfill)
+                }
+
+                override fun onMenuItemSelected(menuItem: MenuItem): Boolean = when (menuItem.itemId) {
+                    MENU_BACKFILL -> {
+                        router.openTrackerBackfill(viewModel.scrobblerService)
+                        true
+                    }
+
+                    else -> false
+                }
+            },
+        )
 
         val listAdapter = ScrobblingMangaAdapter(this)
         with(viewBinding.recyclerView) {
@@ -130,5 +150,6 @@ class ScrobblerConfigActivity :
         const val HOST_ANILIST_AUTH = "anilist-auth"
         const val HOST_MAL_AUTH = "mal-auth"
         const val HOST_KITSU_AUTH = "kitsu-auth"
+        private const val MENU_BACKFILL = 1001
     }
 }

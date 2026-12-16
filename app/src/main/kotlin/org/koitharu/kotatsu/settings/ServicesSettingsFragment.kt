@@ -92,6 +92,11 @@ class ServicesSettingsFragment :
             true
         }
 
+        AppSettings.KEY_SCROBBLER_BACKFILL -> {
+            router.openTrackerBackfill()
+            true
+        }
+
         else -> super.onPreferenceTreeClick(preference)
     }
 

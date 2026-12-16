@@ -306,6 +306,10 @@
 			</intent-filter>
 		</activity>
 		<activity
+			android:name="org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillActivity"
+			android:exported="false"
+			android:label="@string/tracker_backfill" />
+		<activity
 			android:name="org.koitharu.kotatsu.stats.ui.StatsActivity"
 			android:label="@string/reading_stats" />
 		<activity

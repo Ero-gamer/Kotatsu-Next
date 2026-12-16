@@ -35,7 +35,7 @@ class ScrobblerConfigViewModel @Inject constructor(
     scrobblers: Set<@JvmSuppressWildcards Scrobbler>,
 ) : BaseViewModel() {
 
-    private val scrobblerService = getScrobblerService(savedStateHandle)
+    val scrobblerService = getScrobblerService(savedStateHandle)
     private val scrobbler = scrobblers.first { it.scrobblerService == scrobblerService }
 
     val titleResId = scrobbler.scrobblerService.titleResId

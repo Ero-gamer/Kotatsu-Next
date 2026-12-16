@@ -55,6 +55,12 @@
 			android:title="@string/tracker_auto_track" />
 
 		<Preference
+			android:icon="@drawable/ic_check"
+			android:key="scrobbler_backfill"
+			android:summary="@string/tracker_backfill_summary"
+			android:title="@string/tracker_backfill" />
+
+		<Preference
 			android:icon="@drawable/ic_anilist"
 			android:key="anilist"
 			android:summary="@string/loading_"
