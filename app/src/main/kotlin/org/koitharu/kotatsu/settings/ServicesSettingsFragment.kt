@@ -103,6 +103,11 @@ class ServicesSettingsFragment :
             true
         }
 
+        AppSettings.KEY_SCROBBLER_IMPORT -> {
+            router.openTrackerImport()
+            true
+        }
+
         else -> super.onPreferenceTreeClick(preference)
     }
 

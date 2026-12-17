@@ -311,6 +311,10 @@
 			android:exported="false"
 			android:label="@string/tracker_backfill" />
 		<activity
+			android:name="org.koitharu.kotatsu.scrobbling.common.ui.importer.TrackerImportActivity"
+			android:exported="false"
+			android:label="@string/tracker_import" />
+		<activity
 			android:name="org.koitharu.kotatsu.stats.ui.StatsActivity"
 			android:label="@string/reading_stats" />
 		<activity

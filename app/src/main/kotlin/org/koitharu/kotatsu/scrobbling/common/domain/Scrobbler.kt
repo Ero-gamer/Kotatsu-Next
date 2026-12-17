@@ -90,6 +90,21 @@ abstract class Scrobbler(
         return entity.chapter
     }
 
+    /** Persists a link for an entry already present on the user's tracker list (used during import). */
+    suspend fun saveImportedRate(mangaId: Long, entry: ScrobblerLibraryEntry) {
+        val entity = ScrobblingEntity(
+            scrobbler = scrobblerService.id,
+            id = entry.rateId,
+            mangaId = mangaId,
+            targetId = entry.targetId,
+            status = entry.status?.let { statuses[it] },
+            chapter = entry.chaptersRead,
+            comment = null,
+            rating = entry.rating.coerceIn(0f, 1f),
+        )
+        db.getScrobblingDao().upsert(entity)
+    }
+
     suspend fun scrobble(manga: Manga, chapterId: Long) {
         var chapters = manga.chapters
         if (chapters.isNullOrEmpty()) {

@@ -61,6 +61,12 @@
 			android:title="@string/tracker_backfill" />
 
 		<Preference
+			android:icon="@drawable/ic_backup_restore"
+			android:key="scrobbler_import"
+			android:summary="@string/tracker_import_summary"
+			android:title="@string/tracker_import" />
+
+		<Preference
 			android:icon="@drawable/ic_anilist"
 			android:key="anilist"
 			android:summary="@string/loading_"

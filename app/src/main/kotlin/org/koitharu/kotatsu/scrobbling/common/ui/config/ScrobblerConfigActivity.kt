@@ -46,11 +46,17 @@ class ScrobblerConfigActivity :
             object : MenuProvider {
                 override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                     menu.add(Menu.NONE, MENU_BACKFILL, 0, R.string.tracker_backfill)
+                    menu.add(Menu.NONE, MENU_IMPORT, 1, R.string.tracker_import)
                 }
 
                 override fun onMenuItemSelected(menuItem: MenuItem): Boolean = when (menuItem.itemId) {
                     MENU_BACKFILL -> {
                         router.openTrackerBackfill(viewModel.scrobblerService)
+                        true
+                    }
+
+                    MENU_IMPORT -> {
+                        router.openTrackerImport(viewModel.scrobblerService)
                         true
                     }
 
@@ -152,5 +158,6 @@ class ScrobblerConfigActivity :
         const val HOST_KITSU_AUTH = "kitsu-auth"
         const val HOST_MANGABAKA_AUTH = "mangabaka-auth"
         private const val MENU_BACKFILL = 1001
+        private const val MENU_IMPORT = 1002
     }
 }

@@ -260,6 +260,19 @@ object TrackerTitleMatcher {
         }
     }
 
+    /** Similarity (0f..1f) of a candidate with the given [localTitles]. */
+    fun scoreCandidate(localTitles: Collection<String>, candidateName: String, candidateAltName: String?): Float {
+        val candidate = ScrobblerManga(
+            id = 0L,
+            name = candidateName,
+            altName = candidateAltName,
+            cover = "",
+            url = "",
+            isBestMatch = false,
+        )
+        return evaluate(localTitles.toList(), candidate).score
+    }
+
     /** Best [limit] candidates for a manual pick, most similar first. */
     fun rankCandidates(
         title: String,

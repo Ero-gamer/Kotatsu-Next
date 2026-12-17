@@ -1402,6 +1402,7 @@ constructor(
         const val KEY_SIMILAR_EXCLUDED = "similar_excluded_sources"
         const val KEY_SCROBBLER_AUTO_TRACK = "scrobbler_auto_track"
         const val KEY_SCROBBLER_BACKFILL = "scrobbler_backfill"
+        const val KEY_SCROBBLER_IMPORT = "scrobbler_import"
         const val KEY_SCROBBLER_BACKFILL_PROMPTED = "scrobbler_backfill_prompted"
         const val KEY_SCROBBLER_AUTO_DECLINED = "scrobbler_auto_declined"
         const val KEY_SIMILAR_HIDE_EMPTY = "similar_hide_empty"

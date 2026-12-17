@@ -2,7 +2,10 @@ package org.koitharu.kotatsu.scrobbling.common.domain
 
 import android.os.SystemClock
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
@@ -44,6 +47,41 @@ class AutoTrackUseCase @Inject constructor(
                     process(manga, chapter, scrobbler)
                 }.onFailure { it.printStackTraceDebug() }
             }
+        }
+    }
+
+    /**
+     * After a tracker import: links each imported manga on every other connected tracker, and brings a
+     * lagging already-linked tracker up to the imported progress without ever lowering it.
+     */
+    fun trackImportedBatchAsync(items: List<Pair<Manga, Int>>) {
+        if (items.isEmpty() || !settings.isAutoTrackEnabled) return
+        val connected = scrobblers.filter { it.isEnabled }
+        if (connected.isEmpty()) return
+        processLifecycleScope.launch(Dispatchers.Default) {
+            val semaphore = Semaphore(IMPORT_PARALLELISM)
+            coroutineScope {
+                for ((manga, chaptersRead) in items) {
+                    for (scrobbler in connected) {
+                        launch {
+                            semaphore.withPermit {
+                                runCatchingCancellable {
+                                    syncImported(manga, chaptersRead, scrobbler)
+                                }.onFailure { it.printStackTraceDebug() }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun syncImported(manga: Manga, chaptersRead: Int, scrobbler: Scrobbler) {
+        val existing = db.getScrobblingDao().find(scrobbler.scrobblerService.id, manga.id)
+        if (existing == null) {
+            process(manga, chaptersRead, scrobbler)
+        } else if (chaptersRead > existing.chapter) {
+            scrobbler.linkAndSyncNonDowngrading(manga.id, existing.targetId, chaptersRead)
         }
     }
 
@@ -99,6 +137,7 @@ class AutoTrackUseCase @Inject constructor(
 
         private const val NO_MATCH_COOLDOWN_MS = 6 * 60 * 60 * 1000L
         private const val ERROR_COOLDOWN_MS = 15 * 60 * 1000L
+        private const val IMPORT_PARALLELISM = 3
 
         fun resolveChapterNumber(manga: Manga, chapterId: Long): Int {
             val chapters = manga.chapters ?: return 0
