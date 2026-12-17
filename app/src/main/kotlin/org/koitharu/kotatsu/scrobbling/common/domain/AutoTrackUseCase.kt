@@ -58,10 +58,12 @@ class AutoTrackUseCase @Inject constructor(
         if (items.isEmpty() || !settings.isAutoTrackEnabled) return
         val connected = scrobblers.filter { it.isEnabled }
         if (connected.isEmpty()) return
+        // One job per manga with the highest progress, so two rows for it can never race each other
+        val merged = items.groupBy { it.first.id }.values.map { rows -> rows.maxBy { it.second } }
         processLifecycleScope.launch(Dispatchers.Default) {
             val semaphore = Semaphore(IMPORT_PARALLELISM)
             coroutineScope {
-                for ((manga, chaptersRead) in items) {
+                for ((manga, chaptersRead) in merged) {
                     for (scrobbler in connected) {
                         launch {
                             semaphore.withPermit {

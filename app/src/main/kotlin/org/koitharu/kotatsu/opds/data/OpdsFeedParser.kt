@@ -49,13 +49,19 @@ object OpdsFeedParser {
         null
     }
 
-    /** Fills a template from [parseOpenSearchTemplate]: the terms are encoded, other parameters are dropped. */
+    /**
+     * Fills a template from [parseOpenSearchTemplate]: the terms are encoded, and every other query parameter is
+     * removed whole, so a server never receives an empty `count=`.
+     */
     fun buildSearchUrl(template: String, terms: String): String {
         val encoded = java.net.URLEncoder.encode(terms, "UTF-8").replace("+", "%20")
-        return PLACEHOLDER.replace(template) { match ->
-            val name = match.groupValues[1].removeSuffix("?").substringBefore(':')
-            if (name == "searchTerms") encoded else ""
-        }
+        fun isTerms(match: MatchResult) = match.groupValues[1].removeSuffix("?").substringBefore(':') == "searchTerms"
+        fun fill(part: String) = PLACEHOLDER.replace(part) { if (isTerms(it)) encoded else "" }
+        val query = template.substringAfter('?', "")
+            .split('&')
+            .filter { param -> param.isNotEmpty() && PLACEHOLDER.findAll(param).all(::isTerms) }
+            .joinToString("&") { fill(it) }
+        return fill(template.substringBefore('?')) + if (query.isEmpty()) "" else "?$query"
     }
 
     private fun readFeed(root: Element, feedUrl: String): OpdsFeed {

@@ -266,8 +266,7 @@ private fun OpdsBrowseScreen(
                             imageLoader = imageLoader,
                             onClick = {
                                 if (entry.isBook) {
-                                    viewModel.select(entry)
-                                    sheetOpen = true
+                                    sheetOpen = viewModel.select(entry)
                                 } else {
                                     onOpenFolder(entry)
                                 }

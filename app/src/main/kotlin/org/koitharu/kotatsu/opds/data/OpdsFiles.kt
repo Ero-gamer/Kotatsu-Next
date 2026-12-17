@@ -34,6 +34,16 @@ fun uniqueFile(dir: File, baseName: String, extension: String): File {
     return file
 }
 
+/** Like [uniqueFile], but the name is claimed by creating the file, so two downloads never get the same one. */
+fun reserveUniqueFile(dir: File, baseName: String, extension: String): File {
+    var n = 1
+    while (true) {
+        val file = File(dir, if (n == 1) "$baseName.$extension" else "${baseName}_$n.$extension")
+        if (file.createNewFile()) return file
+        n++
+    }
+}
+
 /**
  * Checks what was downloaded really is the format it was offered as. [file] may have any name.
  * An EPUB is a zip with a `mimetype` entry or a `META-INF/container.xml`; a CBZ is a zip with at least one image.

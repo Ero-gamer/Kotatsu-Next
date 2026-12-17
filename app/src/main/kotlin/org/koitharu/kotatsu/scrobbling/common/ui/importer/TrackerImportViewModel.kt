@@ -26,6 +26,7 @@ import org.koitharu.kotatsu.alternatives.domain.AlternativesUseCase
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.model.FavouriteCategory
 import org.koitharu.kotatsu.core.model.isNsfw
+import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.core.prefs.AppSettings
@@ -56,7 +57,7 @@ import kotlin.math.roundToInt
 
 @HiltViewModel
 class TrackerImportViewModel @Inject constructor(
-    @Suppress("UNUSED_PARAMETER") savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle,
     private val scrobblers: Set<@JvmSuppressWildcards Scrobbler>,
     private val db: MangaDatabase,
     private val settings: AppSettings,
@@ -202,6 +203,9 @@ class TrackerImportViewModel @Inject constructor(
     private var resolveJob: Job? = null
     private var importJob: Job? = null
 
+    /** Set when the import was opened from one tracker's settings: only that tracker is read. */
+    private val onlyServiceId: Int? = savedStateHandle.get<Int>(AppRouter.KEY_ID)
+
     private val usedSourceNames = HashSet<String>()
     private val failedSourceNames = HashSet<String>()
     private val sourceUsageMap = LinkedHashMap<String, SourceImportUsage>()
@@ -214,6 +218,7 @@ class TrackerImportViewModel @Inject constructor(
         val connected = scrobblers
             .filter { it.isEnabled }
             .map { it.scrobblerService }
+            .filter { onlyServiceId == null || it.id == onlyServiceId }
             .sortedBy { it.ordinal }
         if (connected.isEmpty()) {
             _uiState.update {
@@ -800,7 +805,7 @@ class TrackerImportViewModel @Inject constructor(
         val combinedTitles = item.allEntries.flatMap { it.allTitles }.distinct()
         val queries = TrackerTitleMatcher.buildSearchQueries(item.entry.title, combinedTitles).take(maxQueries)
         val searchHelper = searchHelperFactory.create(source)
-        var best: ScoredSourceMatch? = null
+        val scored = LinkedHashMap<Long, ScoredSourceMatch>()
         var anySuccess = false
 
         for (q in queries) {
@@ -824,18 +829,23 @@ class TrackerImportViewModel @Inject constructor(
                 val score = TrackerTitleMatcher.scoreCandidate(
                     localTitles = combinedTitles,
                     candidateName = cand.title,
-                    candidateAltName = cand.altTitles.joinToString(", ").takeIf { it.isNotBlank() },
+                    // The matcher splits aliases on '|', not on commas
+                    candidateAltName = cand.altTitles.joinToString(" | ").takeIf { it.isNotBlank() },
                 )
-                if (score >= AUTO_SOURCE_MATCH_THRESHOLD && (best == null || score > best.score)) {
-                    best = ScoredSourceMatch(cand, score)
+                if (score >= AUTO_SOURCE_MATCH_THRESHOLD && score > (scored[cand.id]?.score ?: 0f)) {
+                    scored[cand.id] = ScoredSourceMatch(cand, score)
                 }
             }
-            if (best != null && best.score >= 0.94f) break
+            if ((scored.values.maxOfOrNull { it.score } ?: 0f) >= 0.94f) break
         }
-        if (!anySuccess && best == null) {
+        if (!anySuccess && scored.isEmpty()) {
             onError?.invoke()
         }
-        return best
+        // Two equally good editions are not a match: leave the title for manual review
+        val ranked = scored.values.sortedByDescending { it.score }
+        val top = ranked.firstOrNull() ?: return null
+        val runnerUp = ranked.getOrNull(1)
+        return top.takeIf { runnerUp == null || top.score - runnerUp.score >= SOURCE_MATCH_MIN_MARGIN }
     }
 
     private suspend fun loadScopeOptions(): List<SourceScopeOption> {
@@ -948,7 +958,13 @@ class TrackerImportViewModel @Inject constructor(
             for (pair in allFetched) {
                 val entry = pair.first
                 val norm = TrackerTitleMatcher.normalize(entry.title).ifEmpty { entry.targetId.toString() }
-                grouped.getOrPut(norm) { ArrayList() }.add(pair)
+                // Two entries of one tracker are two titles (editions), never one row with two links
+                val key = if (grouped[norm]?.any { it.first.service == entry.service } == true) {
+                    "$norm#${entry.service.id}:${entry.targetId}"
+                } else {
+                    norm
+                }
+                grouped.getOrPut(key) { ArrayList() }.add(pair)
             }
 
             val mergedItems = grouped.entries.map { (bucketKey, pairs) ->
@@ -1016,15 +1032,19 @@ class TrackerImportViewModel @Inject constructor(
         query: String,
         sources: List<MangaSource>,
     ): List<Manga> = coroutineScope {
-        if (sources.isEmpty()) return@coroutineScope emptyList()
+        val nsfwDisabled = settings.isNsfwContentDisabled
+        val allowed = if (nsfwDisabled) sources.filterNot { it.isNsfw() } else sources
+        if (allowed.isEmpty()) return@coroutineScope emptyList()
         val semaphore = Semaphore(MAX_MANUAL_CONCURRENT_SOURCES)
-        sources.map { source ->
+        allowed.map { source ->
             async {
                 semaphore.withPermit {
                     withTimeoutOrNull(MANUAL_SEARCH_TIMEOUT_MS) {
                         runCatchingCancellable {
                             val repo = mangaRepositoryFactory.create(source)
-                            repo.getList(0, null, MangaListFilter(query = query)).take(4)
+                            repo.getList(0, null, MangaListFilter(query = query))
+                                .filter { !nsfwDisabled || !it.isNsfw() }
+                                .take(4)
                         }.getOrDefault(emptyList())
                     }.orEmpty()
                 }
@@ -1103,5 +1123,6 @@ class TrackerImportViewModel @Inject constructor(
         private const val MANUAL_SEARCH_TIMEOUT_MS = 6_000L
         private const val DETAILS_TIMEOUT_MS = 15_000L
         private const val AUTO_SOURCE_MATCH_THRESHOLD = 0.78f
+        private const val SOURCE_MATCH_MIN_MARGIN = 0.02f
     }
 }

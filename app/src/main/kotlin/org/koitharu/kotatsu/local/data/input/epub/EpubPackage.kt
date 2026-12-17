@@ -169,7 +169,8 @@ class EpubPackage(
 
         /**
          * An href from a document in [baseDir] as a zip entry path: without fragment or query, percent-decoded, dot
-         * segments folded away. Null for an address outside the book or an empty one.
+         * segments folded away. Null for an address outside the book (including one climbing above the archive
+         * root) or an empty one.
          */
         internal fun resolveEntryPath(baseDir: String, href: String): String? {
             val clean = href.trim().substringBefore('#').substringBefore('?')
@@ -187,7 +188,7 @@ class EpubPackage(
             for (part in joined.split('/')) {
                 when (part) {
                     "", "." -> Unit
-                    ".." -> if (parts.isNotEmpty()) parts.removeAt(parts.lastIndex)
+                    ".." -> if (parts.isEmpty()) return null else parts.removeAt(parts.lastIndex)
                     else -> parts.add(part)
                 }
             }

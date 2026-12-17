@@ -126,10 +126,12 @@ class OpdsBrowseViewModel @Inject constructor(
         }
     }
 
-    fun select(entry: OpdsEntry?) {
-        if (downloadJob?.isActive == true && entry != selected.value) return
+    /** Returns false when a running download keeps the previous selection. */
+    fun select(entry: OpdsEntry?): Boolean {
+        if (downloadJob?.isActive == true && entry != selected.value) return false
         selected.value = entry
         downloadState.value = OpdsDownloadState.Idle
+        return true
     }
 
     fun startDownload(acquisition: OpdsAcquisition) {

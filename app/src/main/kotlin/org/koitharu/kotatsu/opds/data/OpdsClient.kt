@@ -99,7 +99,7 @@ class OpdsClient @Inject constructor(
             }
             if (!isValidDownload(temp, format)) throw OpdsException(OpdsException.Kind.INVALID_FILE)
             val dir = storageManager.getDefaultWriteableDir() ?: throw IOException("External files dir unavailable")
-            val target = uniqueFile(dir, bookFileBaseName(title, authors), format.extension)
+            val target = reserveUniqueFile(dir, bookFileBaseName(title, authors), format.extension)
             dest = target
             if (!temp.renameTo(target)) {
                 // The cache and the library can be on different volumes
@@ -129,6 +129,8 @@ class OpdsClient @Inject constructor(
                 checkStatus(response)
                 val body = response.body
                 if (body.contentLength() > MAX_FEED_BYTES) throw OpdsException(OpdsException.Kind.NOT_A_FEED)
+                // The length can be missing or wrong: one byte past the limit is enough to refuse the feed
+                if (body.source().request(MAX_FEED_BYTES + 1)) throw OpdsException(OpdsException.Kind.NOT_A_FEED)
                 body.string()
             }
         }
