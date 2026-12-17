@@ -73,7 +73,7 @@ object TrackerTitleMatcher {
     }
 
     /** Strips bracketed edition tags like `[Official]` or `(Color)`. */
-    private fun normalize(raw: String): String {
+    fun normalize(raw: String): String {
         val nfkc = Normalizer.normalize(raw, Normalizer.Form.NFKC)
         val withoutTags = BRACKET_TAG_REGEX.replace(nfkc, " ")
         val withoutEdition = TRAILING_EDITION_REGEX.replace(withoutTags, "")
