@@ -1023,4 +1023,22 @@
     <string name="manage_downloads_nothing_to_clean">Aucun élément lu à nettoyer</string>
     <string name="manage_downloads_clean_failed">Impossible de nettoyer les chapitres lus</string>
     <string name="manage_downloads_delete_chapters_failed">Impossible de supprimer les chapitres sélectionnés</string>
+    <string name="tracker_auto_track">Suivi automatique pendant la lecture</string>
+    <string name="tracker_auto_track_summary">Lie les séries non liées aux trackers connectés quand vous les lisez, uniquement si le titre correspond avec certitude</string>
+    <string name="manage_downloaded_content_summary">Parcourez, triez et nettoyez les mangas téléchargés</string>
+    <string name="tracker_backfill">Lier la bibliothèque existante</string>
+    <string name="tracker_backfill_summary">Analyse les favoris et l\'historique pour lier les séries non liées à vos trackers</string>
+    <string name="tracker_backfill_prompt_title">Suivre automatiquement votre bibliothèque ?</string>
+    <string name="tracker_backfill_prompt_text">Vous avez %1$d séries non liées dans votre bibliothèque. Faites-les correspondre et synchronisez-les avec votre tracker sans écraser une progression plus élevée.</string>
+    <string name="tracker_backfill_review">Vérifier et lier</string>
+    <string name="tracker_backfill_later">Plus tard</string>
+    <string name="tracker_import">Importer depuis le tracker</string>
+    <string name="tracker_import_summary">Importez les mangas et la progression des chapitres de vos listes de tracker dans votre bibliothèque</string>
+    <string name="tracker_import_action">Importer %1$d séries</string>
+    <string name="tracker_backfill_dont_ask">Ne plus demander</string>
+    <string name="tracker_link_and_sync">Lier et synchroniser %1$d séries</string>
+    <string name="tracker_no_connected_title">Aucun tracker connecté</string>
+    <string name="tracker_no_connected_summary">Connectez-vous d\'abord à un tracker (AniList, MyAnimeList, Kitsu, Shikimori ou MangaBaka).</string>
+    <string name="manage_downloads_empty_summary">Les mangas téléchargés apparaissent ici, pour voir ce qui prend de la place et la libérer.</string>
+    <string name="manage_downloads_no_match_summary">Essayez une autre recherche.</string>
 </resources>
