@@ -311,6 +311,12 @@
 			android:exported="false"
 			android:label="@string/tracker_backfill" />
 		<activity
+			android:name="org.koitharu.kotatsu.opds.ui.OpdsCataloguesActivity"
+			android:label="@string/opds_catalogues" />
+		<activity
+			android:name="org.koitharu.kotatsu.opds.ui.OpdsBrowseActivity"
+			android:label="@string/opds_catalogues" />
+		<activity
 			android:name="org.koitharu.kotatsu.scrobbling.common.ui.importer.TrackerImportActivity"
 			android:exported="false"
 			android:label="@string/tracker_import" />

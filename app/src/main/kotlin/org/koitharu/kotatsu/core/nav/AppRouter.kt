@@ -79,6 +79,7 @@ import org.koitharu.kotatsu.local.ui.info.LocalInfoDialog
 import org.koitharu.kotatsu.local.ui.optimize.OptimizeActivity
 import org.koitharu.kotatsu.main.ui.MainActivity
 import org.koitharu.kotatsu.main.ui.welcome.WelcomeSheet
+import org.koitharu.kotatsu.opds.ui.OpdsCataloguesActivity
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaListFilter
 import org.koitharu.kotatsu.parsers.model.MangaPage
@@ -342,6 +343,8 @@ class AppRouter private constructor(
     fun openSourcesSettings() {
         startActivity(sourcesSettingsIntent(contextOrNull() ?: return))
     }
+
+    fun openOpdsCatalogues() = startActivity(OpdsCataloguesActivity::class.java)
 
     fun openReaderTapGridSettings() = startActivity(ReaderTapGridConfigActivity::class.java)
 
