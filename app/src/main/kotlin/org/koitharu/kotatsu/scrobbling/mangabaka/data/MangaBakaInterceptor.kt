@@ -27,6 +27,7 @@ class MangaBakaInterceptor(private val storage: ScrobblerStorage) : Interceptor 
         }
         val response = chain.proceed(request.build())
         if (!isTokenRequest && response.code == HttpURLConnection.HTTP_UNAUTHORIZED && storage.accessToken != null) {
+            response.close()
             throw ScrobblerAuthRequiredException(ScrobblerService.MANGABAKA)
         }
         return response

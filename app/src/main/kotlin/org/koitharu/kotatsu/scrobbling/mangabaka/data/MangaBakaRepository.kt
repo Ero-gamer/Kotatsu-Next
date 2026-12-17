@@ -16,6 +16,7 @@ import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.parsers.util.await
 import org.koitharu.kotatsu.parsers.util.json.getStringOrNull
 import org.koitharu.kotatsu.parsers.util.parseJson
+import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerRepository
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerStorage
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblingEntity
@@ -26,6 +27,7 @@ import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerType
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerUser
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblingStatus
+import java.io.IOException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.inject.Inject
@@ -57,7 +59,25 @@ class MangaBakaRepository @Inject constructor(
     override val isAuthorized: Boolean
         get() = storage.accessToken != null
 
+    /** A fresh PKCE verifier is made for every sign-in attempt; its challenge goes into the address. */
+    override val oauthUrl: String
+        get() {
+            val verifier = generateCodeVerifier()
+            codeVerifier = verifier
+            return "$OAUTH_URL/authorize".toHttpUrl().newBuilder()
+                .addQueryParameter("client_id", clientId)
+                .addQueryParameter("redirect_uri", REDIRECT_URI)
+                .addQueryParameter("response_type", "code")
+                .addQueryParameter("scope", SCOPES)
+                .addQueryParameter("state", generateRandomState())
+                .addQueryParameter("code_challenge", sha256Base64Url(verifier))
+                .addQueryParameter("code_challenge_method", "S256")
+                .build()
+                .toString()
+        }
+
     override val cachedUser: ScrobblerUser?
+        get() = storage.user
 
     override suspend fun authorize(code: String?) {
         val body = FormBody.Builder()
@@ -67,7 +87,6 @@ class MangaBakaRepository @Inject constructor(
             body.add("grant_type", "authorization_code")
             body.add("code", code)
             body.add("code_verifier", codeVerifier)
-            body.add("code_challenge_method", "S256")
             body.add("scope", SCOPES)
         } else {
             body.add("grant_type", "refresh_token")
@@ -83,10 +102,24 @@ class MangaBakaRepository @Inject constructor(
     }
 
     override suspend fun loadUser(): ScrobblerUser {
+        var displayName: String? = null
+        var avatar: String? = null
+        var rawId = ""
+        runCatchingCancellable {
+            val profileReq = Request.Builder()
+                .get()
+                .url("$BASE_API_URL/v1/my/profile")
+                .build()
+            val json = okHttp.newCall(profileReq).await().parseJson()
+            val data = json.optJSONObject("data") ?: json
+            displayName = extractDisplayName(data)
+            avatar = (data.getStringOrNull("avatar") ?: data.getStringOrNull("picture"))?.takeIf { it.isNotBlank() }
+            rawId = data.optString("id")
+        }
 
         // Fallback to OIDC userinfo endpoint if /v1/my/profile didn't include a username
         if (displayName == null) {
-            runCatching {
+            runCatchingCancellable {
                 val infoReq = Request.Builder()
                     .get()
                     .url("$OAUTH_URL/userinfo")
@@ -109,6 +142,13 @@ class MangaBakaRepository @Inject constructor(
             avatar = avatar,
             service = ScrobblerService.MANGABAKA,
         ).also { storage.user = it }
+    }
+
+    /** A rejected write must not be mirrored into the local database. */
+    private suspend fun send(request: Request) {
+        okHttp.newCall(request).await().use { response ->
+            if (!response.isSuccessful) throw IOException("MangaBaka request failed: HTTP ${response.code}")
+        }
     }
 
     private fun extractDisplayName(json: JSONObject): String? {
@@ -157,7 +197,7 @@ class MangaBakaRepository @Inject constructor(
             .url("$BASE_API_URL/v1/my/library/$scrobblerMangaId")
             .post(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
             .build()
-        okHttp.newCall(request).await().close()
+        send(request)
         db.getScrobblingDao().upsert(
             ScrobblingEntity(
                 scrobbler = ScrobblerService.MANGABAKA.id,
@@ -186,7 +226,7 @@ class MangaBakaRepository @Inject constructor(
             .url("$BASE_API_URL/v1/my/library/${existing.targetId}")
             .put(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
             .build()
-        okHttp.newCall(request).await().close()
+        send(request)
         db.getScrobblingDao().upsert(existing.copy(chapter = chapter))
     }
 
@@ -210,7 +250,7 @@ class MangaBakaRepository @Inject constructor(
             .url("$BASE_API_URL/v1/my/library/${existing.targetId}")
             .put(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
             .build()
-        okHttp.newCall(request).await().close()
+        send(request)
         db.getScrobblingDao().upsert(
             existing.copy(
                 status = newStatus,

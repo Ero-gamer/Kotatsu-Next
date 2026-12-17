@@ -19,6 +19,8 @@ class MangaBakaAuthenticator @Inject constructor(
 ) : Authenticator {
 
     override fun authenticate(route: Route?, response: Response): Request? {
+        // A retried request that is rejected again must not start another refresh
+        if (response.priorResponse != null) return null
         val accessToken = storage.accessToken ?: return null
         val header = response.request.header(CommonHeaders.AUTHORIZATION)
         if (header?.startsWith("Bearer") != true) return null
