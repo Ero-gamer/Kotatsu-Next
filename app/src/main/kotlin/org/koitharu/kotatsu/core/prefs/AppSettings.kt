@@ -47,10 +47,13 @@ import org.koitharu.kotatsu.parsers.util.nullIfEmpty
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
 import org.koitharu.kotatsu.reader.domain.ReaderPreset
 import org.koitharu.kotatsu.reader.domain.ReaderTuning
+import org.koitharu.kotatsu.reader.translate.TranslateProvider
+import org.koitharu.kotatsu.reader.translate.TranslateTriggerMode
 import java.io.File
 import java.net.Proxy
 import java.util.EnumSet
 import java.util.HashMap
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -241,6 +244,63 @@ constructor(
                 putString(KEY_APP_LOCALE, value.toLanguageTags())
             }
         }
+
+    var translateProvider: TranslateProvider
+        get() = prefs.getEnumValue(KEY_TRANSLATE_PROVIDER, TranslateProvider.OPENAI_COMPATIBLE)
+        set(value) = prefs.edit { putEnumValue(KEY_TRANSLATE_PROVIDER, value) }
+
+    var translateEndpoint: String
+        get() = prefs.getString(translationConfigKey(KEY_TRANSLATE_ENDPOINT), null).orEmpty()
+        set(value) = prefs.edit { putString(translationConfigKey(KEY_TRANSLATE_ENDPOINT), value) }
+
+    var translateApiKey: String
+        get() = prefs.getString(translationConfigKey(KEY_TRANSLATE_API_KEY), null).orEmpty()
+        set(value) = prefs.edit { putString(translationConfigKey(KEY_TRANSLATE_API_KEY), value) }
+
+    var translateModel: String
+        get() = prefs.getString(translationConfigKey(KEY_TRANSLATE_MODEL), null).orEmpty()
+        set(value) = prefs.edit { putString(translationConfigKey(KEY_TRANSLATE_MODEL), value) }
+
+    var translateCustomHeaders: String
+        get() = prefs.getString(translationConfigKey(KEY_TRANSLATE_CUSTOM_HEADERS), null).orEmpty()
+        set(value) = prefs.edit { putString(translationConfigKey(KEY_TRANSLATE_CUSTOM_HEADERS), value) }
+
+    var translateSourceLanguage: String
+        get() = prefs.getString(KEY_TRANSLATE_SOURCE_LANG, null) ?: "auto"
+        set(value) = prefs.edit { putString(KEY_TRANSLATE_SOURCE_LANG, value) }
+
+    var translateTargetLanguage: String
+        get() = prefs.getString(KEY_TRANSLATE_TARGET_LANG, null) ?: Locale.getDefault().language
+        set(value) = prefs.edit { putString(KEY_TRANSLATE_TARGET_LANG, value) }
+
+    var translateTriggerMode: TranslateTriggerMode
+        get() = prefs.getEnumValue(KEY_TRANSLATE_TRIGGER_MODE, TranslateTriggerMode.MANUAL)
+        set(value) = prefs.edit { putEnumValue(KEY_TRANSLATE_TRIGGER_MODE, value) }
+
+    var translateOverlayBackground: Boolean
+        get() = prefs.getBoolean(KEY_TRANSLATE_OVERLAY_BG, true)
+        set(value) = prefs.edit { putBoolean(KEY_TRANSLATE_OVERLAY_BG, value) }
+
+    var translateConcurrency: Int
+        get() = prefs.getInt(KEY_TRANSLATE_CONCURRENCY, 1).coerceIn(1, 4)
+        set(value) = prefs.edit { putInt(KEY_TRANSLATE_CONCURRENCY, value.coerceIn(1, 4)) }
+
+    var translateRpm: Int
+        get() = prefs.getInt(KEY_TRANSLATE_RPM, 10).coerceIn(1, 60)
+        set(value) = prefs.edit { putInt(KEY_TRANSLATE_RPM, value.coerceIn(1, 60)) }
+
+    var isPageTranslationEnabled: Boolean
+        get() = prefs.getBoolean(KEY_TRANSLATE_ENABLED, false)
+        set(value) = prefs.edit { putBoolean(KEY_TRANSLATE_ENABLED, value) }
+
+    /** Whether the selected provider has everything it needs to run (Google Lens needs no key). */
+    val isPageTranslationConfigured: Boolean
+        get() = translateProvider == TranslateProvider.GOOGLE_LENS ||
+            (translateApiKey.isNotBlank() && translateEndpoint.isNotBlank())
+
+    /** OpenAI-compatible and Gemini keep separate endpoint, key and model. */
+    private fun translationConfigKey(key: String): String =
+        if (translateProvider == TranslateProvider.GEMINI) "${key}_gemini" else "${key}_openai"
 
     var isReaderDoubleOnLandscape: Boolean
         get() = prefs.getBoolean(KEY_READER_DOUBLE_PAGES, false)
@@ -1304,6 +1364,19 @@ constructor(
         const val KEY_NOTIFICATIONS_VIBRATE = "notifications_vibrate"
         const val KEY_NOTIFICATIONS_LIGHT = "notifications_light"
         const val KEY_NOTIFICATIONS_INFO = "tracker_notifications_info"
+        const val KEY_TRANSLATE_PROVIDER = "translate_provider"
+        const val KEY_TRANSLATE_ENDPOINT = "translate_endpoint"
+        const val KEY_TRANSLATE_API_KEY = "translate_api_key"
+        const val KEY_TRANSLATE_MODEL = "translate_model"
+        const val KEY_TRANSLATE_CUSTOM_HEADERS = "translate_custom_headers"
+        const val KEY_TRANSLATE_SOURCE_LANG = "translate_source_lang"
+        const val KEY_TRANSLATE_TARGET_LANG = "translate_target_lang"
+        const val KEY_TRANSLATE_TRIGGER_MODE = "translate_trigger_mode"
+        const val KEY_TRANSLATE_OVERLAY_BG = "translate_overlay_bg"
+        const val KEY_TRANSLATE_CONCURRENCY = "translate_concurrency"
+        const val KEY_TRANSLATE_RPM = "translate_rpm"
+        const val KEY_TRANSLATE_ENABLED = "translate_enabled"
+        const val KEY_TRANSLATE_CLEAR_CACHE = "translate_clear_cache"
         const val KEY_READER_ANIMATION = "reader_animation2"
         const val KEY_READER_SCALER = "reader_scaler"
         private const val LEGACY_SCALER_BSPLINE = "BSPLINE"

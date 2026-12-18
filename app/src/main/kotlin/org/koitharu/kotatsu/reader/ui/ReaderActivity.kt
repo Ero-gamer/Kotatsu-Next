@@ -1,6 +1,9 @@
 package org.koitharu.kotatsu.reader.ui
 
 import android.app.assist.AssistContent
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
@@ -61,6 +64,8 @@ import org.koitharu.kotatsu.core.ui.dialog.setCheckbox
 import org.koitharu.kotatsu.core.ui.util.MenuInvalidator
 import org.koitharu.kotatsu.core.ui.widgets.ZoomControl
 import org.koitharu.kotatsu.core.util.IdlingDetector
+import org.koitharu.kotatsu.core.util.ext.getCopyableErrorDetails
+import org.koitharu.kotatsu.core.util.ext.getDisplayMessage
 import org.koitharu.kotatsu.core.util.ext.getThemeDimensionPixelOffset
 import org.koitharu.kotatsu.core.util.ext.hasGlobalPoint
 import org.koitharu.kotatsu.core.util.ext.isAnimationsEnabled
@@ -81,6 +86,10 @@ import org.koitharu.kotatsu.reader.domain.erase.ImageHider
 import org.koitharu.kotatsu.reader.domain.formatChapterNumber
 import org.koitharu.kotatsu.reader.domain.indexOfPosition
 import org.koitharu.kotatsu.reader.domain.missingChaptersBetween
+import org.koitharu.kotatsu.reader.translate.BubbleSpeechController
+import org.koitharu.kotatsu.reader.translate.PageTranslationState
+import org.koitharu.kotatsu.reader.translate.TranslateException
+import org.koitharu.kotatsu.reader.translate.ui.OcrSheetFragment
 import org.koitharu.kotatsu.reader.ui.config.CropMenu
 import org.koitharu.kotatsu.reader.ui.config.ReaderConfigSheet
 import org.koitharu.kotatsu.reader.ui.erase.EraseController
@@ -88,6 +97,7 @@ import org.koitharu.kotatsu.reader.ui.erase.ErasePageTarget
 import org.koitharu.kotatsu.reader.ui.pager.ReaderPage
 import org.koitharu.kotatsu.reader.ui.pager.ReaderUiState
 import org.koitharu.kotatsu.reader.ui.tapgrid.TapGridDispatcher
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.math.abs
@@ -270,6 +280,7 @@ class ReaderActivity :
                 .setAnchorView(viewBinding.toolbarDocked)
                 .show()
         }
+        observeTranslation()
         viewModel.readerSettingsProducer.observe(this) {
             viewBinding.infoBar.applyColorScheme(isBlackOnWhite = it.background.isLight(this))
         }
@@ -282,6 +293,75 @@ class ReaderActivity :
 
         // Apply initial double-mode considering foldable setting
         applyDoubleModeAuto()
+    }
+
+    private var speech: BubbleSpeechController? = null
+
+    private fun observeTranslation() {
+        val coordinator = viewModel.translationCoordinator
+        coordinator.progress.observe(this) { progress ->
+            val indicator = viewBinding.progressTranslate
+            indicator.isVisible = progress.total > 0 && progress.done < progress.total
+            indicator.max = progress.total.coerceAtLeast(1)
+            indicator.setProgressCompat(progress.done, true)
+        }
+        coordinator.errors.observe(this, ::onTranslateError)
+        viewModel.onShowOcrSheet.observeEvent(this) {
+            if (supportFragmentManager.findFragmentByTag(OcrSheetFragment.TAG) == null) {
+                OcrSheetFragment().show(supportFragmentManager, OcrSheetFragment.TAG)
+            }
+        }
+        viewModel.onTranslateConfigMissing.observeEvent(this) {
+            Snackbar.make(viewBinding.container, R.string.translate_setup_required, Snackbar.LENGTH_LONG)
+                .setAnchorView(viewBinding.toolbarDocked)
+                .setAction(R.string.settings) { router.openReaderSettings() }
+                .show()
+        }
+        viewModel.onReadAloud.observeEvent(this) { onReadAloud() }
+    }
+
+    private fun onTranslateError(error: Throwable) {
+        val snackbar = if (error is TranslateException.Partial) {
+            Snackbar.make(viewBinding.container, R.string.translate_partial_failure, Snackbar.LENGTH_LONG)
+                .setAction(R.string.try_again) { viewModel.retryTranslateCurrentPage() }
+        } else {
+            Snackbar.make(viewBinding.container, error.getDisplayMessage(resources), Snackbar.LENGTH_LONG)
+                .setAction(R.string.copy) {
+                    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText(null, error.getCopyableErrorDetails()))
+                    Snackbar.make(viewBinding.container, R.string.error_copied, Snackbar.LENGTH_SHORT)
+                        .setAnchorView(viewBinding.toolbarDocked)
+                        .show()
+                }
+        }
+        snackbar.setAnchorView(viewBinding.toolbarDocked).show()
+    }
+
+    private fun onReadAloud() {
+        val controller = speech ?: BubbleSpeechController(this).also { created ->
+            speech = created
+            created.isSpeaking.observe(this) { viewModel.isReadingAloud.value = it }
+        }
+        if (controller.isSpeaking.value) {
+            controller.stop()
+            return
+        }
+        val done = viewModel.currentTranslationState() as? PageTranslationState.Done
+        if (done == null || done.blocks.isEmpty()) {
+            viewModel.onShowToast.call(R.string.read_aloud_no_text)
+            return
+        }
+        val tag = settings.translateTargetLanguage
+        val locale = if (tag == "auto") Locale.getDefault() else Locale.forLanguageTag(tag)
+        controller.speak(done.blocks, viewModel.readerMode.value == ReaderMode.REVERSED, locale) {
+            viewModel.onShowToast.call(R.string.read_aloud_unavailable)
+        }
+    }
+
+    override fun onDestroy() {
+        speech?.shutdown()
+        speech = null
+        super.onDestroy()
     }
 
     override fun getParentActivityIntent(): Intent? {
