@@ -7,9 +7,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -22,6 +24,8 @@ import org.koitharu.kotatsu.core.prefs.AppSettings
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlin.math.ceil
 
 @Singleton
@@ -132,7 +136,7 @@ class MultimodalTranslator @Inject constructor(
 
         val response = executeWithRetry(request)
         return response.use {
-            val body = it.body?.string().orEmpty()
+            val body = it.readBodyCancellable()
             if (!it.isSuccessful) {
                 throw it.toTranslationHttpException(
                     body,
@@ -147,6 +151,16 @@ class MultimodalTranslator @Inject constructor(
 
     /** One request, honoring a global rate limit and backing off on 429 / 5xx (incl. Retry-After). */
     private suspend fun executeWithRetry(request: Request): Response = translateClient.execute(request, ::rateGate)
+
+    /** A blocking body read cannot be interrupted: cancelling the call is what ends it when the page is left. */
+    private suspend fun Response.readBodyCancellable(): String = suspendCancellableCoroutine { cont ->
+        cont.invokeOnCancellation { call().cancel() }
+        try {
+            cont.resume(body?.string().orEmpty())
+        } catch (e: Throwable) {
+            cont.resumeWithException(e)
+        }
+    }
 
     private fun Response.toTranslationHttpException(body: String, provider: String, model: String) =
         TranslateException.Http(
@@ -230,6 +244,16 @@ class MultimodalTranslator @Inject constructor(
     private fun resolveUrl(endpoint: String, apiKey: String, model: String, isNativeGoogleFormat: Boolean): String {
         val trimmed = endpoint.trimEnd('/')
         if (!isNativeGoogleFormat) {
+            // the path gets the suffix, not the query: ".../v1?api-version=1" must stay a valid URL
+            val url = endpoint.trim().toHttpUrlOrNull()
+            if (url != null) {
+                val segments = url.pathSegments.filter { it.isNotEmpty() }
+                return if (segments.takeLast(2) == listOf("chat", "completions")) {
+                    url.toString()
+                } else {
+                    url.newBuilder().addPathSegments("chat/completions").build().toString()
+                }
+            }
             return if (trimmed.endsWith("/chat/completions")) trimmed else "$trimmed/chat/completions"
         }
         // Native Gemini: accept either the bare ".../v1beta/models/" base (model comes from the Model

@@ -28,10 +28,13 @@ internal class TranslationHttpClient(baseClient: OkHttpClient) {
             } catch (e: IOException) {
                 throw TranslateException.Network(e)
             }
-            if (response.isSuccessful || attempt >= MAX_RETRIES || !TranslationRetry.shouldRetry(response.code)) {
+            val retryAfter = response.header("Retry-After")
+            // a server that wants a pause longer than our cap gets its answer back instead of an early retry
+            if (response.isSuccessful || attempt >= MAX_RETRIES || !TranslationRetry.shouldRetry(response.code) ||
+                TranslationRetry.exceedsCap(retryAfter)
+            ) {
                 return response
             }
-            val retryAfter = response.header("Retry-After")
             response.close()
             delay(TranslationRetry.delayMillis(attempt, retryAfter))
             attempt++
