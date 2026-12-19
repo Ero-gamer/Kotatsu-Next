@@ -72,8 +72,8 @@ class GoogleLensTranslator @Inject constructor(
         if (all.isEmpty()) return@withContext PageTranslationResult.Blocks(emptyList())
         val (translated, failedCount) = translateBlocks(all, sourceLang.ifBlank { "auto" }, tl)
         if (failedCount > 0) {
-            onTotal(1)
-            onTileDone(false)
+            onTotal(failedCount)
+            repeat(failedCount) { onTileDone(false) }
         }
         PageTranslationResult.Blocks(translated)
     }

@@ -8,7 +8,7 @@ private val secretHeader = Regex("(?i)(authorization\\s*[:=]\\s*(?:(?:bearer|bas
 private val secretJsonField = Regex("(?i)([\"']?(?:api[_-]?key|access[_-]?token|authorization)[\"']?\\s*:\\s*[\"']?)[^\"'\\s,}]+")
 // Header and field names that carry credentials, including custom ones such as X-Auth-Token
 private const val SECRET_NAME =
-    "[a-z0-9_-]*(?:key|token|secret|password|cookie|credential)[a-z0-9_-]*|[a-z0-9_-]*auth(?!or)[a-z0-9_-]*"
+    "[a-z0-9_-]*(?:key|token|secret|password|cookie|credential)[a-z0-9_-]*|[a-z0-9_-]*auth(?!or(?!i))[a-z0-9_-]*"
 private val quotedSecret = Regex("""(?i)(["'](?:$SECRET_NAME)["']\s*:\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')""")
 private val secretHeaderLine = Regex("""(?im)^(\s*(?:$SECRET_NAME)\s*:\s*)\S.*$""")
 private val googleApiKey = Regex("\\bAIza[0-9A-Za-z_-]{20,}\\b")
