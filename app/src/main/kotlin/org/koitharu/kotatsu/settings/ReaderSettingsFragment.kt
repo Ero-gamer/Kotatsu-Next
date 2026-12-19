@@ -256,6 +256,10 @@ class ReaderSettingsFragment :
             { settings.translateCustomHeaders = it },
         )
         findPreference<ListPreference>(AppSettings.KEY_TRANSLATE_TARGET_LANG)?.run {
+            // "auto" only makes sense as a source language
+            val keep = entryValues.indices.filter { entryValues[it] != "auto" }
+            entries = keep.map { entries[it] }.toTypedArray()
+            entryValues = keep.map { entryValues[it] }.toTypedArray()
             val current = settings.translateTargetLanguage
             if (value == null && findIndexOfValue(current) >= 0) value = current
         }
