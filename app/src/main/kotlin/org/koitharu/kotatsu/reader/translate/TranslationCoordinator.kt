@@ -111,7 +111,7 @@ class TranslationCoordinator @Inject constructor(
                         }
                     }
                     val bitmap = loadSourceBitmap(page)
-                    var failedTiles = 0
+                    val failedTiles = java.util.concurrent.atomic.AtomicInteger()
                     val result = try {
                         translatorFor(settings.translateProvider).translate(
                             bitmap = bitmap,
@@ -120,7 +120,7 @@ class TranslationCoordinator @Inject constructor(
                             onTotal = { n -> totalUnits.addAndGet(n); publishProgress() },
                             onTileDone = { ok ->
                                 doneUnits.incrementAndGet()
-                                if (!ok) failedTiles++
+                                if (!ok) failedTiles.incrementAndGet()
                                 publishProgress()
                             },
                         )
@@ -128,6 +128,7 @@ class TranslationCoordinator @Inject constructor(
                         throw e
                     } catch (e: Throwable) {
                         bitmap.recycle()
+                        ensureActive()
                         state.value = PageTranslationState.Failed(e)
                         _errors.tryEmit(e)
                         return@withPermit
@@ -158,10 +159,12 @@ class TranslationCoordinator @Inject constructor(
                         }
                     }
                     ensureActive()
-                    cache.put(key, rendered, blocks, overflow, preRendered)
-                    state.value = PageTranslationState.Done(rendered, blocks, overflow, isPartial = failedTiles > 0, preRendered = preRendered)
-                    if (failedTiles > 0) {
-                        _errors.tryEmit(TranslateException.Partial(failedTiles, page))
+                    val failed = failedTiles.get()
+                    // a partial page is shown but not cached, so the next open retries the missing tiles
+                    if (failed == 0) cache.put(key, rendered, blocks, overflow, preRendered)
+                    state.value = PageTranslationState.Done(rendered, blocks, overflow, isPartial = failed > 0, preRendered = preRendered)
+                    if (failed > 0) {
+                        _errors.tryEmit(TranslateException.Partial(failed, page))
                     }
                 }
             } catch (e: CancellationException) {
