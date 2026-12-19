@@ -47,6 +47,25 @@
 
 	<PreferenceCategory android:title="@string/tracking">
 
+		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:icon="@drawable/ic_sync"
+			android:key="scrobbler_auto_track"
+			android:summary="@string/tracker_auto_track_summary"
+			android:title="@string/tracker_auto_track" />
+
+		<Preference
+			android:icon="@drawable/ic_check"
+			android:key="scrobbler_backfill"
+			android:summary="@string/tracker_backfill_summary"
+			android:title="@string/tracker_backfill" />
+
+		<Preference
+			android:icon="@drawable/ic_backup_restore"
+			android:key="scrobbler_import"
+			android:summary="@string/tracker_import_summary"
+			android:title="@string/tracker_import" />
+
 		<Preference
 			android:icon="@drawable/ic_anilist"
 			android:key="anilist"
@@ -67,6 +86,13 @@
 			android:summary="@string/loading_"
 			android:title="@string/mal"
 			app:icon="@drawable/ic_mal" />
+
+		<Preference
+			android:icon="@drawable/ic_mangabaka"
+			android:key="mangabaka"
+			android:summary="@string/loading_"
+			android:title="@string/mangabaka"
+			app:icon="@drawable/ic_mangabaka" />
 
 		<Preference
 			android:icon="@drawable/ic_shikimori"

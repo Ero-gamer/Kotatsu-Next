@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.scrobbling.common.data
 
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerLibraryEntry
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerManga
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerMangaInfo
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerUser
@@ -23,6 +24,8 @@ interface ScrobblerRepository {
     suspend fun findManga(query: String, offset: Int): List<ScrobblerManga>
 
     suspend fun getMangaInfo(id: Long): ScrobblerMangaInfo
+
+    suspend fun fetchUserList(): List<ScrobblerLibraryEntry>
 
     suspend fun createRate(mangaId: Long, scrobblerMangaId: Long)
 

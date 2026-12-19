@@ -115,7 +115,7 @@
 					android:ellipsize="end"
 					android:includeFontPadding="false"
 					android:maxLines="@integer/details_title_lines"
-					android:textAppearance="?attr/textAppearanceTitleLarge"
+					android:textAppearance="?attr/detailsTitleTextAppearance"
 					android:textIsSelectable="true"
 					app:layout_constraintEnd_toEndOf="parent"
 					app:layout_constraintStart_toEndOf="@id/imageView_cover"
@@ -140,7 +140,7 @@
 
 				<com.google.android.material.chip.Chip
 					android:id="@+id/chip_favorite"
-					style="@style/Widget.Kotatsu.Chip.Dropdown"
+					style="?attr/detailsFavoriteChipStyle"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:layout_marginStart="16dp"
@@ -171,7 +171,7 @@
 					android:padding="@dimen/grid_spacing"
 					android:singleLine="true"
 					android:text="@string/description"
-					android:textAppearance="?textAppearanceTitleSmall"
+					android:textAppearance="?attr/detailsMetadataLabelTextAppearance"
 					app:layout_constraintEnd_toStartOf="@id/button_description_more"
 					app:layout_constraintStart_toStartOf="parent"
 					app:layout_constraintTop_toBottomOf="@id/textView_progress_label" />
@@ -206,6 +206,7 @@
 
 				<org.koitharu.kotatsu.core.ui.widgets.ChipsView
 					android:id="@+id/chips_tags"
+					app:chipStyle="?attr/detailsTagChipStyle"
 					android:layout_width="0dp"
 					android:layout_height="wrap_content"
 					android:layout_marginHorizontal="@dimen/screen_padding"
@@ -227,7 +228,7 @@
 					android:padding="@dimen/grid_spacing"
 					android:singleLine="true"
 					android:text="@string/tracking"
-					android:textAppearance="?textAppearanceTitleSmall"
+					android:textAppearance="?attr/detailsMetadataLabelTextAppearance"
 					app:layout_constraintEnd_toStartOf="@id/button_scrobbling_more"
 					app:layout_constraintStart_toStartOf="parent"
 					app:layout_constraintTop_toBottomOf="@id/chips_tags" />
@@ -281,7 +282,7 @@
 					android:padding="@dimen/grid_spacing"
 					android:singleLine="true"
 					android:text="@string/related_manga"
-					android:textAppearance="?textAppearanceTitleSmall"
+					android:textAppearance="?attr/detailsMetadataLabelTextAppearance"
 					app:layout_constraintEnd_toStartOf="@id/button_related_more"
 					app:layout_constraintStart_toStartOf="parent"
 					app:layout_constraintTop_toBottomOf="@id/recyclerView_scrobbling" />

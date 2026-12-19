@@ -3,6 +3,7 @@ package org.koitharu.kotatsu.local.data.output
 import androidx.core.net.toFile
 import androidx.core.net.toUri
 import org.koitharu.kotatsu.core.model.isLocal
+import org.koitharu.kotatsu.local.data.isEpubFile
 import org.koitharu.kotatsu.parsers.model.Manga
 
 class LocalMangaUtil(
@@ -15,6 +16,10 @@ class LocalMangaUtil(
 
     suspend fun deleteChapters(ids: Set<Long>) {
         val file = manga.url.toUri().toFile()
+        // The only chapter of a book is the whole book: rewriting it as a manga archive would destroy it
+        if (file.isEpubFile) {
+            throw UnsupportedOperationException("Chapters of an EPUB book cannot be deleted")
+        }
         if (file.isDirectory) {
             LocalMangaDirOutput(file, manga).use { output ->
                 output.deleteChapters(ids)

@@ -1,3 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="manage_downloaded_content">إدارة المحتوى المتنزّل</string>
+    <string name="manage_downloads_scanning">بيتم فحص المحتوى المتنزّل…</string>
+    <string name="manage_downloads_empty_title">مافيش محتوى متنزّل</string>
+    <string name="manage_downloads_hero_label">متنزّل على الجهاز ده</string>
+    <string name="manage_downloads_clean_read">تنضيف الفصول المقروءة</string>
+    <string name="manage_downloads_delete_all">مسح الكل</string>
+    <string name="manage_downloads_search_hint">دوّر في التنزيلات</string>
+    <string name="manage_downloads_sort_oldest">الأقدم الأول</string>
+    <string name="manage_downloads_sort_largest">الأكبر</string>
+    <string name="manage_downloads_sort_title">أ–ي</string>
+    <string name="manage_downloads_select">تحديد</string>
+    <string name="manage_downloads_select_all">تحديد الكل</string>
+    <string name="manage_downloads_deselect_all">إلغاء تحديد الكل</string>
+    <string name="manage_downloads_select_item">تحديد %1$s</string>
+    <string name="manage_downloads_delete_item">مسح %1$s</string>
+    <string name="manage_downloads_no_match_title">مافيش تنزيلات مطابقة</string>
+    <string name="manage_downloads_show_everything">عرض كل التنزيلات</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d مقروء</string>
+    <string name="manage_downloads_manage_chapters">إدارة الفصول</string>
+    <string name="manage_downloads_to_free">%1$s هتتفضى</string>
+    <string name="manage_downloads_clear_selection">مسح التحديد</string>
+    <string name="manage_downloads_delete_manga_title">تمسح المانجا؟</string>
+    <string name="manage_downloads_delete_item_message">«%1$s» هتتمسح من الجهاز ده، وهتفضّي %2$s. ده ما ينفعش يرجع.</string>
+    <string name="manage_downloads_delete_all_manga_title">تمسح كل المانجا المتنزّلة؟</string>
+    <string name="manage_downloads_select_read">تحديد المقروء</string>
+    <string name="manage_downloads_oldest_half">النص الأقدم</string>
+    <string name="manage_downloads_selected_of">متحدد %1$d من %2$d</string>
+    <string name="manage_downloads_no_chapters">ما لقيناش فصول منفصلة في التنزيل ده.</string>
+    <string name="manage_downloads_delete_entire_manga">مسح المانجا كلها</string>
+    <string name="manage_downloads_pick_chapters">اختار الفصول للمسح</string>
+    <string name="manage_downloads_deleting">بيتمسح…</string>
+    <string name="manage_downloads_delete_failed">ما قدرناش نمسح التنزيلات المحددة</string>
+    <string name="manage_downloads_deleted_item">اتمسح «%1$s» · اتفضّت %2$s</string>
+    <string name="manage_downloads_delete_item_failed">ما قدرناش نمسح «%1$s»</string>
+    <string name="manage_downloads_nothing_to_clean">مافيش حاجة مقروءة تتنضّف</string>
+    <string name="manage_downloads_clean_failed">ما قدرناش ننضّف الفصول المقروءة</string>
+    <string name="manage_downloads_delete_chapters_failed">ما قدرناش نمسح الفصول المحددة</string>
 </resources>

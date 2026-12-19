@@ -126,6 +126,16 @@ class DownloadsSettingsFragment :
             true
         }
 
+        KEY_MANAGE_DOWNLOADS -> {
+            router.openManageDownloads()
+            true
+        }
+
+        KEY_OPDS_CATALOGUES -> {
+            router.openOpdsCatalogues()
+            true
+        }
+
         KEY_OPTIMIZE_ALL -> {
             OptimizeFlow.start(requireContext(), viewLifecycleScope, getString(R.string.optimize_all_title), 0L) {
                 val dirs = storageManager.getReadableDirs()
@@ -273,6 +283,8 @@ class DownloadsSettingsFragment :
 
     private companion object {
 
+        const val KEY_MANAGE_DOWNLOADS = "manage_downloads"
+        const val KEY_OPDS_CATALOGUES = "opds_catalogues"
         const val KEY_OPTIMIZE_ALL = "optimize_all"
         const val KEY_OPTIMIZE_SCREEN = "optimize_screen"
         const val KEY_CBZ_REPACK = "cbz_repack_stored"

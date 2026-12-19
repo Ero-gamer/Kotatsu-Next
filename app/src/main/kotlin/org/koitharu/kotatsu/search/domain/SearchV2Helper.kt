@@ -12,6 +12,7 @@ import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaListFilter
 import org.koitharu.kotatsu.parsers.model.MangaSource
+import org.koitharu.kotatsu.parsers.model.MangaState
 import org.koitharu.kotatsu.parsers.model.SortOrder
 import org.koitharu.kotatsu.parsers.util.almostEquals
 import org.koitharu.kotatsu.parsers.util.levenshteinDistance
@@ -26,12 +27,16 @@ class SearchV2Helper @AssistedInject constructor(
     private val settings: AppSettings,
 ) {
 
-    suspend operator fun invoke(query: String, kind: SearchKind): SearchResults? {
+    suspend operator fun invoke(
+        query: String,
+        kind: SearchKind,
+        states: Set<MangaState> = emptySet(),
+    ): SearchResults? {
         if (settings.isNsfwContentDisabled && source.isNsfw()) {
             return null
         }
         val repository = mangaRepositoryFactory.create(source)
-        val listFilter = repository.getFilter(query, kind) ?: return null
+        val listFilter = repository.getFilter(query, kind, states) ?: return null
         val sortOrder = repository.getSortOrder(kind)
         val list = repository.getList(0, sortOrder, listFilter)
         if (list.isEmpty()) {
@@ -43,36 +48,65 @@ class SearchV2Helper @AssistedInject constructor(
         return SearchResults(listFilter = listFilter, sortOrder = sortOrder, manga = result)
     }
 
-    private suspend fun MangaRepository.getFilter(query: String, kind: SearchKind): MangaListFilter? = when (kind) {
-        SearchKind.SIMPLE,
-        SearchKind.TITLE,
-        -> if (filterCapabilities.isSearchSupported) {
-            MangaListFilter(query = query)
-        } else {
-            null
-        }
+    /** True when a state can be sent to the source along with the query, so re-querying on a toggle can help. */
+    suspend fun supportsStateFilter(kind: SearchKind): Boolean {
+        val repository = mangaRepositoryFactory.create(source)
+        val canCombine = kind == SearchKind.TAG || repository.filterCapabilities.isSearchWithFiltersSupported
+        return canCombine &&
+            runCatchingCancellable { repository.getFilterOptions().availableStates }
+                .getOrDefault(emptySet())
+                .isNotEmpty()
+    }
 
-        SearchKind.AUTHOR -> if (filterCapabilities.isAuthorSearchSupported) {
-            MangaListFilter(author = query)
-        } else if (filterCapabilities.isSearchSupported) {
-            MangaListFilter(query = query)
-        } else {
-            null
-        }
-
-        SearchKind.TAG -> {
-            val tags = this@SearchV2Helper.dataRepository.findTags(this.source) + runCatchingCancellable {
-                this@getFilter.getFilterOptions().availableTags
-            }.onFailure { e ->
-                e.printStackTraceDebug()
-            }.getOrDefault(emptySet())
-            val tag = tags.find { x -> x.title.equals(query, ignoreCase = true) }
-            if (tag != null) {
-                MangaListFilter(tags = setOf(tag))
+    private suspend fun MangaRepository.getFilter(
+        query: String,
+        kind: SearchKind,
+        states: Set<MangaState>,
+    ): MangaListFilter? {
+        val appliedStates = resolveSupportedStates(kind, states)
+        return when (kind) {
+            SearchKind.SIMPLE,
+            SearchKind.TITLE,
+            -> if (filterCapabilities.isSearchSupported) {
+                MangaListFilter(query = query, states = appliedStates)
             } else {
                 null
             }
+
+            SearchKind.AUTHOR -> if (filterCapabilities.isAuthorSearchSupported) {
+                MangaListFilter(author = query, states = appliedStates)
+            } else if (filterCapabilities.isSearchSupported) {
+                MangaListFilter(query = query, states = appliedStates)
+            } else {
+                null
+            }
+
+            SearchKind.TAG -> {
+                val tags = this@SearchV2Helper.dataRepository.findTags(this.source) + runCatchingCancellable {
+                    this@getFilter.getFilterOptions().availableTags
+                }.onFailure { e ->
+                    e.printStackTraceDebug()
+                }.getOrDefault(emptySet())
+                val tag = tags.find { x -> x.title.equals(query, ignoreCase = true) }
+                if (tag != null) {
+                    MangaListFilter(tags = setOf(tag), states = appliedStates)
+                } else {
+                    null
+                }
+            }
         }
+    }
+
+    /** States are sent to the source only when it can combine them with the query and lists them as available. */
+    private suspend fun MangaRepository.resolveSupportedStates(
+        kind: SearchKind,
+        states: Set<MangaState>,
+    ): Set<MangaState> {
+        if (states.isEmpty()) return emptySet()
+        val canCombine = kind == SearchKind.TAG || filterCapabilities.isSearchWithFiltersSupported
+        if (!canCombine) return emptySet()
+        val available = runCatchingCancellable { getFilterOptions().availableStates }.getOrDefault(emptySet())
+        return states.filterTo(LinkedHashSet()) { it in available }
     }
 
     private fun MutableList<Manga>.postFilter(query: String, kind: SearchKind) {

@@ -9,6 +9,9 @@ data class ScrobblerManga(
     val cover: String?,
     val url: String,
     val isBestMatch: Boolean,
+    /** More titles the service knows the work by (synonyms); used for matching only. */
+    val extraTitles: List<String> = emptyList(),
+    val popularity: Int = 0,
 ) : ListModel {
 
     override fun areItemsTheSame(other: ListModel): Boolean = other is ScrobblerManga && other.id == id

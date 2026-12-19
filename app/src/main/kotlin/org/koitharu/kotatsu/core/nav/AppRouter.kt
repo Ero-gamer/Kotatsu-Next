@@ -79,6 +79,7 @@ import org.koitharu.kotatsu.local.ui.info.LocalInfoDialog
 import org.koitharu.kotatsu.local.ui.optimize.OptimizeActivity
 import org.koitharu.kotatsu.main.ui.MainActivity
 import org.koitharu.kotatsu.main.ui.welcome.WelcomeSheet
+import org.koitharu.kotatsu.opds.ui.OpdsCataloguesActivity
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaListFilter
 import org.koitharu.kotatsu.parsers.model.MangaPage
@@ -92,7 +93,9 @@ import org.koitharu.kotatsu.reader.ui.colorfilter.ColorFilterConfigActivity
 import org.koitharu.kotatsu.reader.ui.config.ReaderConfigSheet
 import org.koitharu.kotatsu.reader.ui.info.ImageInfoSheet
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
+import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.config.ScrobblerConfigActivity
+import org.koitharu.kotatsu.scrobbling.common.ui.importer.TrackerImportActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.selector.ScrobblingSelectorSheet
 import org.koitharu.kotatsu.search.domain.SearchKind
 import org.koitharu.kotatsu.search.ui.MangaListActivity
@@ -106,6 +109,7 @@ import org.koitharu.kotatsu.settings.sources.catalog.SourcesCatalogActivity
 import org.koitharu.kotatsu.settings.storage.MangaDirectorySelectDialog
 import org.koitharu.kotatsu.settings.storage.directories.MangaDirectoriesActivity
 import org.koitharu.kotatsu.settings.tracker.categories.TrackerCategoriesConfigSheet
+import org.koitharu.kotatsu.settings.userdata.storage.ManageDownloadsActivity
 import org.koitharu.kotatsu.stats.ui.StatsActivity
 import org.koitharu.kotatsu.stats.ui.sheet.MangaStatsSheet
 import org.koitharu.kotatsu.suggestions.ui.SuggestionsActivity
@@ -340,7 +344,17 @@ class AppRouter private constructor(
         startActivity(sourcesSettingsIntent(contextOrNull() ?: return))
     }
 
+    fun openOpdsCatalogues() = startActivity(OpdsCataloguesActivity::class.java)
+
     fun openReaderTapGridSettings() = startActivity(ReaderTapGridConfigActivity::class.java)
+
+    fun openTrackerBackfill(scrobbler: ScrobblerService? = null) {
+        startActivity(TrackerBackfillActivity.newIntent(contextOrNull() ?: return, scrobbler))
+    }
+
+    fun openTrackerImport(scrobbler: ScrobblerService? = null) {
+        startActivity(TrackerImportActivity.newIntent(contextOrNull() ?: return, scrobbler))
+    }
 
     fun openScrobblerSettings(scrobbler: ScrobblerService) {
         startActivity(
@@ -360,6 +374,8 @@ class AppRouter private constructor(
     }
 
     fun openStatistic() = startActivity(StatsActivity::class.java)
+
+    fun openManageDownloads() = startActivity(ManageDownloadsActivity::class.java)
 
     @CheckResult
     fun openExternalBrowser(

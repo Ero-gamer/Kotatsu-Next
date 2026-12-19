@@ -66,6 +66,15 @@ constructor(
     // SharedPreferences if MMKV cannot load). Same SharedPreferences contract either way.
     private val prefs: SharedPreferences = MmkvPreferences.openAppSettings(context)
 
+    init {
+        if (!prefs.contains(KEY_COLOR_THEME)) {
+            // Existing installs keep the previous default; fresh installs get the new one.
+            val isExistingInstall = prefs.all.isNotEmpty() || context.getDatabasePath("kotatsu-db").exists()
+            val initialScheme = if (isExistingInstall) ColorScheme.legacyDefault else ColorScheme.default
+            prefs.edit { putEnumValue(KEY_COLOR_THEME, initialScheme) }
+        }
+    }
+
     /** Lets `androidx.preference` screens read/write [prefs] (their own manager would use the XML file). */
     val preferenceDataStore: PreferenceDataStore by lazy(LazyThreadSafetyMode.PUBLICATION) {
         SharedPreferencesDataStore(prefs)
@@ -81,6 +90,22 @@ constructor(
         get() =
             prefs.getString(KEY_THEME, null)?.toIntOrNull()
                 ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+
+    var isBackfillPrompted: Boolean
+        get() = prefs.getBoolean(KEY_SCROBBLER_BACKFILL_PROMPTED, false)
+        set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_BACKFILL_PROMPTED, value) }
+
+    var isAutoTrackEnabled: Boolean
+        get() = prefs.getBoolean(KEY_SCROBBLER_AUTO_TRACK, true)
+        set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_AUTO_TRACK, value) }
+
+    /** Titles the user unlinked from a tracker: auto-track must not link them again. */
+    fun isAutoTrackDeclined(serviceId: Int, mangaId: Long): Boolean = "$serviceId:$mangaId" in prefs.getStringSet(KEY_SCROBBLER_AUTO_DECLINED, null).orEmpty()
+
+    fun declineAutoTrack(serviceId: Int, mangaId: Long) {
+        val updated = prefs.getStringSet(KEY_SCROBBLER_AUTO_DECLINED, null).orEmpty() + "$serviceId:$mangaId"
+        prefs.edit { putStringSet(KEY_SCROBBLER_AUTO_DECLINED, updated) }
+    }
 
     val colorScheme: ColorScheme
         get() = prefs.getEnumValue(KEY_COLOR_THEME, ColorScheme.default)
@@ -1343,6 +1368,7 @@ constructor(
         const val KEY_ANILIST = "anilist"
         const val KEY_MAL = "mal"
         const val KEY_KITSU = "kitsu"
+        const val KEY_MANGABAKA = "mangabaka"
         const val KEY_DOWNLOADS_METERED_NETWORK = "downloads_metered_network"
         const val KEY_DOWNLOADS_FORMAT = "downloads_format"
         const val KEY_DOWNLOAD_AHEAD = "download_ahead"
@@ -1374,6 +1400,11 @@ constructor(
         const val KEY_TUNE_NEXT_CHAPTER = "reader_tune_next_chapter"
         const val KEY_SIMILAR_SOURCES = "similar_sources"
         const val KEY_SIMILAR_EXCLUDED = "similar_excluded_sources"
+        const val KEY_SCROBBLER_AUTO_TRACK = "scrobbler_auto_track"
+        const val KEY_SCROBBLER_BACKFILL = "scrobbler_backfill"
+        const val KEY_SCROBBLER_IMPORT = "scrobbler_import"
+        const val KEY_SCROBBLER_BACKFILL_PROMPTED = "scrobbler_backfill_prompted"
+        const val KEY_SCROBBLER_AUTO_DECLINED = "scrobbler_auto_declined"
         const val KEY_SIMILAR_HIDE_EMPTY = "similar_hide_empty"
         const val KEY_EINK_FLASH = "eink_flash"
         const val KEY_EINK_FLASH_DURATION = "eink_flash_duration"
