@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -78,6 +79,10 @@ import org.koitharu.kotatsu.reader.domain.DetectReaderModeUseCase
 import org.koitharu.kotatsu.reader.domain.PageLoader
 import org.koitharu.kotatsu.reader.domain.neighbourIndex
 import org.koitharu.kotatsu.reader.domain.selectDownloadAhead
+import org.koitharu.kotatsu.reader.translate.OcrSheetState
+import org.koitharu.kotatsu.reader.translate.PageTranslationState
+import org.koitharu.kotatsu.reader.translate.TranslateTriggerMode
+import org.koitharu.kotatsu.reader.translate.TranslationCoordinator
 import org.koitharu.kotatsu.reader.ui.config.ReaderSettings
 import org.koitharu.kotatsu.reader.ui.pager.ReaderPage
 import org.koitharu.kotatsu.reader.ui.pager.ReaderUiState
@@ -107,6 +112,7 @@ class ReaderViewModel @Inject constructor(
     interactor: DetailsInteractor,
     deleteLocalMangaUseCase: DeleteLocalMangaUseCase,
     private val downloadScheduler: DownloadWorker.Scheduler,
+    val translationCoordinator: TranslationCoordinator,
     readerSettingsProducerFactory: ReaderSettings.Producer.Factory,
 ) : ChaptersPagesViewModel(
     settings = settings,
@@ -123,6 +129,7 @@ class ReaderViewModel @Inject constructor(
     private var pageSaveJob: Job? = null
     private var bookmarkJob: Job? = null
     private var stateChangeJob: Job? = null
+    private var ocrJob: Job? = null
     private var downloadAheadChapterId = 0L
     private val downloadAheadQueued = HashSet<Long>()
 
@@ -145,6 +152,11 @@ class ReaderViewModel @Inject constructor(
     val onPageSaved = MutableEventFlow<Collection<Uri>>()
     val onLoadingError = MutableEventFlow<Throwable>()
     val onShowToast = MutableEventFlow<Int>()
+    val onShowOcrSheet = MutableEventFlow<Unit>()
+    val onReadAloud = MutableEventFlow<Unit>()
+    val isReadingAloud = MutableStateFlow(false)
+    val onTranslateConfigMissing = MutableEventFlow<Unit>()
+    val ocrSheetState = MutableStateFlow<OcrSheetState>(OcrSheetState.Idle)
     val onAskNsfwIncognito = MutableEventFlow<Unit>()
     val uiState = MutableStateFlow<ReaderUiState?>(null)
 
@@ -399,6 +411,84 @@ class ReaderViewModel @Inject constructor(
             pageNumber = state.page + 1,
             page = checkNotNull(getCurrentPage()) { "Cannot find current page" },
         )
+    }
+
+    /** The translation of the current page, or null when there is none to show. */
+    fun currentTranslationState(): PageTranslationState? {
+        val page = getCurrentPage() ?: return null
+        return translationCoordinator.stateFor(page.id).value
+    }
+
+    fun toggleTranslateCurrentPage() {
+        val page = getCurrentPage() ?: return
+        when (translationCoordinator.stateFor(page.id).value) {
+            is PageTranslationState.Done,
+            PageTranslationState.Loading,
+            -> translationCoordinator.hideTranslation(page.id)
+
+            else -> translatePage(page, force = false)
+        }
+    }
+
+    fun retryTranslatePage(page: MangaPage) {
+        translatePage(page, force = true)
+    }
+
+    fun toggleAutoTranslate(enabled: Boolean) {
+        settings.translateTriggerMode = if (enabled) TranslateTriggerMode.AUTO_ON_PAGE else TranslateTriggerMode.MANUAL
+        if (enabled) getCurrentPage()?.let { translatePage(it, force = false) }
+    }
+
+    private fun translatePage(page: MangaPage, force: Boolean) {
+        if (!settings.isPageTranslationConfigured) {
+            onTranslateConfigMissing.call(Unit)
+            return
+        }
+        translationCoordinator.requestTranslate(page, force)
+    }
+
+    fun requestOcrCurrentPage() {
+        val page = getCurrentPage() ?: return
+        if (!settings.isPageTranslationConfigured) {
+            onTranslateConfigMissing.call(Unit)
+            return
+        }
+        ocrJob?.cancel()
+        ocrSheetState.value = OcrSheetState.Loading
+        onShowOcrSheet.call(Unit)
+        ocrJob = viewModelScope.launch {
+            ocrSheetState.value = try {
+                val blocks = translationCoordinator.requestOcr(page)
+                OcrSheetState.Done(
+                    text = blocks.joinToString("\n\n") { it.originalText },
+                    blocks = blocks,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                OcrSheetState.Failed(e)
+            }
+        }
+    }
+
+    /** Lists the translated blocks of the current page, e.g. the ones that did not fit the picture. */
+    fun showTranslatedText(focusedNumber: Int? = null) {
+        val done = currentTranslationState() as? PageTranslationState.Done ?: return
+        ocrJob?.cancel()
+        ocrSheetState.value = OcrSheetState.Done(
+            text = done.blocks.joinToString("\n\n") { it.translatedText },
+            blocks = done.blocks,
+            translated = true,
+            focusedNumber = focusedNumber,
+        )
+        onShowOcrSheet.call(Unit)
+    }
+
+    fun requestReadAloud() = onReadAloud.call(Unit)
+
+    fun dismissOcrSheet() {
+        ocrJob?.cancel()
+        ocrSheetState.value = OcrSheetState.Idle
     }
 
     fun getCurrentPage(): MangaPage? {

@@ -4,6 +4,9 @@ import android.content.SharedPreferences
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import androidx.lifecycle.lifecycleScope
+import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
@@ -11,6 +14,7 @@ import com.davemorrissey.labs.subscaleview.ImageDownscaler
 import com.davemorrissey.labs.subscaleview.ImageScaler
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.model.ReaderHideThreshold
 import org.koitharu.kotatsu.core.model.ReaderTint
@@ -31,19 +35,29 @@ import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.names
 import org.koitharu.kotatsu.reader.domain.ReaderPreset
 import org.koitharu.kotatsu.reader.domain.ReaderTuning
+import org.koitharu.kotatsu.reader.translate.TranslateProvider
+import org.koitharu.kotatsu.reader.translate.TranslationCoordinator
+import org.koitharu.kotatsu.settings.utils.EditTextBindListener
 import org.koitharu.kotatsu.settings.utils.MultiSummaryProvider
+import org.koitharu.kotatsu.settings.utils.PasswordSummaryProvider
 import org.koitharu.kotatsu.settings.utils.PercentSummaryProvider
 import org.koitharu.kotatsu.settings.utils.SliderPreference
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class ReaderSettingsFragment :
     BasePreferenceFragment(R.string.reader_settings),
     SharedPreferences.OnSharedPreferenceChangeListener {
+
+    @Inject
+    lateinit var translationCoordinator: TranslationCoordinator
+
     override fun onCreatePreferences(
         savedInstanceState: Bundle?,
         rootKey: String?,
     ) {
         addPreferencesFromResource(R.xml.pref_reader)
+        bindTranslateConfigPreferences()
         findPreference<ListPreference>(AppSettings.KEY_READER_MODE)?.run {
             entryValues = ReaderMode.entries.names()
             setDefaultValueCompat(ReaderMode.STANDARD.name)
@@ -209,6 +223,56 @@ class ReaderSettingsFragment :
     ) {
         super.onViewCreated(view, savedInstanceState)
         settings.subscribe(this)
+        updateTranslateDependencies()
+    }
+
+    /** The endpoint, key, model and headers are stored per provider, so they are read and written through [settings]. */
+    private fun bindTranslateConfigPreferences() {
+        fun bind(key: String, read: () -> String, write: (String) -> Unit) {
+            findPreference<EditTextPreference>(key)?.run {
+                text = read()
+                setOnPreferenceChangeListener { _, newValue ->
+                    write((newValue as? String).orEmpty().trim())
+                    true
+                }
+            }
+        }
+        bind(AppSettings.KEY_TRANSLATE_ENDPOINT, { settings.translateEndpoint }, { settings.translateEndpoint = it })
+        bind(AppSettings.KEY_TRANSLATE_API_KEY, { settings.translateApiKey }, { settings.translateApiKey = it })
+        findPreference<EditTextPreference>(AppSettings.KEY_TRANSLATE_API_KEY)?.run {
+            setOnBindEditTextListener(
+                EditTextBindListener(
+                    inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_PASSWORD,
+                    hint = null,
+                    validator = null,
+                ),
+            )
+            summaryProvider = PasswordSummaryProvider()
+        }
+        bind(AppSettings.KEY_TRANSLATE_MODEL, { settings.translateModel }, { settings.translateModel = it })
+        bind(
+            AppSettings.KEY_TRANSLATE_CUSTOM_HEADERS,
+            { settings.translateCustomHeaders },
+            { settings.translateCustomHeaders = it },
+        )
+        findPreference<ListPreference>(AppSettings.KEY_TRANSLATE_TARGET_LANG)?.run {
+            val current = settings.translateTargetLanguage
+            if (value == null && findIndexOfValue(current) >= 0) value = current
+        }
+    }
+
+    private fun updateTranslateDependencies() {
+        val enabled = settings.isPageTranslationEnabled
+        val byok = settings.translateProvider != TranslateProvider.GOOGLE_LENS
+        for (key in TRANSLATE_DEPENDENT_KEYS) {
+            findPreference<Preference>(key)?.isEnabled = enabled
+        }
+        for (key in TRANSLATE_BYOK_KEYS) {
+            findPreference<Preference>(key)?.run {
+                isVisible = byok
+                isEnabled = enabled
+            }
+        }
     }
 
     override fun onDestroyView() {
@@ -236,6 +300,14 @@ class ReaderSettingsFragment :
             true
         }
 
+        AppSettings.KEY_TRANSLATE_CLEAR_CACHE -> {
+            viewLifecycleOwner.lifecycleScope.launch {
+                translationCoordinator.clearAll()
+                Snackbar.make(listView, R.string.done, Snackbar.LENGTH_SHORT).show()
+            }
+            true
+        }
+
         AppSettings.KEY_ERASE_TUTORIAL -> {
             settings.reopenTip(AppSettings.TIP_ERASE_TUTORIAL)
             Snackbar.make(listView, R.string.erase_tutorial_again_done, Snackbar.LENGTH_SHORT).show()
@@ -253,6 +325,13 @@ class ReaderSettingsFragment :
     ) {
         when (key) {
             AppSettings.KEY_READER_MODE -> updateReaderModeDependency()
+
+            AppSettings.KEY_TRANSLATE_ENABLED,
+            AppSettings.KEY_TRANSLATE_PROVIDER,
+            -> {
+                bindTranslateConfigPreferences()
+                updateTranslateDependencies()
+            }
         }
     }
 
@@ -284,3 +363,21 @@ class ReaderSettingsFragment :
 
 private const val KEY_PRESET_RESET = "reader_preset_reset"
 private const val KEY_PRESET_AUTO = "reader_preset_auto"
+
+private val TRANSLATE_BYOK_KEYS = listOf(
+    AppSettings.KEY_TRANSLATE_ENDPOINT,
+    AppSettings.KEY_TRANSLATE_API_KEY,
+    AppSettings.KEY_TRANSLATE_MODEL,
+    AppSettings.KEY_TRANSLATE_CUSTOM_HEADERS,
+)
+
+private val TRANSLATE_DEPENDENT_KEYS = listOf(
+    AppSettings.KEY_TRANSLATE_PROVIDER,
+    AppSettings.KEY_TRANSLATE_SOURCE_LANG,
+    AppSettings.KEY_TRANSLATE_TARGET_LANG,
+    AppSettings.KEY_TRANSLATE_TRIGGER_MODE,
+    AppSettings.KEY_TRANSLATE_OVERLAY_BG,
+    AppSettings.KEY_TRANSLATE_CONCURRENCY,
+    AppSettings.KEY_TRANSLATE_RPM,
+    AppSettings.KEY_TRANSLATE_CLEAR_CACHE,
+)

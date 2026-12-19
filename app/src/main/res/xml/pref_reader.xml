@@ -94,4 +94,19 @@
 		<org.koitharu.kotatsu.settings.utils.SliderPreference android:dependency="eink_flash" android:icon="@drawable/ic_timelapse" android:key="eink_flash_every" android:stepSize="1" android:title="@string/flash_every" android:valueFrom="1" android:valueTo="10" app:defaultValue="1" app:tickVisible="true" />
 		<ListPreference android:dependency="eink_flash" android:icon="@drawable/ic_appearance" android:key="eink_flash_color" android:title="@string/flash_with" app:useSimpleSummaryProvider="true" />
 	</org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
+	<org.koitharu.kotatsu.settings.utils.CollapsibleCategory android:key="cat_ai_translation" android:title="@string/ai_translation_beta" app:allowDividerAbove="true">
+		<SwitchPreferenceCompat android:defaultValue="false" android:icon="@drawable/ic_translate" android:key="translate_enabled" android:summary="@string/translate_enabled_summary" android:title="@string/translate_enabled" />
+		<ListPreference android:defaultValue="OPENAI_COMPATIBLE" android:entries="@array/translate_providers" android:entryValues="@array/translate_providers_values" android:icon="@drawable/ic_translate" android:key="translate_provider" android:summary="@string/translate_provider_summary" android:title="@string/translate_provider" app:useSimpleSummaryProvider="false" />
+		<EditTextPreference android:icon="@drawable/ic_translate" android:key="translate_endpoint" android:persistent="false" android:title="@string/translate_endpoint" app:useSimpleSummaryProvider="true" />
+		<EditTextPreference android:icon="@drawable/ic_translate" android:key="translate_api_key" android:persistent="false" android:title="@string/translate_api_key" />
+		<EditTextPreference android:icon="@drawable/ic_translate" android:key="translate_model" android:persistent="false" android:title="@string/translate_model" app:useSimpleSummaryProvider="true" />
+		<EditTextPreference android:icon="@drawable/ic_translate" android:key="translate_custom_headers" android:persistent="false" android:title="@string/translate_custom_headers" />
+		<ListPreference android:defaultValue="auto" android:entries="@array/translate_languages" android:entryValues="@array/translate_languages_values" android:icon="@drawable/ic_translate" android:key="translate_source_lang" android:title="@string/translate_source_lang" app:useSimpleSummaryProvider="true" />
+		<ListPreference android:entries="@array/translate_languages" android:entryValues="@array/translate_languages_values" android:icon="@drawable/ic_translate" android:key="translate_target_lang" android:title="@string/translate_target_lang" app:useSimpleSummaryProvider="true" />
+		<ListPreference android:defaultValue="MANUAL" android:entries="@array/translate_trigger_modes" android:entryValues="@array/translate_trigger_modes_values" android:icon="@drawable/ic_translate" android:key="translate_trigger_mode" android:title="@string/translate_trigger_mode" app:useSimpleSummaryProvider="true" />
+		<SwitchPreferenceCompat android:defaultValue="true" android:icon="@drawable/ic_translate" android:key="translate_overlay_bg" android:summary="@string/translate_overlay_bg_summary" android:title="@string/translate_overlay_bg" />
+		<org.koitharu.kotatsu.settings.utils.SliderPreference android:icon="@drawable/ic_translate" android:key="translate_concurrency" android:stepSize="1" android:title="@string/translate_concurrency" android:valueFrom="1" android:valueTo="4" app:defaultValue="1" app:tickVisible="true" />
+		<org.koitharu.kotatsu.settings.utils.SliderPreference android:icon="@drawable/ic_translate" android:key="translate_rpm" android:stepSize="1" android:title="@string/translate_rpm" android:valueFrom="1" android:valueTo="60" app:defaultValue="10" />
+		<Preference android:icon="@drawable/ic_delete" android:key="translate_clear_cache" android:persistent="false" android:title="@string/translate_clear_cache" />
+	</org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
 </PreferenceScreen>
