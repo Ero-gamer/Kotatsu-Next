@@ -57,11 +57,26 @@ object OpdsFeedParser {
         val encoded = java.net.URLEncoder.encode(terms, "UTF-8").replace("+", "%20")
         fun isTerms(match: MatchResult) = match.groupValues[1].removeSuffix("?").substringBefore(':') == "searchTerms"
         fun fill(part: String) = PLACEHOLDER.replace(part) { if (isTerms(it)) encoded else "" }
-        val query = template.substringAfter('?', "")
+        val queryAt = queryStart(template)
+        val query = (if (queryAt < 0) "" else template.substring(queryAt + 1))
             .split('&')
             .filter { param -> param.isNotEmpty() && PLACEHOLDER.findAll(param).all(::isTerms) }
             .joinToString("&") { fill(it) }
-        return fill(template.substringBefore('?')) + if (query.isEmpty()) "" else "?$query"
+        return fill(if (queryAt < 0) template else template.substring(0, queryAt)) +
+            if (query.isEmpty()) "" else "?$query"
+    }
+
+    /** The `?` that starts the query, not the one inside an optional placeholder such as `{searchTerms?}`. */
+    private fun queryStart(template: String): Int {
+        var depth = 0
+        for ((i, c) in template.withIndex()) {
+            when (c) {
+                '{' -> depth++
+                '}' -> if (depth > 0) depth--
+                '?' -> if (depth == 0) return i
+            }
+        }
+        return -1
     }
 
     private fun readFeed(root: Element, feedUrl: String): OpdsFeed {

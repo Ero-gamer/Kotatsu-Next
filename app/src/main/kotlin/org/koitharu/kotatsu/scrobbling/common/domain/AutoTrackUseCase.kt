@@ -58,8 +58,17 @@ class AutoTrackUseCase @Inject constructor(
         if (items.isEmpty() || !settings.isAutoTrackEnabled) return
         val connected = scrobblers.filter { it.isEnabled }
         if (connected.isEmpty()) return
-        // One job per manga with the highest progress, so two rows for it can never race each other
-        val merged = items.groupBy { it.first.id }.values.map { rows -> rows.maxBy { it.second } }
+        // One job per manga with the highest progress, so two rows for it can never race each other.
+        // The titles of the dropped rows are kept as aliases, so the tracker search can still match them.
+        val merged = items.groupBy { it.first.id }.values.map { rows ->
+            val best = rows.maxBy { it.second }
+            if (rows.size == 1) {
+                best
+            } else {
+                val titles = rows.flatMap { listOf(it.first.title) + it.first.altTitles }.toSet() - best.first.title
+                best.first.copy(altTitles = titles) to best.second
+            }
+        }
         processLifecycleScope.launch(Dispatchers.Default) {
             val semaphore = Semaphore(IMPORT_PARALLELISM)
             coroutineScope {

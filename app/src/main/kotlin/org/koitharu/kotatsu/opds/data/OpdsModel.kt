@@ -72,7 +72,7 @@ internal fun formatOf(mimeType: String, url: String = ""): OpdsFormat = when {
     else -> formatOfMime(mimeType, url)
 }
 
-private fun urlExtension(url: String): String = url.substringBefore('?').substringAfterLast('.', "").lowercase()
+private fun urlExtension(url: String): String = url.substringBefore('#').substringBefore('?').substringAfterLast('.', "").lowercase()
 
 private fun formatOfMime(mimeType: String, url: String): OpdsFormat = when (mimeType) {
     "application/epub+zip" -> OpdsFormat.EPUB

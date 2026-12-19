@@ -18,9 +18,17 @@ class MangaBakaAuthenticator @Inject constructor(
     private val repositoryProvider: Provider<MangaBakaRepository>,
 ) : Authenticator {
 
+    private companion object {
+        const val HTTP_UNAUTHORIZED = 401
+    }
+
     override fun authenticate(route: Route?, response: Response): Request? {
-        // A retried request that is rejected again must not start another refresh
-        if (response.priorResponse != null) return null
+        // A retried request that is rejected again must not start another refresh; a redirect is not a retry
+        var prior = response.priorResponse
+        while (prior != null) {
+            if (prior.code == HTTP_UNAUTHORIZED) return null
+            prior = prior.priorResponse
+        }
         val accessToken = storage.accessToken ?: return null
         val header = response.request.header(CommonHeaders.AUTHORIZATION)
         if (header?.startsWith("Bearer") != true) return null

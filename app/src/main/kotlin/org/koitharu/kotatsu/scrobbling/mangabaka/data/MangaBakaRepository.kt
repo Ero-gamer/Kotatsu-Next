@@ -105,6 +105,7 @@ class MangaBakaRepository @Inject constructor(
         var displayName: String? = null
         var avatar: String? = null
         var rawId = ""
+        var lookupError: Throwable? = null
         runCatchingCancellable {
             val profileReq = Request.Builder()
                 .get()
@@ -115,7 +116,7 @@ class MangaBakaRepository @Inject constructor(
             displayName = extractDisplayName(data)
             avatar = (data.getStringOrNull("avatar") ?: data.getStringOrNull("picture"))?.takeIf { it.isNotBlank() }
             rawId = data.optString("id")
-        }
+        }.onFailure { lookupError = it }
 
         // Fallback to OIDC userinfo endpoint if /v1/my/profile didn't include a username
         if (displayName == null) {
@@ -132,7 +133,11 @@ class MangaBakaRepository @Inject constructor(
                 if (rawId.isBlank()) {
                     rawId = info.getStringOrNull("sub").orEmpty()
                 }
-            }
+            }.onFailure { lookupError = it }
+        }
+        // Nothing came back at all: report it instead of saving a made-up account
+        if (displayName == null && rawId.isBlank()) {
+            throw lookupError ?: IOException("MangaBaka profile is unavailable")
         }
 
         val nickname = displayName ?: "MangaBaka User"
