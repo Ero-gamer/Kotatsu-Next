@@ -4,6 +4,8 @@ import android.content.SharedPreferences
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
@@ -12,8 +14,6 @@ import com.davemorrissey.labs.subscaleview.ImageDownscaler
 import com.davemorrissey.labs.subscaleview.ImageScaler
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.model.ReaderHideThreshold
@@ -37,7 +37,9 @@ import org.koitharu.kotatsu.reader.domain.ReaderPreset
 import org.koitharu.kotatsu.reader.domain.ReaderTuning
 import org.koitharu.kotatsu.reader.translate.TranslateProvider
 import org.koitharu.kotatsu.reader.translate.TranslationCoordinator
+import org.koitharu.kotatsu.settings.utils.EditTextBindListener
 import org.koitharu.kotatsu.settings.utils.MultiSummaryProvider
+import org.koitharu.kotatsu.settings.utils.PasswordSummaryProvider
 import org.koitharu.kotatsu.settings.utils.PercentSummaryProvider
 import org.koitharu.kotatsu.settings.utils.SliderPreference
 import javax.inject.Inject
@@ -49,8 +51,6 @@ class ReaderSettingsFragment :
 
     @Inject
     lateinit var translationCoordinator: TranslationCoordinator
-
-    private val translateScope = MainScope()
 
     override fun onCreatePreferences(
         savedInstanceState: Bundle?,
@@ -226,11 +226,6 @@ class ReaderSettingsFragment :
         updateTranslateDependencies()
     }
 
-    override fun onDestroy() {
-        translateScope.cancel()
-        super.onDestroy()
-    }
-
     /** The endpoint, key, model and headers are stored per provider, so they are read and written through [settings]. */
     private fun bindTranslateConfigPreferences() {
         fun bind(key: String, read: () -> String, write: (String) -> Unit) {
@@ -244,6 +239,16 @@ class ReaderSettingsFragment :
         }
         bind(AppSettings.KEY_TRANSLATE_ENDPOINT, { settings.translateEndpoint }, { settings.translateEndpoint = it })
         bind(AppSettings.KEY_TRANSLATE_API_KEY, { settings.translateApiKey }, { settings.translateApiKey = it })
+        findPreference<EditTextPreference>(AppSettings.KEY_TRANSLATE_API_KEY)?.run {
+            setOnBindEditTextListener(
+                EditTextBindListener(
+                    inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_PASSWORD,
+                    hint = null,
+                    validator = null,
+                ),
+            )
+            summaryProvider = PasswordSummaryProvider()
+        }
         bind(AppSettings.KEY_TRANSLATE_MODEL, { settings.translateModel }, { settings.translateModel = it })
         bind(
             AppSettings.KEY_TRANSLATE_CUSTOM_HEADERS,
@@ -296,7 +301,7 @@ class ReaderSettingsFragment :
         }
 
         AppSettings.KEY_TRANSLATE_CLEAR_CACHE -> {
-            translateScope.launch {
+            viewLifecycleOwner.lifecycleScope.launch {
                 translationCoordinator.clearAll()
                 Snackbar.make(listView, R.string.done, Snackbar.LENGTH_SHORT).show()
             }

@@ -5,6 +5,7 @@ import android.graphics.RectF
 import org.json.JSONObject
 import org.koitharu.kotatsu.core.exceptions.CopyableErrorDetails
 import org.koitharu.kotatsu.core.util.ext.redactSecrets
+import org.koitharu.kotatsu.parsers.model.MangaPage
 
 /**
  * A single text block returned by the multimodal translator.
@@ -86,7 +87,7 @@ sealed class TranslateException(message: String, cause: Throwable? = null) : Exc
     class UntranslatedText : TranslateException(
         "Translation is incomplete: the provider left a passage untranslated. Retry or try another model.",
     )
-    class Partial(val failedTiles: Int) : TranslateException("$failedTiles part(s) failed to translate")
+    class Partial(val failedTiles: Int, val page: MangaPage) : TranslateException("$failedTiles part(s) failed to translate")
 }
 
 sealed interface PageTranslationState {

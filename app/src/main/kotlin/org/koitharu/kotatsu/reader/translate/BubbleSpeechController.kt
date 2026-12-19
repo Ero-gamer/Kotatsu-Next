@@ -24,7 +24,7 @@ class BubbleSpeechController(context: Context) {
     private val _isSpeaking = MutableStateFlow(false)
     val isSpeaking: StateFlow<Boolean> = _isSpeaking
 
-    private class Request(val texts: List<String>, val locale: Locale, val onUnavailable: () -> Unit)
+    private data class Request(val texts: List<String>, val locale: Locale, val onUnavailable: () -> Unit)
 
     /** [onUnavailable] runs on the main thread when the engine or the language cannot be used. */
     fun speak(blocks: List<TranslatedBlock>, isRtl: Boolean, locale: Locale, onUnavailable: () -> Unit) {
@@ -37,6 +37,7 @@ class BubbleSpeechController(context: Context) {
                 start(engine, request)
             } else {
                 pending = request
+                _isSpeaking.value = true
                 if (engine == null) createEngine()
             }
         }
@@ -73,6 +74,7 @@ class BubbleSpeechController(context: Context) {
                     isReady = true
                     if (request != null) start(engine, request)
                 } else {
+                    _isSpeaking.value = false
                     engine?.shutdown()
                     tts = null
                     request?.onUnavailable?.let { android.os.Handler(appContext.mainLooper).post(it) }
@@ -98,7 +100,9 @@ class BubbleSpeechController(context: Context) {
             }
 
             @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) = finish(token)
+            override fun onError(utteranceId: String?) {
+                if (utteranceId == lastId) finish(token)
+            }
 
             override fun onStop(utteranceId: String?, interrupted: Boolean) {
                 if (utteranceId == lastId) finish(token)
@@ -110,6 +114,7 @@ class BubbleSpeechController(context: Context) {
             val queueMode = if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
             val result = engine.speak(text, queueMode, null, "bubble-$index-$token")
             if (result == TextToSpeech.ERROR) {
+                engine.stop()
                 _isSpeaking.value = false
                 return
             }

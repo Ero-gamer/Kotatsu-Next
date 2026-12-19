@@ -430,8 +430,8 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    fun retryTranslateCurrentPage() {
-        translatePage(getCurrentPage() ?: return, force = true)
+    fun retryTranslatePage(page: MangaPage) {
+        translatePage(page, force = true)
     }
 
     fun toggleAutoTranslate(enabled: Boolean) {

@@ -6,7 +6,11 @@ private const val MAX_COPYABLE_ERROR_LENGTH = 64 * 1024
 private val secretQueryParameter = Regex("(?i)([?&](?:key|api[_-]?key|access[_-]?token|token)=)[^&#\\s]+")
 private val secretHeader = Regex("(?i)(authorization\\s*[:=]\\s*(?:(?:bearer|basic)\\s+)?)[^\\s,;]+")
 private val secretJsonField = Regex("(?i)([\"']?(?:api[_-]?key|access[_-]?token|authorization)[\"']?\\s*:\\s*[\"']?)[^\"'\\s,}]+")
-private val quotedSecret = Regex("""(?i)(["'](?:api[_-]?key|access[_-]?token|authorization|x-api-key)["']\s*:\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')""")
+// Header and field names that carry credentials, including custom ones such as X-Auth-Token
+private const val SECRET_NAME =
+    "[a-z0-9_-]*(?:key|token|secret|password|cookie|credential)[a-z0-9_-]*|[a-z0-9_-]*auth(?!or)[a-z0-9_-]*"
+private val quotedSecret = Regex("""(?i)(["'](?:$SECRET_NAME)["']\s*:\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')""")
+private val secretHeaderLine = Regex("""(?im)^(\s*(?:$SECRET_NAME)\s*:\s*)\S.*$""")
 private val googleApiKey = Regex("\\bAIza[0-9A-Za-z_-]{20,}\\b")
 
 /** Full copyable diagnostics for error actions, with credentials removed and a clipboard-size bound. */
@@ -29,5 +33,6 @@ fun Throwable.getCopyableErrorDetails(): String {
 fun String.redactSecrets(): String = replace(quotedSecret) { "${it.groupValues[1]}\"[REDACTED]\"" }
     .replace(secretQueryParameter) { "${it.groupValues[1]}[REDACTED]" }
     .replace(secretHeader) { "${it.groupValues[1]}[REDACTED]" }
+    .replace(secretHeaderLine) { "${it.groupValues[1]}[REDACTED]" }
     .replace(secretJsonField) { "${it.groupValues[1]}[REDACTED]" }
     .replace(googleApiKey, "[REDACTED_GOOGLE_API_KEY]")

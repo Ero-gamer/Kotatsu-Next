@@ -70,7 +70,12 @@ class GoogleLensTranslator @Inject constructor(
         }
         if (!anySuccess) lastError?.let { throw it }
         if (all.isEmpty()) return@withContext PageTranslationResult.Blocks(emptyList())
-        PageTranslationResult.Blocks(translateBlocks(all, sourceLang.ifBlank { "auto" }, tl))
+        val (translated, failedCount) = translateBlocks(all, sourceLang.ifBlank { "auto" }, tl)
+        if (failedCount > 0) {
+            onTotal(1)
+            onTileDone(false)
+        }
+        PageTranslationResult.Blocks(translated)
     }
 
     private suspend fun lensOcr(image: EncodedImage, language: String): List<TranslatedBlock> {
@@ -136,23 +141,42 @@ class GoogleLensTranslator @Inject constructor(
         blocks: List<TranslatedBlock>,
         sourceLang: String,
         targetLang: String,
-    ): List<TranslatedBlock> = coroutineScope {
+    ): Pair<List<TranslatedBlock>, Int> = coroutineScope {
         // Translate each bubble independently (newline-batching mis-aligns and leaves bubbles
         // untranslated). Dedupe identical strings and bound concurrency so we don't hammer the
         // endpoint into a 429.
         val semaphore = Semaphore(TRANSLATE_CONCURRENCY)
         val unique = blocks.mapTo(LinkedHashSet()) { it.originalText }
-        val translations = unique.map { text ->
+        val results = unique.map { text ->
             async {
-                text to runCatching {
-                    semaphore.withPermit { translateText(text, sourceLang, targetLang) }
-                }.getOrDefault(text)
+                text to try {
+                    Result.success(semaphore.withPermit { translateText(text, sourceLang, targetLang) })
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    Result.failure(e)
+                }
             }
-        }.awaitAll().toMap()
-        blocks.mapNotNull { b ->
-            val t = translations[b.originalText]?.trim().orEmpty().ifBlank { b.originalText }
-            if (t.isBlank()) null else b.copy(translatedText = t)
+        }.awaitAll()
+        val translations = HashMap<String, String>()
+        var firstError: Throwable? = null
+        var failedCount = 0
+        for ((text, result) in results) {
+            val error = result.exceptionOrNull()
+            if (error == null) {
+                translations[text] = result.getOrThrow()
+            } else {
+                failedCount++
+                if (firstError == null) firstError = error
+            }
         }
+        // Every bubble failed: surface the real error. Otherwise failed bubbles stay untranslated on the page.
+        if (translations.isEmpty() && firstError != null) throw firstError
+        val translated = blocks.mapNotNull { b ->
+            val t = translations[b.originalText] ?: return@mapNotNull null
+            b.copy(translatedText = t.trim().ifBlank { b.originalText })
+        }
+        translated to failedCount
     }
 
     internal suspend fun translateText(text: String, sourceLang: String, targetLang: String): String {

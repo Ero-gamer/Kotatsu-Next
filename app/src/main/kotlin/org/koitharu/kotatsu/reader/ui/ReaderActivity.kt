@@ -322,8 +322,9 @@ class ReaderActivity :
 
     private fun onTranslateError(error: Throwable) {
         val snackbar = if (error is TranslateException.Partial) {
-            Snackbar.make(viewBinding.container, R.string.translate_partial_failure, Snackbar.LENGTH_LONG)
-                .setAction(R.string.try_again) { viewModel.retryTranslateCurrentPage() }
+            val message = getString(R.string.translate_partial_failure, error.failedTiles)
+            Snackbar.make(viewBinding.container, message, Snackbar.LENGTH_LONG)
+                .setAction(R.string.try_again) { viewModel.retryTranslatePage(error.page) }
         } else {
             Snackbar.make(viewBinding.container, error.getDisplayMessage(resources), Snackbar.LENGTH_LONG)
                 .setAction(R.string.copy) {

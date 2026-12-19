@@ -1191,7 +1191,11 @@ constructor(
     fun getBackupValues(): Map<String, *> = prefs.all.filterKeys { !isDeviceLocalKey(it) }
 
     // Per-list scroll positions are device state too: they point at rows of this device's lists
-    private fun isDeviceLocalKey(key: String) = key in BACKUP_LOCAL_KEYS || key.startsWith(KEY_LIST_CHECKPOINT + '_')
+    // Translation credentials (key and custom headers, stored per provider) never leave the device in a backup
+    private fun isDeviceLocalKey(key: String) = key in BACKUP_LOCAL_KEYS ||
+        key.startsWith(KEY_LIST_CHECKPOINT + '_') ||
+        key.startsWith(KEY_TRANSLATE_API_KEY) ||
+        key.startsWith(KEY_TRANSLATE_CUSTOM_HEADERS)
 
     /**
      * Replaces the settings with the imported ones. Device-bound keys ([BACKUP_LOCAL_KEYS]) are neither imported nor

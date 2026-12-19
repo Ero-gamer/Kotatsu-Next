@@ -111,7 +111,7 @@ class MultimodalTranslator @Inject constructor(
         if (base64Image.isEmpty()) throw TranslateException.Parse("Failed to encode bitmap")
 
         val payload = if (isNativeGoogleFormat) {
-            buildGeminiPayload(base64Image, sourceLang, targetLang, model)
+            buildGeminiPayload(base64Image, sourceLang, targetLang)
         } else {
             buildOpenAiPayload(base64Image, sourceLang, targetLang, model)
         }
@@ -191,8 +191,8 @@ class MultimodalTranslator @Inject constructor(
         }
     }
 
-    private fun buildGeminiPayload(base64Image: String, sourceLang: String, targetLang: String, model: String): JSONObject {
-        // model is encoded in the endpoint URL for native Gemini — model arg unused.
+    private fun buildGeminiPayload(base64Image: String, sourceLang: String, targetLang: String): JSONObject {
+        // The model is encoded in the endpoint URL for native Gemini.
         return JSONObject().apply {
             put(
                 "system_instruction",
@@ -324,7 +324,12 @@ class MultimodalTranslator @Inject constructor(
         if (candidates != null && candidates.length() > 0) {
             val parts = candidates.optJSONObject(0)?.optJSONObject("content")?.optJSONArray("parts")
             if (parts != null && parts.length() > 0) {
-                return@runCatching parts.optJSONObject(0)?.optString("text", "").orEmpty()
+                return@runCatching buildString {
+                    for (i in 0 until parts.length()) {
+                        val part = parts.optJSONObject(i) ?: continue
+                        if (!part.optBoolean("thought", false)) append(part.optString("text", ""))
+                    }
+                }
             }
         }
         ""

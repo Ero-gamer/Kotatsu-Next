@@ -10,6 +10,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -87,6 +88,8 @@ class TranslationCoordinator @Inject constructor(
         val state = stateFor(page.id) as MutableStateFlow<PageTranslationState>
         if (!force && (state.value is PageTranslationState.Loading || state.value is PageTranslationState.Done)) return
         state.value = PageTranslationState.Loading
+        // Cancel the previous job of this page first so it cannot overwrite the new result.
+        synchronized(statesLock) { jobs.remove(page.id)?.cancel() }
         if (activeJobs.getAndIncrement() == 0) _isBusy.value = true
         val newJob = scope.launch {
             try {
@@ -154,10 +157,11 @@ class TranslationCoordinator @Inject constructor(
                             bitmap.recycle()
                         }
                     }
+                    ensureActive()
                     cache.put(key, rendered, blocks, overflow, preRendered)
                     state.value = PageTranslationState.Done(rendered, blocks, overflow, isPartial = failedTiles > 0, preRendered = preRendered)
                     if (failedTiles > 0) {
-                        _errors.tryEmit(TranslateException.Partial(failedTiles))
+                        _errors.tryEmit(TranslateException.Partial(failedTiles, page))
                     }
                 }
             } catch (e: CancellationException) {
@@ -165,33 +169,40 @@ class TranslationCoordinator @Inject constructor(
             } catch (e: Throwable) {
                 state.value = PageTranslationState.Failed(e)
                 _errors.tryEmit(e)
-            } finally {
-                if (activeJobs.decrementAndGet() == 0) {
-                    _isBusy.value = false
-                    resetProgress()
-                }
             }
         }
-        synchronized(statesLock) {
-            jobs[page.id]?.cancel()
-            jobs[page.id] = newJob
+        // Not a finally block: a job cancelled before it starts never runs its body.
+        newJob.invokeOnCompletion { releaseJob() }
+        synchronized(statesLock) { jobs[page.id] = newJob }
+    }
+
+    private fun releaseJob() {
+        if (activeJobs.decrementAndGet() == 0) {
+            _isBusy.value = false
+            resetProgress()
         }
     }
 
     /** OCR-only — used by the bottom sheet. Bypasses render + state map. */
     suspend fun requestOcr(page: MangaPage): List<TranslatedBlock> {
-        cache.get(cache.keyFor(page.id, settings))?.let { return it.blocks }
+        cache.get(cache.keyFor(page.id, settings))?.let { hit ->
+            hit.bitmap.recycle()
+            return hit.blocks
+        }
         if (activeJobs.getAndIncrement() == 0) _isBusy.value = true
         return try {
             val bitmap = loadSourceBitmap(page)
             try {
-                val result = translatorFor(settings.translateProvider).translate(
-                    bitmap = bitmap,
-                    sourceLang = settings.translateSourceLanguage,
-                    targetLang = settings.translateTargetLanguage,
-                    onTotal = { n -> totalUnits.addAndGet(n); publishProgress() },
-                    onTileDone = { _ -> doneUnits.incrementAndGet(); publishProgress() },
-                )
+                val translator = translatorFor(settings.translateProvider)
+                val result = semaphore.withPermit {
+                    translator.translate(
+                        bitmap = bitmap,
+                        sourceLang = settings.translateSourceLanguage,
+                        targetLang = settings.translateTargetLanguage,
+                        onTotal = { n -> totalUnits.addAndGet(n); publishProgress() },
+                        onTileDone = { _ -> doneUnits.incrementAndGet(); publishProgress() },
+                    )
+                }
                 when (result) {
                     is PageTranslationResult.Blocks -> mergeOverlappingBlocks(result.blocks)
                     is PageTranslationResult.Image -> {
