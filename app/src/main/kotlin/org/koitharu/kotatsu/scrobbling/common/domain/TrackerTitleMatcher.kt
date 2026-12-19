@@ -14,6 +14,11 @@ import kotlin.math.min
 object TrackerTitleMatcher {
 
     private val BRACKET_TAG_REGEX = Regex("\\s*[(\\[{【『「][^)\\]}】』」]{1,40}[)\\]}】』」]\\s*")
+    /** A bracketed part that tells one work from another ("(Season 2)", "[Vol. 3]"), unlike an edition label. */
+    private val QUALIFIER_REGEX = Regex(
+        "[(\\[{【『「][^)\\]}】』」]{0,40}(?:\\d|season|volume|vol\\b|part|arc)[^)\\]}】』」]{0,40}[)\\]}】』」]",
+        RegexOption.IGNORE_CASE,
+    )
     private val APOSTROPHE_REGEX = Regex("['’`´]")
     private val AMPERSAND_REGEX = Regex("\\s*&\\s*")
     private val NON_ALNUM_REGEX = Regex("[^\\p{L}\\p{Nd}]+")
@@ -143,14 +148,19 @@ object TrackerTitleMatcher {
         if (a.isEmpty() || b.isEmpty()) return 0f
         val aHadBrackets = strictA != a
         val bHadBrackets = strictB != b
+        // "Series (Season 2)" is not "Series": a bracket that names a season, volume or number is part of the title
+        val hasQualifier = QUALIFIER_REGEX.containsMatchIn(Normalizer.normalize(aRaw, Normalizer.Form.NFKC)) ||
+            QUALIFIER_REGEX.containsMatchIn(Normalizer.normalize(bRaw, Normalizer.Form.NFKC))
         val aCompact = a.replace(" ", "")
         val bCompact = b.replace(" ", "")
         // Only the candidate carries an edition tag like "(Colored)": a clean candidate must beat it.
-        if (aCompact == bCompact) return if (bHadBrackets && !aHadBrackets) 0.93f else 0.98f
+        if (aCompact == bCompact) {
+            return if (hasQualifier || (bHadBrackets && !aHadBrackets)) 0.93f else 0.98f
+        }
         val aNoArt = LEADING_ARTICLE_REGEX.replace(a, "")
         val bNoArt = LEADING_ARTICLE_REGEX.replace(b, "")
         if (aNoArt.length >= 4 && aNoArt == bNoArt) {
-            return if (bHadBrackets && !aHadBrackets) 0.91f else 0.97f
+            return if (hasQualifier || (bHadBrackets && !aHadBrackets)) 0.91f else 0.97f
         }
         return fuzzyScore(aCompact, bCompact, a, b)
     }

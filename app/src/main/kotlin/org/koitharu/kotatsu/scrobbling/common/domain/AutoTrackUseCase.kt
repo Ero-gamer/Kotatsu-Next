@@ -35,6 +35,9 @@ class AutoTrackUseCase @Inject constructor(
     /** When a manga was last tried on a tracker, and how long to wait before trying again. */
     private val retryNotBefore = ConcurrentHashMap<Pair<Int, Long>, Long>()
 
+    /** The newest chapter read while a search for the same manga was still running. */
+    private val pendingChapter = ConcurrentHashMap<Pair<Int, Long>, Int>()
+
     /** Fire-and-forget: call after the reading history is persisted. */
     fun onChapterReadAsync(manga: Manga, chapterId: Long) {
         if (!settings.isAutoTrackEnabled) return
@@ -102,7 +105,10 @@ class AutoTrackUseCase @Inject constructor(
         if (settings.isAutoTrackDeclined(service.id, manga.id)) return
         val now = SystemClock.elapsedRealtime()
         if (now < (retryNotBefore[key] ?: 0L)) return
-        if (!inFlight.add(key)) return
+        if (!inFlight.add(key)) {
+            pendingChapter.merge(key, chapter) { old, new -> maxOf(old, new) }
+            return
+        }
         try {
             if (db.getScrobblingDao().find(service.id, manga.id) != null) {
                 // already linked: history updates arrive often, so do not ask the database every time
@@ -121,13 +127,21 @@ class AutoTrackUseCase @Inject constructor(
                 return
             }
             try {
-                scrobbler.linkAndSyncNonDowngrading(manga.id, match.id, chapter)
+                val latest = pendingChapter.remove(key)?.coerceAtLeast(chapter) ?: chapter
+                scrobbler.linkAndSyncNonDowngrading(manga.id, match.id, latest)
+                // the user may have unlinked it while the request was running: that choice wins
+                if (settings.isAutoTrackDeclined(service.id, manga.id) &&
+                    db.getScrobblingDao().find(service.id, manga.id) != null
+                ) {
+                    scrobbler.unregisterScrobbling(manga.id)
+                }
             } catch (e: Exception) {
                 // a failed tracker write must not be retried on every history update
                 retryNotBefore[key] = now + ERROR_COOLDOWN_MS
                 throw e
             }
         } finally {
+            pendingChapter.remove(key)
             inFlight.remove(key)
         }
     }
@@ -138,10 +152,10 @@ class AutoTrackUseCase @Inject constructor(
             for (candidate in scrobbler.findManga(query, 0)) {
                 merged.putIfAbsent(candidate.id, candidate)
             }
-            val result = TrackerTitleMatcher.match(manga.title, manga.altTitles, merged.values.toList())
-            if (result is TrackerTitleMatcher.MatchResult.Exact) return result.match
         }
-        return null
+        // every query is read before deciding, so a rival found by a later query can still make it ambiguous
+        val result = TrackerTitleMatcher.match(manga.title, manga.altTitles, merged.values.toList())
+        return (result as? TrackerTitleMatcher.MatchResult.Exact)?.match
     }
 
     companion object {
