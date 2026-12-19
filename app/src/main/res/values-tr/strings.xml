@@ -987,4 +987,7 @@
     <string name="opds_open">Aç</string>
     <string name="manage_downloads_empty_summary">İndirilen mangalar burada görünür; böylece neyin yer kapladığını görüp boşaltabilirsiniz.</string>
     <string name="manage_downloads_no_match_summary">Başka bir arama deneyin.</string>
+    <string name="privacy_and_content">Gizlilik ve içerik</string>
+    <string name="adult_content">Yetişkin içeriği</string>
+    <string name="app_security">Uygulama güvenliği</string>
 </resources>

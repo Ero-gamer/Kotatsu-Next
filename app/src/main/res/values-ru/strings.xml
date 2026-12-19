@@ -982,4 +982,7 @@
     <string name="opds_open">Открыть</string>
     <string name="manage_downloads_empty_summary">Загруженная манга отображается здесь, чтобы вы видели, что занимает место, и могли освободить его.</string>
     <string name="manage_downloads_no_match_summary">Попробуйте другой запрос.</string>
+    <string name="privacy_and_content">Конфиденциальность и контент</string>
+    <string name="adult_content">Контент для взрослых</string>
+    <string name="app_security">Безопасность приложения</string>
 </resources>

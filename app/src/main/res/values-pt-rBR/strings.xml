@@ -984,4 +984,7 @@
     <string name="opds_open">Abrir</string>
     <string name="manage_downloads_empty_summary">Os mangás baixados aparecem aqui, para você ver o que ocupa espaço e liberá-lo.</string>
     <string name="manage_downloads_no_match_summary">Tente outra pesquisa.</string>
+    <string name="privacy_and_content">Privacidade e conteúdo</string>
+    <string name="adult_content">Conteúdo adulto</string>
+    <string name="app_security">Segurança do aplicativo</string>
 </resources>

@@ -967,4 +967,7 @@
     <string name="opds_open">打开</string>
     <string name="manage_downloads_empty_summary">已下载的漫画会显示在这里，方便你查看占用空间的内容并释放空间。</string>
     <string name="manage_downloads_no_match_summary">试试其他搜索。</string>
+    <string name="privacy_and_content">隐私与内容</string>
+    <string name="adult_content">成人内容</string>
+    <string name="app_security">应用安全</string>
 </resources>

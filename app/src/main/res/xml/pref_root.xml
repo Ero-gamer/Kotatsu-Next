@@ -15,6 +15,12 @@
         android:title="@string/remote_sources" />
 
     <PreferenceScreen
+        android:fragment="org.koitharu.kotatsu.settings.PrivacySettingsFragment"
+        android:icon="@drawable/ic_data_privacy"
+        android:key="privacy"
+        android:title="@string/privacy_and_content" />
+
+    <PreferenceScreen
         android:fragment="org.koitharu.kotatsu.settings.ReaderSettingsFragment"
         android:icon="@drawable/ic_book_page"
         android:key="reader"

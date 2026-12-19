@@ -27,6 +27,7 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
         addPreferencesFromResource(R.xml.pref_root)
         addPreferencesFromResource(R.xml.pref_root_debug)
         bindPreferenceSummary("appearance", R.string.theme, R.string.list_mode, R.string.language)
+        bindPreferenceSummary("privacy", R.string.disable_nsfw, R.string.protect_application, R.string.screenshots_policy)
         bindPreferenceSummary("reader", R.string.read_mode, R.string.scale_mode, R.string.switch_pages)
         bindPreferenceSummary("network", R.string.storage_usage, R.string.proxy, R.string.prefetch_content)
         bindPreferenceSummary("userdata", R.string.create_or_restore_backup, R.string.periodic_backups)

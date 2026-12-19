@@ -882,4 +882,7 @@
     <string name="opds_open">فتح</string>
     <string name="manage_downloads_empty_summary">تظهر المانجا المُنزَّلة هنا، لترى ما يشغل المساحة وتحررها.</string>
     <string name="manage_downloads_no_match_summary">جرّب بحثًا آخر.</string>
+    <string name="privacy_and_content">الخصوصية والمحتوى</string>
+    <string name="adult_content">محتوى للبالغين</string>
+    <string name="app_security">أمان التطبيق</string>
 </resources>

@@ -227,23 +227,4 @@
 
     </org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
 
-    <org.koitharu.kotatsu.settings.utils.CollapsibleCategory android:title="@string/privacy">
-
-        <SwitchPreferenceCompat
-            android:icon="@drawable/ic_lock"
-            android:key="protect_app"
-            android:persistent="false"
-            android:summary="@string/protect_application_summary"
-            android:title="@string/protect_application" />
-
-        <ListPreference
-            android:defaultValue="allow"
-            android:entries="@array/screenshots_policy"
-            android:icon="@drawable/ic_data_privacy"
-            android:key="screenshots_policy"
-            android:title="@string/screenshots_policy"
-            app:useSimpleSummaryProvider="true" />
-
-    </org.koitharu.kotatsu.settings.utils.CollapsibleCategory>
-
 </PreferenceScreen>
