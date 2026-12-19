@@ -35,7 +35,6 @@ import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.ListMode
 import org.koitharu.kotatsu.core.ui.BaseViewModel
-import org.koitharu.kotatsu.core.util.ext.append
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.toLocale
 import org.koitharu.kotatsu.explore.data.MangaSourcesRepository
@@ -127,7 +126,12 @@ class SearchViewModel @Inject constructor(
                         actionStringRes = 0,
                     )
                 },
-            )
+            ) + if (!loading && !includeDisabled && !isCustomSimilar && states.isNotEmpty()) {
+                // a state filter can empty every enabled source while a disabled one still has a match
+                listOf(ButtonFooter(R.string.search_disabled_sources))
+            } else {
+                emptyList()
+            }
 
             loading -> filteredList + LoadingFooter()
 
@@ -242,6 +246,10 @@ class SearchViewModel @Inject constructor(
         val prevJob = searchJob
         searchJob = launchLoadingJob(Dispatchers.Default) {
             prevJob?.cancelAndJoin()
+            // an older sweep or refresh can still write between cancel() and its end: wait for both, then reset
+            stateRefreshJob?.cancelAndJoin()
+            sweptSources.clear()
+            results.value = emptyList()
             // With sources picked for "Find similar", only those are searched (the title would just match itself
             // in history, favourites and the library).
             val custom = isCustomSimilar
@@ -414,10 +422,9 @@ class SearchViewModel @Inject constructor(
     private fun appendResult(item: SearchResultsListModel?) {
         if (item == null) return
         // a state refresh may have put this source's newer row in already: do not add the stale one beside it
-        val isStale = item.titleResId == 0 &&
-            results.value.any { it.titleResId == 0 && it.source == item.source }
-        if (!isStale) {
-            results.append(item)
+        results.update { current ->
+            val isStale = item.titleResId == 0 && current.any { it.titleResId == 0 && it.source == item.source }
+            if (isStale) current else current + item
         }
     }
 

@@ -14,8 +14,10 @@ object DownloadIntegrity {
     private const val JPEG_TAIL_BYTES = 64 * 1024
     private const val SMALL_TAIL_BYTES = 64
     private const val HEADER_BYTES = 12
+    private const val JPEG_NO_SCAN = -1L
 
     private val PNG_MAGIC = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+    private val JPEG_EOI = byteArrayOf(0xFF.toByte(), 0xD9.toByte())
     private val PNG_IEND = byteArrayOf(0x49, 0x45, 0x4E, 0x44, 0xAE.toByte(), 0x42, 0x60, 0x82.toByte())
 
     /**
@@ -35,8 +37,12 @@ object DownloadIntegrity {
             val header = ByteArray(HEADER_BYTES)
             raf.readFully(header)
             when {
-                header.startsWith(0xFF, 0xD8, 0xFF) -> if (!raf.tailContains(length, JPEG_TAIL_BYTES, byteArrayOf(0xFF.toByte(), 0xD9.toByte()))) {
-                    throw IOException("Truncated JPEG image: ${file.name}")
+                header.startsWith(0xFF, 0xD8, 0xFF) -> {
+                    // an EOI inside the EXIF thumbnail does not end the picture: only one after the scan counts
+                    val scanStart = raf.findJpegScanStart(length)
+                    if (scanStart == JPEG_NO_SCAN || !raf.tailContains(length, JPEG_TAIL_BYTES, JPEG_EOI, scanStart)) {
+                        throw IOException("Truncated JPEG image: ${file.name}")
+                    }
                 }
 
                 PNG_MAGIC.indices.all { header[it] == PNG_MAGIC[it] } -> if (!raf.tailContains(length, SMALL_TAIL_BYTES, PNG_IEND)) {
@@ -66,10 +72,40 @@ object DownloadIntegrity {
         ((data[offset + 2].toLong() and 0xFF) shl 16) or
         ((data[offset + 3].toLong() and 0xFF) shl 24)
 
-    private fun RandomAccessFile.tailContains(length: Long, window: Int, needle: ByteArray): Boolean {
-        val size = minOf(length, window.toLong()).toInt()
+    /**
+     * Walks the marker segments up to the first start-of-scan and returns where its data begins. Returns
+     * [JPEG_NO_SCAN] when the file ends before any scan, and 0 when the layout is not one it understands.
+     */
+    private fun RandomAccessFile.findJpegScanStart(length: Long): Long {
+        var pos = 2L
+        val head = ByteArray(4)
+        while (pos + 4 <= length) {
+            seek(pos)
+            readFully(head)
+            // not a layout this walk understands: fall back to looking for an end marker anywhere
+            if (head[0] != 0xFF.toByte()) return 0L
+            val marker = head[1].toInt() and 0xFF
+            when {
+                marker == 0xFF -> pos += 1 // fill byte
+                marker == 0xD8 || marker == 0x01 || marker in 0xD0..0xD7 -> pos += 2
+                marker == 0xD9 -> return JPEG_NO_SCAN
+                else -> {
+                    val segmentLength = ((head[2].toInt() and 0xFF) shl 8) or (head[3].toInt() and 0xFF)
+                    if (segmentLength < 2) return 0L
+                    pos += 2 + segmentLength
+                    if (marker == 0xDA) return if (pos <= length) pos else JPEG_NO_SCAN
+                }
+            }
+        }
+        return JPEG_NO_SCAN
+    }
+
+    private fun RandomAccessFile.tailContains(length: Long, window: Int, needle: ByteArray, notBefore: Long = 0L): Boolean {
+        val start = maxOf(length - window, notBefore, 0L)
+        val size = (length - start).toInt()
+        if (size < needle.size) return false
         val tail = ByteArray(size)
-        seek(length - size)
+        seek(start)
         readFully(tail)
         for (i in 0..tail.size - needle.size) {
             if (needle.indices.all { tail[i + it] == needle[it] }) return true
