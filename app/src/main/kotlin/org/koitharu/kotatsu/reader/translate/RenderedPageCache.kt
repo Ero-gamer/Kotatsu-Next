@@ -65,7 +65,11 @@ class RenderedPageCache @Inject constructor(
             jpg.setLastModified(now)
             json.setLastModified(now)
             val bitmap = BitmapFactory.decodeFile(jpg.absolutePath) ?: return@runInterruptible null
-            val decoded = runCatching { decodeBlocks(json.readText()) }.getOrDefault(DecodedBlocks(emptyList(), emptyList()))
+            val decoded = runCatching { decodeBlocks(json.readText()) }.getOrNull()
+            if (decoded == null) {
+                bitmap.recycle()
+                return@runInterruptible null
+            }
             Entry(bitmap, decoded.blocks, decoded.overflow, decoded.preRendered)
         }
     }

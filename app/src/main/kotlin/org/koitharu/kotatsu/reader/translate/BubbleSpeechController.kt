@@ -101,7 +101,9 @@ class BubbleSpeechController(context: Context) {
 
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
-                if (utteranceId == lastId) finish(token)
+                // One failed utterance would leave the rest of the queue speaking out of context.
+                engine.stop()
+                finish(token)
             }
 
             override fun onStop(utteranceId: String?, interrupted: Boolean) {
