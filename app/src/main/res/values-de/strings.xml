@@ -695,4 +695,12 @@
     <string name="source_replacement_summary_zero_title">Alles ist bereits eingerichtet</string>
     <string name="source_selected">Quelle: %s</string>
     <string name="top_source_matches">Beste Quelltreffer</string>
+    <string name="overlay_blend_mode">Mischmodus: %s</string>
+    <string name="overlay_blend_mode_title">Mischmodus</string>
+    <string name="overlay_mode_normal">Normal</string>
+    <string name="overlay_mode_multiply">Multiplizieren</string>
+    <string name="overlay_mode_screen">Negativ multiplizieren</string>
+    <string name="overlay_mode_overlay">Überlagern</string>
+    <string name="overlay_mode_lighten">Aufhellen</string>
+    <string name="overlay_mode_darken">Abdunkeln</string>
 </resources>

@@ -4,8 +4,12 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.drawable.ColorDrawable
 import android.view.View
+import org.koitharu.kotatsu.R
 
 /**
  * Immutable snapshot of all reader color-correction parameters.
@@ -145,6 +149,28 @@ data class ReaderColorFilter(
         alpha = overlayAlpha,
     )
 
+    /** Only the darkening half of [overlayColor] (black at `-brightness`): it is always drawn normally. */
+    private val darkenColor: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        OverlayColor.argb(
+            darken = if (brightness < 0f && !isAutoBrightness) -brightness else 0f,
+            red = 0f,
+            green = 0f,
+            blue = 0f,
+            alpha = 0f,
+        )
+    }
+
+    /** Only the colour of the overlay, straight alpha; `0` when it is off. */
+    private val tintColor: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        OverlayColor.argb(darken = 0f, red = overlayRed, green = overlayGreen, blue = overlayBlue, alpha = overlayAlpha)
+    }
+
+    /** What is drawn normally over the page for blend [mode]; with a blend mode only the darkening stays here. */
+    fun overlayColorFor(mode: Int): Int = if (mode == 0) overlayColor else darkenColor
+
+    /** The colour that is blended into the page with blend [mode] by [applyTint]; `0` for the normal mode. */
+    fun tintColorFor(mode: Int): Int = if (mode == 0) 0 else tintColor
+
     fun getBackgroundTint(): ColorStateList? = if (isBookBackground) {
         ColorStateList.valueOf(Color.rgb(255, 255, (255 * BOOK_BLUE_FACTOR).toInt()))
     } else {
@@ -279,4 +305,33 @@ fun View.applyOverlay(color: Int) {
     } else if (current != color) {
         foreground = ColorDrawable(color)
     }
+}
+
+private fun overlayBlendMode(mode: Int): PorterDuff.Mode? = when (mode) {
+    1 -> PorterDuff.Mode.MULTIPLY
+    2 -> PorterDuff.Mode.SCREEN
+    3 -> PorterDuff.Mode.OVERLAY
+    4 -> PorterDuff.Mode.LIGHTEN
+    5 -> PorterDuff.Mode.DARKEN
+    else -> null
+}
+
+/**
+ * Blends [color] (straight alpha) into everything this view draws with blend [mode] (1 multiply, 2 screen, 3 overlay,
+ * 4 lighten, 5 darken), like Tachiyomi's custom colour filter. A hardware layer whose paint carries the colour filter
+ * does it on the finished picture; mode 0 or an invisible colour puts the view back as it was.
+ */
+fun View.applyTint(color: Int, mode: Int) {
+    val blend = overlayBlendMode(mode)
+    if (blend == null || Color.alpha(color) == 0) {
+        if (getTag(R.id.tag_overlay_blend) != null) {
+            setLayerType(View.LAYER_TYPE_NONE, null)
+            setTag(R.id.tag_overlay_blend, null)
+        }
+        return
+    }
+    val key = (color.toLong() shl 8) or mode.toLong()
+    if (getTag(R.id.tag_overlay_blend) == key) return
+    setLayerType(View.LAYER_TYPE_HARDWARE, Paint().apply { colorFilter = PorterDuffColorFilter(color, blend) })
+    setTag(R.id.tag_overlay_blend, key)
 }

@@ -801,4 +801,12 @@
     <string name="suggestions_disabled_sources_summary">"اضهار الاقتراحات من كل مصادر المانقا  شامل المعطلين."</string>
     <string name="error_non_file_uri">لا يمكن استخدام المسار المحدد لأنه لا يشير إلى ملف أو دليل.</string>
     <string name="manga_override_hint">ستؤثر هذه التغييرات على كيفية عرض المانجا في التطبيق.</string>
+    <string name="overlay_blend_mode">وضع المزج: %s</string>
+    <string name="overlay_blend_mode_title">وضع المزج</string>
+    <string name="overlay_mode_normal">عادي</string>
+    <string name="overlay_mode_multiply">ضرب</string>
+    <string name="overlay_mode_screen">شاشة</string>
+    <string name="overlay_mode_overlay">تراكب</string>
+    <string name="overlay_mode_lighten">تفتيح</string>
+    <string name="overlay_mode_darken">تغميق</string>
 </resources>

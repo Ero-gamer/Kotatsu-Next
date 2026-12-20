@@ -903,4 +903,12 @@
     <string name="source_replacement_summary_zero_title">È già tutto a posto</string>
     <string name="source_selected">Fonte: %s</string>
     <string name="top_source_matches">Migliori corrispondenze delle fonti</string>
+    <string name="overlay_blend_mode">Metodo di fusione: %s</string>
+    <string name="overlay_blend_mode_title">Metodo di fusione</string>
+    <string name="overlay_mode_normal">Normale</string>
+    <string name="overlay_mode_multiply">Moltiplica</string>
+    <string name="overlay_mode_screen">Scherma</string>
+    <string name="overlay_mode_overlay">Sovrapponi</string>
+    <string name="overlay_mode_lighten">Più chiaro</string>
+    <string name="overlay_mode_darken">Più scuro</string>
 </resources>

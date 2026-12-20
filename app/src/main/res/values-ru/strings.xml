@@ -901,4 +901,12 @@
     <string name="source_replacement_summary_zero_title">Всё уже настроено</string>
     <string name="source_selected">Источник: %s</string>
     <string name="top_source_matches">Лучшие совпадения источников</string>
+    <string name="overlay_blend_mode">Режим наложения: %s</string>
+    <string name="overlay_blend_mode_title">Режим наложения</string>
+    <string name="overlay_mode_normal">Обычный</string>
+    <string name="overlay_mode_multiply">Умножение</string>
+    <string name="overlay_mode_screen">Экран</string>
+    <string name="overlay_mode_overlay">Перекрытие</string>
+    <string name="overlay_mode_lighten">Замена светлым</string>
+    <string name="overlay_mode_darken">Замена тёмным</string>
 </resources>

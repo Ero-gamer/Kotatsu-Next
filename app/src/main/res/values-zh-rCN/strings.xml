@@ -886,4 +886,12 @@
     <string name="source_replacement_summary_zero_title">一切已准备就绪</string>
     <string name="source_selected">图源：%s</string>
     <string name="top_source_matches">最佳匹配图源</string>
+    <string name="overlay_blend_mode">混合模式:%s</string>
+    <string name="overlay_blend_mode_title">混合模式</string>
+    <string name="overlay_mode_normal">正常</string>
+    <string name="overlay_mode_multiply">正片叠底</string>
+    <string name="overlay_mode_screen">滤色</string>
+    <string name="overlay_mode_overlay">叠加</string>
+    <string name="overlay_mode_lighten">变亮</string>
+    <string name="overlay_mode_darken">变暗</string>
 </resources>

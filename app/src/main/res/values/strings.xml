@@ -1562,4 +1562,12 @@
     <string name="log_mark">Add marker</string>
     <string name="log_marked">Marker added</string>
     <string name="log_not_started">The logger is stopped. Start it to record.</string>
+    <string name="overlay_blend_mode" formatted="true">Blend mode: %s</string>
+    <string name="overlay_blend_mode_title">Blend mode</string>
+    <string name="overlay_mode_normal">Normal</string>
+    <string name="overlay_mode_multiply">Multiply</string>
+    <string name="overlay_mode_screen">Screen</string>
+    <string name="overlay_mode_overlay">Overlay</string>
+    <string name="overlay_mode_lighten">Lighten</string>
+    <string name="overlay_mode_darken">Darken</string>
 </resources>

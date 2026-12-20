@@ -908,6 +908,11 @@ constructor(
         get() = prefs.getInt(KEY_DOUBLE_PAGE_GAP, 0).coerceIn(0, 10)
 
     /** Per-channel RGBA tolerance for "is this pixel white" during crop-borders edge detection. */
+    /** How the colour overlay mixes with the page: 0 normal, 1 multiply, 2 screen, 3 overlay, 4 lighten, 5 darken. */
+    var colorOverlayMode: Int
+        get() = prefs.getInt(KEY_CF_OVERLAY_MODE, 0).coerceIn(0, 5)
+        set(value) = prefs.edit { putInt(KEY_CF_OVERLAY_MODE, value.coerceIn(0, 5)) }
+
     val cropBordersTolerance: Int
         get() = prefs.getInt(KEY_READER_CROP_TOLERANCE, 16)
 
@@ -1452,6 +1457,7 @@ constructor(
         const val KEY_CF_OVERLAY_G = "cf_overlay_g"
         const val KEY_CF_OVERLAY_B = "cf_overlay_b"
         const val KEY_CF_OVERLAY_A = "cf_overlay_a"
+        const val KEY_CF_OVERLAY_MODE = "cf_overlay_mode"
         const val KEY_PAGES_TAB = "pages_tab"
         const val KEY_PAGE_FORMAT_BADGE = "page_format_badge"
         const val KEY_PAGE_ANIMATED_BADGE = "page_animated_badge"

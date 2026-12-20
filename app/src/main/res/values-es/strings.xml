@@ -883,4 +883,12 @@
     <string name="source_replacement_summary_zero_title">Todo está en orden</string>
     <string name="source_selected">Fuente: %s</string>
     <string name="top_source_matches">Mejores coincidencias de fuentes</string>
+    <string name="overlay_blend_mode">Modo de mezcla: %s</string>
+    <string name="overlay_blend_mode_title">Modo de mezcla</string>
+    <string name="overlay_mode_normal">Normal</string>
+    <string name="overlay_mode_multiply">Multiplicar</string>
+    <string name="overlay_mode_screen">Trama</string>
+    <string name="overlay_mode_overlay">Superponer</string>
+    <string name="overlay_mode_lighten">Aclarar</string>
+    <string name="overlay_mode_darken">Oscurecer</string>
 </resources>

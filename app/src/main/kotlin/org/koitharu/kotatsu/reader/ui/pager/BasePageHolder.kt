@@ -61,6 +61,7 @@ import org.koitharu.kotatsu.reader.domain.PageStats
 import org.koitharu.kotatsu.reader.domain.PageStatsEngine
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
 import org.koitharu.kotatsu.reader.domain.applyOverlay
+import org.koitharu.kotatsu.reader.domain.applyTint
 import org.koitharu.kotatsu.reader.domain.erase.PageMask
 import org.koitharu.kotatsu.reader.ui.ReaderControlDelegate
 import org.koitharu.kotatsu.reader.ui.config.ReaderSettings
@@ -182,6 +183,7 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     private var preparingStatusRunnable: Runnable? = null
     private var lastColorFilter: Any? = UNSET_SENTINEL
+    private var lastOverlayMode = -1
     private var tileLoadErrorCount = 0
     private var autoRetryCount = 0
     private var lastToggleRunning: Boolean? = null
@@ -365,8 +367,10 @@ abstract class BasePageHolder<B : ViewBinding>(
         applyMemoryProfile()
         viewModel.onSettingsChanged(settings)
         settings.applyBackground(itemView)
-        val colorFilterChanged = lastColorFilter !== UNSET_SENTINEL && lastColorFilter != settings.effectiveColorFilter
+        val colorFilterChanged = (lastColorFilter !== UNSET_SENTINEL && lastColorFilter != settings.effectiveColorFilter) ||
+            (lastOverlayMode >= 0 && lastOverlayMode != settings.overlayMode)
         lastColorFilter = settings.effectiveColorFilter
+        lastOverlayMode = settings.overlayMode
 
         when {
             // BitmapConfig or GPU filter params changed: reinstall the region decoder factory
@@ -778,11 +782,13 @@ abstract class BasePageHolder<B : ViewBinding>(
         val filter = settings.effectiveColorFilter
         if (ssiv.isReady) {
             ssiv.colorFilter = filter?.toColorFilter(autoStats)
-            ssiv.overlayColor = filter?.overlayColor ?: 0
+            ssiv.overlayColor = filter?.overlayColorFor(settings.overlayMode) ?: 0
+            ssiv.applyTint(filter?.tintColorFor(settings.overlayMode) ?: 0, settings.overlayMode)
         }
         if (isAnimatedPage) {
             animatedView?.colorFilter = animatedColorFilter()
-            animatedView?.applyOverlay(filter?.overlayColor ?: 0)
+            animatedView?.applyOverlay(filter?.overlayColorFor(settings.overlayMode) ?: 0)
+            animatedView?.applyTint(filter?.tintColorFor(settings.overlayMode) ?: 0, settings.overlayMode)
         }
         if (ssiv.isReady || isAnimatedPage) ensureAutoLevels(filter)
     }
@@ -912,7 +918,9 @@ abstract class BasePageHolder<B : ViewBinding>(
         levelsUri = (loadedState.source as? ImageSource.Uri)?.uri
         animatedView?.let {
             it.colorFilter = animatedColorFilter()
-            it.applyOverlay(settings.effectiveColorFilter?.overlayColor ?: 0)
+            val filter = settings.effectiveColorFilter
+            it.applyOverlay(filter?.overlayColorFor(settings.overlayMode) ?: 0)
+            it.applyTint(filter?.tintColorFor(settings.overlayMode) ?: 0, settings.overlayMode)
             it.isVisible = true
             it.setImageAsync(page)
         }

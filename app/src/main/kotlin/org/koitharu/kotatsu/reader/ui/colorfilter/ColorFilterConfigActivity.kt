@@ -37,6 +37,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.R
+import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.BaseActivity
 import org.koitharu.kotatsu.core.ui.image.ImageFiltersTransformation
 import org.koitharu.kotatsu.core.util.ext.consumeAllSystemBarsInsets
@@ -54,6 +55,8 @@ import org.koitharu.kotatsu.reader.domain.PageStats
 import org.koitharu.kotatsu.reader.domain.PageStatsEngine
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
 import org.koitharu.kotatsu.reader.domain.applyOverlay
+import org.koitharu.kotatsu.reader.domain.applyTint
+import javax.inject.Inject
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
@@ -63,6 +66,9 @@ class ColorFilterConfigActivity :
     View.OnClickListener,
     CompoundButton.OnCheckedChangeListener {
     private val viewModel: ColorFilterConfigViewModel by viewModels()
+
+    @Inject
+    lateinit var settings: AppSettings
 
     private var sourceBitmap: Bitmap? = null
     private var previewStats: PageStats? = null
@@ -118,6 +124,8 @@ class ColorFilterConfigActivity :
         viewBinding.switchAutoSaturation.setOnCheckedChangeListener(this)
         viewBinding.buttonDone.setOnClickListener(this)
         viewBinding.buttonReset.setOnClickListener(this)
+        viewBinding.buttonOverlayMode.setOnClickListener(this)
+        updateOverlayModeButton()
 
         setupInfoButtons()
         setupSliderControls()
@@ -483,10 +491,44 @@ class ColorFilterConfigActivity :
         }
     }
 
+    private fun overlayModeLabels() = intArrayOf(
+        R.string.overlay_mode_normal,
+        R.string.overlay_mode_multiply,
+        R.string.overlay_mode_screen,
+        R.string.overlay_mode_overlay,
+        R.string.overlay_mode_lighten,
+        R.string.overlay_mode_darken,
+    ).map { getString(it) }
+
+    private fun updateOverlayModeButton() {
+        viewBinding.buttonOverlayMode.text = getString(R.string.overlay_blend_mode, overlayModeLabels()[settings.colorOverlayMode])
+    }
+
+    private fun showOverlayModeDialog() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.overlay_blend_mode_title)
+            .setSingleChoiceItems(overlayModeLabels().toTypedArray(), settings.colorOverlayMode) { dialog, which ->
+                settings.colorOverlayMode = which
+                updateOverlayModeButton()
+                applyPreviewOverlay(viewModel.colorFilter.value)
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** The overlay on the preview: the darkening drawn normally, the colour blended in with the chosen mode. */
+    private fun applyPreviewOverlay(cf: ReaderColorFilter?) {
+        val mode = settings.colorOverlayMode
+        viewBinding.imageViewAfter.applyOverlay(cf?.overlayColorFor(mode) ?: 0)
+        viewBinding.imageViewAfter.applyTint(cf?.tintColorFor(mode) ?: 0, mode)
+    }
+
     override fun onClick(v: View) {
         when (v.id) {
             R.id.button_done -> showSaveConfirmation()
             R.id.button_reset -> viewModel.reset()
+            R.id.button_overlay_mode -> showOverlayModeDialog()
         }
     }
 
@@ -568,7 +610,7 @@ class ColorFilterConfigActivity :
                 titleRes = R.string.filter_category_overlay,
                 sliderIds = intArrayOf(R.id.slider_overlay_red, R.id.slider_overlay_green, R.id.slider_overlay_blue, R.id.slider_overlay_alpha),
                 switchIds = intArrayOf(),
-                memberIds = intArrayOf(R.id.subtitle_overlay) + overlayRed + overlayGreen + overlayBlue + overlayAlpha,
+                memberIds = intArrayOf(R.id.subtitle_overlay, R.id.button_overlay_mode) + overlayRed + overlayGreen + overlayBlue + overlayAlpha,
             ),
         )
     }
@@ -750,7 +792,7 @@ class ColorFilterConfigActivity :
         val bmp = sourceBitmap ?: return
         showAfterBitmap(bmp)
         viewBinding.imageViewAfter.colorFilter = cf?.toColorFilter(previewStats)
-        viewBinding.imageViewAfter.applyOverlay(cf?.overlayColor ?: 0)
+        applyPreviewOverlay(cf)
     }
 
     private var filterRequestId = 0
@@ -772,7 +814,7 @@ class ColorFilterConfigActivity :
         // so dragging a slider does not flash the unfiltered image on every step.
         if (shownAfterBitmap == null) showAfterBitmap(source)
         viewBinding.imageViewAfter.colorFilter = cf?.toColorFilter(previewStats)
-        viewBinding.imageViewAfter.applyOverlay(cf?.overlayColor ?: 0)
+        applyPreviewOverlay(cf)
 
         previewJob?.cancel()
         val requestId = ++filterRequestId
@@ -805,7 +847,7 @@ class ColorFilterConfigActivity :
                         showAfterBitmap(result)
                         viewBinding.imageViewAfter.colorFilter =
                             viewModel.colorFilter.value?.toColorFilter(previewStats)
-                        viewBinding.imageViewAfter.applyOverlay(viewModel.colorFilter.value?.overlayColor ?: 0)
+                        applyPreviewOverlay(viewModel.colorFilter.value)
                     } else if (result !== source) {
                         result.recycle()
                     }

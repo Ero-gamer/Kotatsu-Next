@@ -906,4 +906,12 @@
     <string name="source_replacement_summary_zero_title">Her şey zaten hazır</string>
     <string name="source_selected">Kaynak: %s</string>
     <string name="top_source_matches">En iyi kaynak eşleşmeleri</string>
+    <string name="overlay_blend_mode">Karıştırma modu: %s</string>
+    <string name="overlay_blend_mode_title">Karıştırma modu</string>
+    <string name="overlay_mode_normal">Normal</string>
+    <string name="overlay_mode_multiply">Çarpma</string>
+    <string name="overlay_mode_screen">Ekran</string>
+    <string name="overlay_mode_overlay">Bindirme</string>
+    <string name="overlay_mode_lighten">Açma</string>
+    <string name="overlay_mode_darken">Koyulaştırma</string>
 </resources>

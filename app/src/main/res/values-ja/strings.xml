@@ -835,4 +835,12 @@
     <string name="source_replacement_summary_zero_title">すべて設定済みです</string>
     <string name="source_selected">ソース：%s</string>
     <string name="top_source_matches">一致率の高いソース</string>
+    <string name="overlay_blend_mode">ブレンドモード: %s</string>
+    <string name="overlay_blend_mode_title">ブレンドモード</string>
+    <string name="overlay_mode_normal">通常</string>
+    <string name="overlay_mode_multiply">乗算</string>
+    <string name="overlay_mode_screen">スクリーン</string>
+    <string name="overlay_mode_overlay">オーバーレイ</string>
+    <string name="overlay_mode_lighten">比較(明)</string>
+    <string name="overlay_mode_darken">比較(暗)</string>
 </resources>

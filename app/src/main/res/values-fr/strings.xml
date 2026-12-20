@@ -928,4 +928,12 @@
     <string name="sources_version_downloaded">%1$s, mises à jour depuis l\'installation de l\'application</string>
     <string name="sources_up_to_date">Les sources de mangas sont à jour</string>
     <string name="sources_updated">Sources de mangas mises à jour</string>
+    <string name="overlay_blend_mode">Mode de fusion : %s</string>
+    <string name="overlay_blend_mode_title">Mode de fusion</string>
+    <string name="overlay_mode_normal">Normal</string>
+    <string name="overlay_mode_multiply">Multiplier</string>
+    <string name="overlay_mode_screen">Produit en croix</string>
+    <string name="overlay_mode_overlay">Incrustation</string>
+    <string name="overlay_mode_lighten">Éclaircir</string>
+    <string name="overlay_mode_darken">Obscurcir</string>
 </resources>
