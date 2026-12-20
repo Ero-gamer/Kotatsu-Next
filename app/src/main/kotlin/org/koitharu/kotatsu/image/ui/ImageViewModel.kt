@@ -8,6 +8,7 @@ import androidx.lifecycle.SavedStateHandle
 import coil3.ImageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.request.allowRgb565
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +38,7 @@ class ImageViewModel @Inject constructor(
                 .memoryCachePolicy(CachePolicy.READ_ONLY)
                 .data(savedStateHandle.require<Uri>(AppRouter.KEY_DATA))
                 .memoryCachePolicy(CachePolicy.DISABLED)
+                .allowRgb565(false) // saved as PNG: keep full colour precision
                 .mangaSourceExtra(MangaSource(savedStateHandle[AppRouter.KEY_SOURCE]))
                 .build()
             val bitmap = coil.execute(request).getDrawableOrThrow().toBitmap()
