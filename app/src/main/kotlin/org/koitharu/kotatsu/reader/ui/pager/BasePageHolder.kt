@@ -468,7 +468,11 @@ abstract class BasePageHolder<B : ViewBinding>(
     }
 
     private fun showTranslated(state: PageTranslationState.Done) {
-        if (state.rendered.isRecycled) return
+        if (state.rendered.isRecycled) {
+            // Leaving the old state set would keep showStatic / routeLoaded from ever drawing the page again.
+            translatedState = null
+            return
+        }
         translatedState = state
         if (isAnimatedPage) resetAnimated()
         ssiv.isVisible = true

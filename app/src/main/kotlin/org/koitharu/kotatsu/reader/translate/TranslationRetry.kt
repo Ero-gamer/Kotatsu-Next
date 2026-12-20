@@ -36,6 +36,8 @@ internal object TranslationRetry {
         header.toLongOrNull()?.let { seconds ->
             return seconds.coerceIn(0L, MAX_SECONDS) * 1_000L
         }
+        // Digits too long for a Long are still a (huge) delay, not a date to parse.
+        if (header.all { it in '0'..'9' }) return MAX_SECONDS * 1_000L
         val format = SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", Locale.US).apply {
             isLenient = false
             timeZone = TimeZone.getTimeZone("GMT")

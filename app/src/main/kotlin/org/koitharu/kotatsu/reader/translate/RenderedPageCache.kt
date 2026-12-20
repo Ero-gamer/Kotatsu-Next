@@ -83,8 +83,13 @@ class RenderedPageCache @Inject constructor(
     ) = mutex.withLock {
         runInterruptible(Dispatchers.IO) {
             val jpgPart = File(rootDir, "$key.jpg.part")
-            FileOutputStream(jpgPart).use { out ->
+            val written = FileOutputStream(jpgPart).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 88, out)
+            }
+            // A failed write must not replace a good entry that is already stored under this key.
+            if (!written) {
+                jpgPart.delete()
+                return@runInterruptible
             }
             jpgPart.renameTo(File(rootDir, "$key.jpg"))
             val jsonPart = File(rootDir, "$key.json.part")
