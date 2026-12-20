@@ -82,6 +82,8 @@ data class ReaderColorFilter(
     val overlayGreen: Float = 0f,
     val overlayBlue: Float = 0f,
     val overlayAlpha: Float = 0f,
+    /** How the colour overlay mixes with the page: 0 normal, 1 multiply, 2 screen, 3 overlay, 4 lighten, 5 darken. */
+    val overlayMode: Int = 0,
 ) {
     /** True when any per-page auto filter is on (the page's stats are then needed). */
     val hasAuto: Boolean
@@ -168,11 +170,11 @@ data class ReaderColorFilter(
         OverlayColor.argb(darken = 0f, red = overlayRed, green = overlayGreen, blue = overlayBlue, alpha = overlayAlpha)
     }
 
-    /** What is drawn normally over the page for blend [mode]; with a blend mode only the darkening stays here. */
-    fun overlayColorFor(mode: Int): Int = if (mode == 0) overlayColor else darkenColor
+    /** What is drawn normally over the page; with a blend [overlayMode] only the darkening stays here. */
+    fun overlayColorForMode(): Int = if (overlayMode == 0) overlayColor else darkenColor
 
-    /** The colour that is blended into the page with blend [mode] by [applyTint]; `0` for the normal mode. */
-    fun tintColorFor(mode: Int): Int = if (mode == 0) 0 else tintColor
+    /** The colour that is blended into the page with [overlayMode] by [applyTint]; `0` for the normal mode. */
+    fun tintColorForMode(): Int = if (overlayMode == 0) 0 else tintColor
 
     fun getBackgroundTint(): ColorStateList? = if (isBookBackground) {
         ColorStateList.valueOf(Color.rgb(255, 255, (255 * BOOK_BLUE_FACTOR).toInt()))
@@ -209,6 +211,7 @@ data class ReaderColorFilter(
                 overlayGreen = 0f,
                 overlayBlue = 0f,
                 overlayAlpha = 0f,
+                overlayMode = 0,
             )
 
         private val INVERT_MATRIX =

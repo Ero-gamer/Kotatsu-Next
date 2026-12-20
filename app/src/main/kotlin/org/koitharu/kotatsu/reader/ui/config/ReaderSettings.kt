@@ -90,8 +90,6 @@ data class ReaderSettings(
     val doublePageGap: Int,
     /** Per-manga border crop; wins over the global setting for the reading style it is set for. */
     val cropOverrides: CropOverrides,
-    /** How the colour overlay mixes with the page, see [AppSettings.colorOverlayMode]. */
-    val overlayMode: Int,
 ) {
     private constructor(
         settings: AppSettings,
@@ -134,7 +132,6 @@ data class ReaderSettings(
         webtoonSidePadding = settings.webtoonSidePadding,
         doublePageGap = settings.doublePageGap,
         cropOverrides = cropOverrides,
-        overlayMode = settings.colorOverlayMode,
     )
 
     /** The filter that is actually applied: `null` while filters are switched off. */
@@ -404,6 +401,7 @@ data class ReaderSettings(
                 AppSettings.KEY_READER_SMART_SHARPEN,
                 AppSettings.KEY_CF_LINE_DARKEN,
                 AppSettings.KEY_CF_LINE_THIN,
+                AppSettings.KEY_CF_OVERLAY_MODE,
                 AppSettings.KEY_CF_AUTO_CONTRAST,
                 AppSettings.KEY_CF_AUTO_BRIGHTNESS,
                 AppSettings.KEY_CF_AUTO_SATURATION,
@@ -411,7 +409,6 @@ data class ReaderSettings(
                 AppSettings.KEY_CF_OVERLAY_G,
                 AppSettings.KEY_CF_OVERLAY_B,
                 AppSettings.KEY_CF_OVERLAY_A,
-                AppSettings.KEY_CF_OVERLAY_MODE,
                 AppSettings.KEY_READER_CROP,
                 AppSettings.KEY_DOUBLE_TAP_ZOOM,
                 AppSettings.KEY_DOUBLE_TAP_SPEED,

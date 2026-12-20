@@ -87,6 +87,7 @@ class MangaDataRepository @Inject constructor(
                     cfOverlayG = colorFilter?.overlayGreen ?: 0f,
                     cfOverlayB = colorFilter?.overlayBlue ?: 0f,
                     cfOverlayA = colorFilter?.overlayAlpha ?: 0f,
+                    cfOverlayMode = colorFilter?.overlayMode ?: 0,
                     cfInvert = colorFilter?.isInverted == true,
                     cfGrayscale = colorFilter?.isGrayscale == true,
                     cfBookEffect = colorFilter?.isBookBackground == true,
@@ -326,6 +327,7 @@ class MangaDataRepository @Inject constructor(
             overlayGreen = cfOverlayG,
             overlayBlue = cfOverlayB,
             overlayAlpha = cfOverlayA,
+            overlayMode = cfOverlayMode,
         )
     } else {
         null
@@ -371,6 +373,7 @@ class MangaDataRepository @Inject constructor(
         cfOverlayG = ReaderColorFilter.EMPTY.overlayGreen,
         cfOverlayB = ReaderColorFilter.EMPTY.overlayBlue,
         cfOverlayA = ReaderColorFilter.EMPTY.overlayAlpha,
+        cfOverlayMode = ReaderColorFilter.EMPTY.overlayMode,
         cfDisabled = false,
         cfInvert = ReaderColorFilter.EMPTY.isInverted,
         cfGrayscale = ReaderColorFilter.EMPTY.isGrayscale,

@@ -37,7 +37,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.R
-import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.BaseActivity
 import org.koitharu.kotatsu.core.ui.image.ImageFiltersTransformation
 import org.koitharu.kotatsu.core.util.ext.consumeAllSystemBarsInsets
@@ -56,7 +55,6 @@ import org.koitharu.kotatsu.reader.domain.PageStatsEngine
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
 import org.koitharu.kotatsu.reader.domain.applyOverlay
 import org.koitharu.kotatsu.reader.domain.applyTint
-import javax.inject.Inject
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
@@ -66,9 +64,6 @@ class ColorFilterConfigActivity :
     View.OnClickListener,
     CompoundButton.OnCheckedChangeListener {
     private val viewModel: ColorFilterConfigViewModel by viewModels()
-
-    @Inject
-    lateinit var settings: AppSettings
 
     private var sourceBitmap: Bitmap? = null
     private var previewStats: PageStats? = null
@@ -503,17 +498,17 @@ class ColorFilterConfigActivity :
         R.string.overlay_mode_darken,
     ).map { getString(it) }
 
+    private fun currentOverlayMode() = (viewModel.colorFilter.value?.overlayMode ?: 0).coerceIn(0, 5)
+
     private fun updateOverlayModeButton() {
-        viewBinding.buttonOverlayMode.text = getString(R.string.overlay_blend_mode, overlayModeLabels()[settings.colorOverlayMode])
+        viewBinding.buttonOverlayMode.text = getString(R.string.overlay_blend_mode, overlayModeLabels()[currentOverlayMode()])
     }
 
     private fun showOverlayModeDialog() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.overlay_blend_mode_title)
-            .setSingleChoiceItems(overlayModeLabels().toTypedArray(), settings.colorOverlayMode) { dialog, which ->
-                settings.colorOverlayMode = which
-                updateOverlayModeButton()
-                applyPreviewOverlay(viewModel.colorFilter.value)
+            .setSingleChoiceItems(overlayModeLabels().toTypedArray(), currentOverlayMode()) { dialog, which ->
+                viewModel.setOverlayMode(which)
                 dialog.dismiss()
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -522,9 +517,8 @@ class ColorFilterConfigActivity :
 
     /** The overlay on the preview: the darkening drawn normally, the colour blended in with the chosen mode. */
     private fun applyPreviewOverlay(cf: ReaderColorFilter?) {
-        val mode = settings.colorOverlayMode
-        viewBinding.imageViewAfter.applyOverlay(cf?.overlayColorFor(mode) ?: 0)
-        viewBinding.imageViewAfter.applyTint(cf?.tintColorFor(mode) ?: 0, mode)
+        viewBinding.imageViewAfter.applyOverlay(cf?.overlayColorForMode() ?: 0)
+        viewBinding.imageViewAfter.applyTint(cf?.tintColorForMode() ?: 0, cf?.overlayMode ?: 0)
     }
 
     override fun onClick(v: View) {
@@ -760,6 +754,7 @@ class ColorFilterConfigActivity :
         viewBinding.sliderOverlayRed.setValueRounded(cf?.overlayRed ?: 0f)
         viewBinding.sliderOverlayGreen.setValueRounded(cf?.overlayGreen ?: 0f)
         viewBinding.sliderOverlayBlue.setValueRounded(cf?.overlayBlue ?: 0f)
+        updateOverlayModeButton()
         viewBinding.sliderOverlayAlpha.setValueRounded(cf?.overlayAlpha ?: 0f)
         updateCounters()
         viewBinding.switchInvert.setChecked(cf?.isInverted == true, false)

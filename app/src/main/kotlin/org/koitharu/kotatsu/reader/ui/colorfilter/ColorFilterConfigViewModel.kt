@@ -73,6 +73,7 @@ class ColorFilterConfigViewModel @Inject constructor(
     fun setOverlayGreen(value: Float) = updateColorFilter { it.copy(overlayGreen = value) }
     fun setOverlayBlue(value: Float) = updateColorFilter { it.copy(overlayBlue = value) }
     fun setOverlayAlpha(value: Float) = updateColorFilter { it.copy(overlayAlpha = value) }
+    fun setOverlayMode(value: Int) = updateColorFilter { it.copy(overlayMode = value.coerceIn(0, 5)) }
     fun setBookEffect(book: Boolean) = updateColorFilter { it.copy(isBookBackground = book) }
 
     fun reset() {

@@ -69,6 +69,8 @@ data class MangaPrefsEntity(
     @ColumnInfo(name = "cf_overlay_g", defaultValue = "0") val cfOverlayG: Float = 0f,
     @ColumnInfo(name = "cf_overlay_b", defaultValue = "0") val cfOverlayB: Float = 0f,
     @ColumnInfo(name = "cf_overlay_a", defaultValue = "0") val cfOverlayA: Float = 0f,
+    /** Overlay blend mode: 0 normal, 1 multiply, 2 screen, 3 overlay, 4 lighten, 5 darken. */
+    @ColumnInfo(name = "cf_overlay_mode", defaultValue = "0") val cfOverlayMode: Int = 0,
     /** Binarize (local-threshold black & white) strength. */
     @ColumnInfo(name = "cf_binarize", defaultValue = "0") val cfBinarize: Float = 0f,
     /** Per-manga border crop for paged readers / webtoon: 0 = follow the global setting, 1 = on, 2 = off. */

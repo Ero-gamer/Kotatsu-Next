@@ -28,7 +28,7 @@ abstract class PreferencesDao {
             "cf_sharpening=0, cf_vibrance=0, cf_vibrance2=0, cf_denoise=0, cf_dither=0, cf_grain=0, " +
             "cf_sharpen_mode=0, cf_line_darken=0, cf_line_thin=0, cf_book=0, cf_disabled=0, cf_rcas_usm=0, " +
             "cf_adaptive_smoothstep=0, cf_adaptive_sigmoid=0, cf_catmull_rom=0, cf_bspline=0, " +
-            "cf_rcas=0, cf_adaptive_sharpen=0, cf_deband=0, cf_binarize=0, cf_auto_contrast=0, cf_auto_brightness=0, cf_auto_saturation=0, cf_overlay_r=0, cf_overlay_g=0, cf_overlay_b=0, cf_overlay_a=0",
+            "cf_rcas=0, cf_adaptive_sharpen=0, cf_deband=0, cf_binarize=0, cf_auto_contrast=0, cf_auto_brightness=0, cf_auto_saturation=0, cf_overlay_r=0, cf_overlay_g=0, cf_overlay_b=0, cf_overlay_a=0, cf_overlay_mode=0",
     )
     abstract suspend fun resetColorFilters()
 

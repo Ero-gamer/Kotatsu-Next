@@ -183,7 +183,6 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     private var preparingStatusRunnable: Runnable? = null
     private var lastColorFilter: Any? = UNSET_SENTINEL
-    private var lastOverlayMode = -1
     private var tileLoadErrorCount = 0
     private var autoRetryCount = 0
     private var lastToggleRunning: Boolean? = null
@@ -367,10 +366,8 @@ abstract class BasePageHolder<B : ViewBinding>(
         applyMemoryProfile()
         viewModel.onSettingsChanged(settings)
         settings.applyBackground(itemView)
-        val colorFilterChanged = (lastColorFilter !== UNSET_SENTINEL && lastColorFilter != settings.effectiveColorFilter) ||
-            (lastOverlayMode >= 0 && lastOverlayMode != settings.overlayMode)
+        val colorFilterChanged = (lastColorFilter !== UNSET_SENTINEL && lastColorFilter != settings.effectiveColorFilter)
         lastColorFilter = settings.effectiveColorFilter
-        lastOverlayMode = settings.overlayMode
 
         when {
             // BitmapConfig or GPU filter params changed: reinstall the region decoder factory
@@ -782,13 +779,13 @@ abstract class BasePageHolder<B : ViewBinding>(
         val filter = settings.effectiveColorFilter
         if (ssiv.isReady) {
             ssiv.colorFilter = filter?.toColorFilter(autoStats)
-            ssiv.overlayColor = filter?.overlayColorFor(settings.overlayMode) ?: 0
-            ssiv.applyTint(filter?.tintColorFor(settings.overlayMode) ?: 0, settings.overlayMode)
+            ssiv.overlayColor = filter?.overlayColorForMode() ?: 0
+            ssiv.applyTint(filter?.tintColorForMode() ?: 0, filter?.overlayMode ?: 0)
         }
         if (isAnimatedPage) {
             animatedView?.colorFilter = animatedColorFilter()
-            animatedView?.applyOverlay(filter?.overlayColorFor(settings.overlayMode) ?: 0)
-            animatedView?.applyTint(filter?.tintColorFor(settings.overlayMode) ?: 0, settings.overlayMode)
+            animatedView?.applyOverlay(filter?.overlayColorForMode() ?: 0)
+            animatedView?.applyTint(filter?.tintColorForMode() ?: 0, filter?.overlayMode ?: 0)
         }
         if (ssiv.isReady || isAnimatedPage) ensureAutoLevels(filter)
     }
@@ -919,8 +916,8 @@ abstract class BasePageHolder<B : ViewBinding>(
         animatedView?.let {
             it.colorFilter = animatedColorFilter()
             val filter = settings.effectiveColorFilter
-            it.applyOverlay(filter?.overlayColorFor(settings.overlayMode) ?: 0)
-            it.applyTint(filter?.tintColorFor(settings.overlayMode) ?: 0, settings.overlayMode)
+            it.applyOverlay(filter?.overlayColorForMode() ?: 0)
+            it.applyTint(filter?.tintColorForMode() ?: 0, filter?.overlayMode ?: 0)
             it.isVisible = true
             it.setImageAsync(page)
         }

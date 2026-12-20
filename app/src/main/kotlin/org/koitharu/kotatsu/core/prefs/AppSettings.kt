@@ -779,6 +779,7 @@ constructor(
                     overlayGreen = getFloatCompat(KEY_CF_OVERLAY_G, ReaderColorFilter.EMPTY.overlayGreen),
                     overlayBlue = getFloatCompat(KEY_CF_OVERLAY_B, ReaderColorFilter.EMPTY.overlayBlue),
                     overlayAlpha = getFloatCompat(KEY_CF_OVERLAY_A, ReaderColorFilter.EMPTY.overlayAlpha),
+                    overlayMode = prefs.getInt(KEY_CF_OVERLAY_MODE, 0).coerceIn(0, 5),
                 ).takeUnless { it.isEmpty }
             }.getOrNull()
         set(value) {
@@ -811,6 +812,7 @@ constructor(
                     putFloat(KEY_CF_OVERLAY_G, value.overlayGreen)
                     putFloat(KEY_CF_OVERLAY_B, value.overlayBlue)
                     putFloat(KEY_CF_OVERLAY_A, value.overlayAlpha)
+                    putInt(KEY_CF_OVERLAY_MODE, value.overlayMode.coerceIn(0, 5))
                 } else {
                     remove(KEY_CF_BRIGHTNESS)
                     remove(KEY_CF_CONTRAST)
@@ -826,6 +828,7 @@ constructor(
                     remove(KEY_CF_ADAPTIVE_SHARPEN)
                     remove(KEY_CF_DEBAND)
                     remove(KEY_CF_BINARIZE)
+                    remove(KEY_CF_OVERLAY_MODE)
                     // Keys of the removed decode-time resamplers (early builds only): clean up.
                     remove("cf_catmull_rom")
                     remove("cf_bspline")
@@ -911,11 +914,6 @@ constructor(
         get() = prefs.getInt(KEY_DOUBLE_PAGE_GAP, 0).coerceIn(0, 10)
 
     /** Per-channel RGBA tolerance for "is this pixel white" during crop-borders edge detection. */
-    /** How the colour overlay mixes with the page: 0 normal, 1 multiply, 2 screen, 3 overlay, 4 lighten, 5 darken. */
-    var colorOverlayMode: Int
-        get() = prefs.getInt(KEY_CF_OVERLAY_MODE, 0).coerceIn(0, 5)
-        set(value) = prefs.edit { putInt(KEY_CF_OVERLAY_MODE, value.coerceIn(0, 5)) }
-
     val cropBordersTolerance: Int
         get() = prefs.getInt(KEY_READER_CROP_TOLERANCE, 16)
 
