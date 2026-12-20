@@ -476,8 +476,11 @@ constructor(
 
     suspend fun getTrimmedBounds(uri: Uri): Rect? = runCatchingCancellable {
         edgeDetector.getBounds(ImageSource.uri(uri))
+    }.onSuccess { bounds ->
+        AppLog.d("reader.crop") { "bounds ${uri.lastPathSegment} -> ${bounds ?: "none"}" }
     }.onFailure { error ->
         error.printStackTraceDebug()
+        AppLog.w("reader.crop", "edge detection failed for ${uri.lastPathSegment}", error)
     }.getOrNull()
 
     suspend fun getPageUrl(page: MangaPage, refresh: Boolean = false): String {
