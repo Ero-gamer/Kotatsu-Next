@@ -36,6 +36,8 @@ import org.koitharu.kotatsu.core.util.ext.viewLifecycleScope
 import org.koitharu.kotatsu.core.util.progress.IntPercentLabelFormatter
 import org.koitharu.kotatsu.databinding.SheetReaderConfigBinding
 import org.koitharu.kotatsu.reader.domain.PageLoader
+import org.koitharu.kotatsu.reader.translate.PageTranslationState
+import org.koitharu.kotatsu.reader.translate.TranslateTriggerMode
 import org.koitharu.kotatsu.reader.ui.ReaderViewModel
 import org.koitharu.kotatsu.reader.ui.ScreenOrientationHelper
 import org.koitharu.kotatsu.settings.log.LogViewerActivity
@@ -122,6 +124,7 @@ class ReaderConfigSheet :
         binding.buttonScrollTimer.setOnClickListener(this)
         binding.buttonBookmark.setOnClickListener(this)
         binding.buttonImageInfo.setOnClickListener(this)
+        bindTranslateControls(binding)
         binding.switchDoubleReader.setOnCheckedChangeListener(this)
         binding.switchDoubleFoldable.setOnCheckedChangeListener(this)
         binding.switchDoubleCoverPage.setOnCheckedChangeListener(this)
@@ -198,6 +201,26 @@ class ReaderConfigSheet :
                 router.openColorFilterConfig(manga, page)
             }
 
+            R.id.button_translate -> {
+                viewModel.toggleTranslateCurrentPage()
+                dismissAllowingStateLoss()
+            }
+
+            R.id.button_ocr -> {
+                viewModel.requestOcrCurrentPage()
+                dismissAllowingStateLoss()
+            }
+
+            R.id.button_translated_text -> {
+                viewModel.showTranslatedText()
+                dismissAllowingStateLoss()
+            }
+
+            R.id.button_read_aloud -> {
+                viewModel.requestReadAloud()
+                dismissAllowingStateLoss()
+            }
+
             R.id.button_animated_speed -> showSpeedChoice()
 
             R.id.button_animated_loops -> showLoopsChoice()
@@ -209,6 +232,32 @@ class ReaderConfigSheet :
                     viewModel.switchChapterBy(0)
                 }
             }
+        }
+    }
+
+    private fun bindTranslateControls(binding: SheetReaderConfigBinding) {
+        val enabled = settings.isPageTranslationEnabled
+        binding.buttonTranslate.isVisible = enabled
+        binding.buttonOcr.isVisible = enabled
+        binding.buttonReadAloud.isVisible = enabled
+        binding.switchAutoTranslate.isVisible = enabled
+        binding.buttonTranslatedText.isVisible = false
+        if (!enabled) return
+        binding.buttonTranslate.setOnClickListener(this)
+        binding.buttonOcr.setOnClickListener(this)
+        binding.buttonTranslatedText.setOnClickListener(this)
+        binding.buttonReadAloud.setOnClickListener(this)
+        binding.switchAutoTranslate.isChecked =
+            settings.translateTriggerMode == TranslateTriggerMode.AUTO_ON_PAGE
+        binding.switchAutoTranslate.setOnCheckedChangeListener(this)
+        viewModel.isReadingAloud.observe(viewLifecycleOwner) { speaking ->
+            binding.buttonReadAloud.setText(if (speaking) R.string.read_aloud_stop else R.string.read_aloud)
+        }
+        val page = viewModel.getCurrentPage() ?: return
+        viewModel.translationCoordinator.stateFor(page.id).observe(viewLifecycleOwner) { state ->
+            val overflow = (state as? PageTranslationState.Done)?.overflow.orEmpty()
+            binding.buttonTranslatedText.isVisible = overflow.isNotEmpty()
+            binding.buttonTranslatedText.text = getString(R.string.translated_text_count, overflow.size)
         }
     }
 
@@ -275,6 +324,8 @@ class ReaderConfigSheet :
             }
 
             R.id.switch_animated_autoplay -> settings.isAnimatedAutoplay = isChecked
+
+            R.id.switch_auto_translate -> viewModel.toggleAutoTranslate(isChecked)
 
             R.id.switch_animated_controls -> settings.isAnimatedControls = isChecked
 

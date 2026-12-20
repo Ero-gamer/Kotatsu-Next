@@ -236,6 +236,14 @@
 
 	</LinearLayout>
 
+	<com.google.android.material.progressindicator.LinearProgressIndicator
+		android:id="@+id/progress_translate"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_gravity="top"
+		android:elevation="1000dp"
+		android:visibility="gone" />
+
 	<org.koitharu.kotatsu.reader.ui.erase.EraseOverlayView
 		android:id="@+id/eraseOverlay"
 		android:layout_width="match_parent"

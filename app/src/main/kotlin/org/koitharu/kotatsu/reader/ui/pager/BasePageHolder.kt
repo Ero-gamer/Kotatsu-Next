@@ -27,6 +27,7 @@ import com.davemorrissey.labs.subscaleview.DefaultOnImageEventListener
 import com.davemorrissey.labs.subscaleview.ImageSource
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import com.google.android.material.button.MaterialButton
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.drop
@@ -62,6 +63,9 @@ import org.koitharu.kotatsu.reader.domain.PageStatsEngine
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
 import org.koitharu.kotatsu.reader.domain.applyOverlay
 import org.koitharu.kotatsu.reader.domain.erase.PageMask
+import org.koitharu.kotatsu.reader.translate.PageTranslationState
+import org.koitharu.kotatsu.reader.translate.ReaderPageEntryPoint
+import org.koitharu.kotatsu.reader.translate.TranslateTriggerMode
 import org.koitharu.kotatsu.reader.ui.ReaderControlDelegate
 import org.koitharu.kotatsu.reader.ui.config.ReaderSettings
 import org.koitharu.kotatsu.reader.ui.erase.ErasePageTarget
@@ -153,6 +157,14 @@ abstract class BasePageHolder<B : ViewBinding>(
         }
     private var animatedJob: Job? = null
     private var backgroundJob: Job? = null
+    private var translationJob: Job? = null
+
+    /** Set while the translated render replaces the original image of this page. */
+    private var translatedState: PageTranslationState.Done? = null
+    private val translationEntry: ReaderPageEntryPoint? by lazy(LazyThreadSafetyMode.NONE) {
+        val activity = context.findActivity() ?: return@lazy null
+        runCatching { EntryPointAccessors.fromActivity(activity, ReaderPageEntryPoint::class.java) }.getOrNull()
+    }
 
     /** What the play button drives: the seekable native drawable, or the system's own animated drawable. */
     private val player: Animatable?
@@ -402,6 +414,11 @@ abstract class BasePageHolder<B : ViewBinding>(
     }
 
     fun reloadImage() {
+        translatedState?.let {
+            showTranslated(it)
+            // A recycled render clears the state; fall through and show the source again.
+            if (translatedState != null) return
+        }
         val state = viewModel.state.value as? PageState.Shown ?: return
         applyMask(state.mask)
         ssiv.setImage(state.source)
@@ -422,6 +439,60 @@ abstract class BasePageHolder<B : ViewBinding>(
         settings.applyBackground(itemView)
         viewModel.onBind(data.toMangaPage())
         onBind(data)
+        observeTranslation(data)
+    }
+
+    private fun observeTranslation(data: ReaderPage) {
+        translationJob?.cancel()
+        translatedState = null
+        val coordinator = translationEntry?.translationCoordinator() ?: return
+        translationJob = lifecycleScope.launch {
+            coordinator.stateFor(data.id).collect(::onTranslationState)
+        }
+    }
+
+    private fun onTranslationState(state: PageTranslationState) {
+        when (state) {
+            is PageTranslationState.Done -> if (translatedState !== state) showTranslated(state)
+
+            PageTranslationState.Idle -> if (translatedState != null) {
+                translatedState = null
+                when (val current = viewModel.state.value) {
+                    is PageState.Loaded -> routeLoaded(current)
+                    is PageState.Shown -> reloadImage()
+                    else -> Unit
+                }
+            }
+
+            else -> Unit
+        }
+    }
+
+    private fun showTranslated(state: PageTranslationState.Done) {
+        if (state.rendered.isRecycled) {
+            // Leaving the old state set would keep showStatic / routeLoaded from ever drawing the page again.
+            translatedState = null
+            return
+        }
+        translatedState = state
+        if (isAnimatedPage) resetAnimated()
+        ssiv.isVisible = true
+        bindingInfo.layoutProgress.isGone = true
+        applyMask(null)
+        ssiv.setImage(ImageSource.cachedBitmap(state.rendered))
+    }
+
+    /** Starts translating the page that just became current when the user chose to translate automatically. */
+    private fun autoTranslateIfNeeded() {
+        val entry = translationEntry ?: return
+        val page = boundData ?: return
+        val prefs = entry.appSettings()
+        if (translatedState != null || !prefs.isPageTranslationEnabled || !prefs.isPageTranslationConfigured ||
+            prefs.translateTriggerMode != TranslateTriggerMode.AUTO_ON_PAGE
+        ) {
+            return
+        }
+        entry.translationCoordinator().requestTranslate(page.toMangaPage())
     }
 
     @CallSuper
@@ -446,6 +517,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         super.onResume()
         setPageOnScreen(boundData?.id)
         applyPlayback()
+        autoTranslateIfNeeded()
         // Memory Saver releases a page's decoded image when it is left; bring it back when it is current again.
         if (isUnloadedBySaver) {
             isUnloadedBySaver = false
@@ -483,6 +555,9 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     @CallSuper
     open fun onRecycled() {
+        translationJob?.cancel()
+        translationJob = null
+        translatedState = null
         setPageOnScreen(null)
         boundData?.let { pageLoader.onPageUnbound(it.id) }
         boundData = null
@@ -518,7 +593,11 @@ abstract class BasePageHolder<B : ViewBinding>(
         if (level >= TRIM_MEMORY_RUNNING_LOW) animDrawable?.trimCache()
     }
 
-    override fun onConfigurationChanged(newConfig: Configuration) = Unit
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        if (translatedState == null) return
+        val page = boundData ?: return
+        translationEntry?.translationCoordinator()?.rerender(page.toMangaPage())
+    }
 
     @Deprecated("Deprecated in Java")
     final override fun onLowMemory() = onTrimMemory(TRIM_MEMORY_RUNNING_CRITICAL)
@@ -830,6 +909,7 @@ abstract class BasePageHolder<B : ViewBinding>(
     }
 
     private fun showStatic(state: PageState.Loaded) {
+        if (translatedState != null) return
         if (isAnimatedPage) resetAnimated()
         ssiv.isVisible = true
         applyAutoBackground(state)
@@ -850,6 +930,7 @@ abstract class BasePageHolder<B : ViewBinding>(
      * so wrong extensions and animated WebP/AVIF/APNG/JXL are routed correctly.
      */
     private fun routeLoaded(state: PageState.Loaded) {
+        if (translatedState != null) return
         animatedJob?.cancel()
         val uri = (state.source as? ImageSource.Uri)?.uri
         val page = boundData
