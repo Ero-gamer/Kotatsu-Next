@@ -65,6 +65,7 @@ import org.koitharu.kotatsu.core.db.migrations.Migration41To42
 import org.koitharu.kotatsu.core.db.migrations.Migration42To43
 import org.koitharu.kotatsu.core.db.migrations.Migration43To44
 import org.koitharu.kotatsu.core.db.migrations.Migration44To45
+import org.koitharu.kotatsu.core.db.migrations.Migration45To46
 import org.koitharu.kotatsu.core.db.migrations.Migration4To5
 import org.koitharu.kotatsu.core.db.migrations.Migration5To6
 import org.koitharu.kotatsu.core.db.migrations.Migration6To7
@@ -94,7 +95,7 @@ import org.koitharu.kotatsu.tracker.data.TrackEntity
 import org.koitharu.kotatsu.tracker.data.TrackLogEntity
 import org.koitharu.kotatsu.tracker.data.TracksDao
 
-const val DATABASE_VERSION = 45
+const val DATABASE_VERSION = 46
 
 @Database(
     entities = [
@@ -191,6 +192,7 @@ fun getDatabaseMigrations(context: Context): Array<Migration> = arrayOf(
     Migration42To43(),
     Migration43To44(),
     Migration44To45(),
+    Migration45To46(),
 )
 
 @Suppress("SpreadOperator") // Room's addMigrations is vararg; an array is unavoidable here

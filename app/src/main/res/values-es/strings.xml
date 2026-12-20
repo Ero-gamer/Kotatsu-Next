@@ -891,4 +891,10 @@
     <string name="overlay_mode_overlay">Superponer</string>
     <string name="overlay_mode_lighten">Aclarar</string>
     <string name="overlay_mode_darken">Oscurecer</string>
+    <string name="line_darkening">Engrosar líneas del dibujo</string>
+    <string name="line_thinning">Afinar líneas del dibujo</string>
+    <string name="filter_info_line_darken_desc">Engrosa las líneas oscuras finas para que el dibujo se vea más marcado.</string>
+    <string name="filter_info_line_thin_desc">Afina las líneas oscuras gruesas para que el dibujo se vea más fino y limpio.</string>
+    <string name="filter_info_line_thin_best_for">Líneas gruesas, empastadas o con demasiada tinta, y texto pequeño que se ha juntado.</string>
+    <string name="filter_info_line_thin_caveats">Puede romper líneas muy finas y suavizar los bordes de la trama. Al activarlo se desactiva «Engrosar líneas del dibujo».</string>
 </resources>

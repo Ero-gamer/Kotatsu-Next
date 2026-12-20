@@ -809,4 +809,10 @@
     <string name="overlay_mode_overlay">تراكب</string>
     <string name="overlay_mode_lighten">تفتيح</string>
     <string name="overlay_mode_darken">تغميق</string>
+    <string name="line_darkening">تثخين خطوط الرسم</string>
+    <string name="line_thinning">ترقيق خطوط الرسم</string>
+    <string name="filter_info_line_darken_desc">يثخّن الخطوط الداكنة الرفيعة لتبدو الرسومات أكثر جرأة.</string>
+    <string name="filter_info_line_thin_desc">يرقّق الخطوط الداكنة الثقيلة لتبدو الرسومات أدق وأنظف.</string>
+    <string name="filter_info_line_thin_best_for">الخطوط السميكة أو المتكتلة أو المبالغ في تحبيرها، والنصوص الصغيرة المتداخلة.</string>
+    <string name="filter_info_line_thin_caveats">قد يقطع الخطوط الدقيقة جدًا ويلين حواف السكرين تون. تشغيله يوقف تثخين خطوط الرسم.</string>
 </resources>

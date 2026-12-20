@@ -766,7 +766,7 @@
     <string name="reader_downscaler_dpid">Detail-preserving (DPID)</string>
     <string name="reader_scaler_robidoux">Robidoux bicubic (balanced)</string>
     <string name="reader_scaler_robidoux_sharp">Robidoux Sharp bicubic (crisp)</string>
-    <string name="line_darkening">Line darkening</string>
+    <string name="line_darkening">Thicken art lines</string>
     <string name="saturation">Saturation</string>
     <string name="vibrance">Vibrance</string>
     <string name="vertical_page_slider">Vertical page slider</string>
@@ -1380,7 +1380,7 @@
     <string name="filter_info_denoise_desc">An edge-preserving bilateral filter that smooths compression noise and speckle while keeping edges.</string>
     <string name="filter_info_denoise_best_for">JPEG artifacts, mosquito noise and dirty scans.</string>
     <string name="filter_info_denoise_caveats">High values flatten fine texture and screentone. Costs GPU time on every tile.</string>
-    <string name="filter_info_line_darken_desc">Darkens thin dark lines so line art looks bolder.</string>
+    <string name="filter_info_line_darken_desc">Thickens thin dark lines so line art looks bolder.</string>
     <string name="filter_info_line_darken_best_for">Faint or thin ink lines in line-art heavy pages.</string>
     <string name="filter_info_line_darken_caveats">Can thicken lines unevenly and may emphasize screentone edges. Best kept low.</string>
     <string name="filter_info_title_best_for">Best for</string>
@@ -1570,4 +1570,8 @@
     <string name="overlay_mode_overlay">Overlay</string>
     <string name="overlay_mode_lighten">Lighten</string>
     <string name="overlay_mode_darken">Darken</string>
+    <string name="line_thinning">Thin art lines</string>
+    <string name="filter_info_line_thin_desc">Thins heavy dark lines so line art looks finer and cleaner.</string>
+    <string name="filter_info_line_thin_best_for">Thick, blobby or over-inked lines, and small text that has bled together.</string>
+    <string name="filter_info_line_thin_caveats">Can break very fine lines and soften screentone edges. Turning it on turns off Thicken art lines.</string>
 </resources>

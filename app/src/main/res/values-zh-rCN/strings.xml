@@ -894,4 +894,10 @@
     <string name="overlay_mode_overlay">叠加</string>
     <string name="overlay_mode_lighten">变亮</string>
     <string name="overlay_mode_darken">变暗</string>
+    <string name="line_darkening">加粗线稿</string>
+    <string name="line_thinning">细化线稿</string>
+    <string name="filter_info_line_darken_desc">加粗细而暗的线条，让线稿更醒目。</string>
+    <string name="filter_info_line_thin_desc">细化粗而暗的线条，让线稿更纤细干净。</string>
+    <string name="filter_info_line_thin_best_for">粗重、糊成一团或墨色过重的线条，以及粘连的小字。</string>
+    <string name="filter_info_line_thin_caveats">可能使极细线条断开并柔化网点边缘。开启后会关闭“加粗线稿”。</string>
 </resources>

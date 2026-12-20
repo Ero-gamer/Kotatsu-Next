@@ -54,7 +54,14 @@ class ColorFilterConfigViewModel @Inject constructor(
     fun setSaturation(saturation: Float) = updateColorFilter { it.copy(saturation = saturation) }
     fun setVibrance(vibrance: Float) = updateColorFilter { it.copy(vibrance = vibrance) }
     fun setDenoise(denoise: Float) = updateColorFilter { it.copy(denoise = denoise) }
-    fun setLineDarkenEnabled(enabled: Boolean) = updateColorFilter { it.copy(isLineDarkenEnabled = enabled) }
+    // Thickening and thinning undo each other, so turning one on turns the other off.
+    fun setLineDarkenEnabled(enabled: Boolean) = updateColorFilter {
+        it.copy(isLineDarkenEnabled = enabled, isLineThinEnabled = if (enabled) false else it.isLineThinEnabled)
+    }
+
+    fun setLineThinEnabled(enabled: Boolean) = updateColorFilter {
+        it.copy(isLineThinEnabled = enabled, isLineDarkenEnabled = if (enabled) false else it.isLineDarkenEnabled)
+    }
 
     // setDither / setGrain removed — filters eliminated from GPU pipeline
     fun setInversion(invert: Boolean) = updateColorFilter { it.copy(isInverted = invert) }

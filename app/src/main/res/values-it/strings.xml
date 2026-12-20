@@ -911,4 +911,10 @@
     <string name="overlay_mode_overlay">Sovrapponi</string>
     <string name="overlay_mode_lighten">Più chiaro</string>
     <string name="overlay_mode_darken">Più scuro</string>
+    <string name="line_darkening">Ispessisci i tratti</string>
+    <string name="line_thinning">Assottiglia i tratti</string>
+    <string name="filter_info_line_darken_desc">Ispessisce le linee scure sottili per un disegno più marcato.</string>
+    <string name="filter_info_line_thin_desc">Assottiglia le linee scure spesse per un disegno più fine e pulito.</string>
+    <string name="filter_info_line_thin_best_for">Linee spesse, impastate o troppo inchiostrate e testo piccolo impastato.</string>
+    <string name="filter_info_line_thin_caveats">Può spezzare le linee molto sottili e ammorbidire i bordi dei retini. Attivarlo disattiva «Ispessisci i tratti».</string>
 </resources>

@@ -911,4 +911,10 @@
     <string name="overlay_mode_overlay">Sobrepor</string>
     <string name="overlay_mode_lighten">Clarear</string>
     <string name="overlay_mode_darken">Escurecer</string>
+    <string name="line_darkening">Engrossar linhas do desenho</string>
+    <string name="line_thinning">Afinar linhas do desenho</string>
+    <string name="filter_info_line_darken_desc">Engrossa linhas escuras finas para o desenho parecer mais marcado.</string>
+    <string name="filter_info_line_thin_desc">Afina linhas escuras grossas para o desenho parecer mais fino e limpo.</string>
+    <string name="filter_info_line_thin_best_for">Linhas grossas, borradas ou com tinta demais e textos pequenos que se juntaram.</string>
+    <string name="filter_info_line_thin_caveats">Pode quebrar linhas muito finas e suavizar as bordas de retículas. Ativar desativa «Engrossar linhas do desenho».</string>
 </resources>

@@ -118,6 +118,7 @@ class ColorFilterConfigActivity :
         viewBinding.switchInvert.setOnCheckedChangeListener(this)
         viewBinding.switchGrayscale.setOnCheckedChangeListener(this)
         viewBinding.switchLineDarken.setOnCheckedChangeListener(this)
+        viewBinding.switchLineThin.setOnCheckedChangeListener(this)
         viewBinding.switchBook.setOnCheckedChangeListener(this)
         viewBinding.switchAutoContrast.setOnCheckedChangeListener(this)
         viewBinding.switchAutoBrightness.setOnCheckedChangeListener(this)
@@ -335,6 +336,7 @@ class ColorFilterConfigActivity :
                 R.id.info_binarize to FilterId.BINARIZE,
                 R.id.info_denoise to FilterId.DENOISE,
                 R.id.info_line_darken to FilterId.LINE_DARKEN,
+                R.id.info_line_thin to FilterId.LINE_THIN,
             )
         for ((viewId, filterId) in infos) {
             val button = viewBinding.root.findViewById<ImageButton>(viewId)
@@ -484,6 +486,7 @@ class ColorFilterConfigActivity :
             R.id.switch_invert -> viewModel.setInversion(isChecked)
             R.id.switch_grayscale -> viewModel.setGrayscale(isChecked)
             R.id.switch_line_darken -> viewModel.setLineDarkenEnabled(isChecked)
+            R.id.switch_line_thin -> viewModel.setLineThinEnabled(isChecked)
             R.id.switch_book -> viewModel.setBookEffect(isChecked)
             R.id.switch_auto_contrast -> viewModel.setAutoContrast(isChecked)
             R.id.switch_auto_brightness -> viewModel.setAutoBrightness(isChecked)
@@ -601,8 +604,14 @@ class ColorFilterConfigActivity :
                 headerId = R.id.header_cleanup,
                 titleRes = R.string.filter_category_cleanup,
                 sliderIds = intArrayOf(R.id.slider_deband, R.id.slider_binarize, R.id.slider_denoise),
-                switchIds = intArrayOf(R.id.switch_line_darken),
-                memberIds = intArrayOf(R.id.subtitle_cleanup, R.id.switch_line_darken, R.id.info_line_darken) +
+                switchIds = intArrayOf(R.id.switch_line_darken, R.id.switch_line_thin),
+                memberIds = intArrayOf(
+                    R.id.subtitle_cleanup,
+                    R.id.switch_line_darken,
+                    R.id.info_line_darken,
+                    R.id.switch_line_thin,
+                    R.id.info_line_thin,
+                ) +
                     deband + binarize + denoise,
             ),
             Section(
@@ -756,6 +765,7 @@ class ColorFilterConfigActivity :
         viewBinding.switchInvert.setChecked(cf?.isInverted == true, false)
         viewBinding.switchGrayscale.setChecked(cf?.isGrayscale == true, false)
         viewBinding.switchLineDarken.setChecked(cf?.isLineDarkenEnabled == true, false)
+        viewBinding.switchLineThin.setChecked(cf?.isLineThinEnabled == true, false)
         viewBinding.switchBook.setChecked(cf?.isBookBackground == true, false)
         viewBinding.switchAutoContrast.setChecked(cf?.isAutoContrast == true, false)
         viewBinding.switchAutoBrightness.setChecked(cf?.isAutoBrightness == true, false)
@@ -769,7 +779,7 @@ class ColorFilterConfigActivity :
         // of the two sharpen filters, an approximation), vibrance and binarize, in the GPU chain's order.
         val sharpening = maxOf(cf?.rcas ?: 0f, cf?.adaptiveSharpen ?: 0f)
         val needsCpu = sharpening > 0.01f || (cf?.vibrance ?: 0f) > 0.01f || (cf?.deband ?: 0f) > 0.01f ||
-            (cf?.denoise ?: 0f) > 0.01f || (cf?.binarize ?: 0f) > 0.01f || cf?.isLineDarkenEnabled == true
+            (cf?.denoise ?: 0f) > 0.01f || (cf?.binarize ?: 0f) > 0.01f || cf?.isLineDarkenEnabled == true || cf?.isLineThinEnabled == true
         if (needsCpu) {
             applyAfterFilter(cf, sharpening)
         } else {
@@ -832,6 +842,7 @@ class ColorFilterConfigActivity :
                             deband = cf?.deband ?: 0f,
                             denoise = cf?.denoise ?: 0f,
                             lineDarken = cf?.isLineDarkenEnabled == true,
+                            lineThin = cf?.isLineThinEnabled == true,
                             binarize = cf?.binarize ?: 0f,
                         ).transform(source, Size.ORIGINAL)
                     }.getOrNull()
@@ -880,6 +891,7 @@ class ColorFilterConfigActivity :
         viewBinding.switchInvert.isEnabled = !isLoading
         viewBinding.switchGrayscale.isEnabled = !isLoading
         viewBinding.switchLineDarken.isEnabled = !isLoading
+        viewBinding.switchLineThin.isEnabled = !isLoading
         viewBinding.switchBook.isEnabled = !isLoading
         viewBinding.switchAutoContrast.isEnabled = !isLoading
         viewBinding.switchAutoBrightness.isEnabled = !isLoading

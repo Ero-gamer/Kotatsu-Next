@@ -909,4 +909,10 @@
     <string name="overlay_mode_overlay">Перекрытие</string>
     <string name="overlay_mode_lighten">Замена светлым</string>
     <string name="overlay_mode_darken">Замена тёмным</string>
+    <string name="line_darkening">Утолщить линии рисунка</string>
+    <string name="line_thinning">Утончить линии рисунка</string>
+    <string name="filter_info_line_darken_desc">Утолщает тонкие тёмные линии, чтобы рисунок выглядел чётче.</string>
+    <string name="filter_info_line_thin_desc">Утончает толстые тёмные линии, чтобы рисунок выглядел тоньше и чище.</string>
+    <string name="filter_info_line_thin_best_for">Толстые, расплывшиеся или слишком жирные линии и мелкий текст, который слипся.</string>
+    <string name="filter_info_line_thin_caveats">Может разрывать очень тонкие линии и смягчать края растровых тонов. При включении «Утолщить линии рисунка» выключается.</string>
 </resources>

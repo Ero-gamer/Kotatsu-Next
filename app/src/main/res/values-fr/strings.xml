@@ -936,4 +936,10 @@
     <string name="overlay_mode_overlay">Incrustation</string>
     <string name="overlay_mode_lighten">Éclaircir</string>
     <string name="overlay_mode_darken">Obscurcir</string>
+    <string name="line_darkening">Épaissir les traits</string>
+    <string name="line_thinning">Affiner les traits</string>
+    <string name="filter_info_line_darken_desc">Épaissit les traits sombres fins pour des dessins plus marqués.</string>
+    <string name="filter_info_line_thin_desc">Affine les traits sombres épais pour des dessins plus fins et plus propres.</string>
+    <string name="filter_info_line_thin_best_for">Traits épais, empâtés ou trop encrés, et petits textes qui ont bavé.</string>
+    <string name="filter_info_line_thin_caveats">Peut casser les traits très fins et adoucir les bords des trames. L’activer désactive « Épaissir les traits ».</string>
 </resources>

@@ -771,6 +771,7 @@ constructor(
                         KEY_CF_LINE_DARKEN,
                         ReaderColorFilter.EMPTY.isLineDarkenEnabled,
                     ),
+                    isLineThinEnabled = prefs.getBoolean(KEY_CF_LINE_THIN, ReaderColorFilter.EMPTY.isLineThinEnabled),
                     isAutoContrast = prefs.getBoolean(KEY_CF_AUTO_CONTRAST, ReaderColorFilter.EMPTY.isAutoContrast),
                     isAutoBrightness = prefs.getBoolean(KEY_CF_AUTO_BRIGHTNESS, ReaderColorFilter.EMPTY.isAutoBrightness),
                     isAutoSaturation = prefs.getBoolean(KEY_CF_AUTO_SATURATION, ReaderColorFilter.EMPTY.isAutoSaturation),
@@ -802,6 +803,7 @@ constructor(
                     putBoolean(KEY_CF_GRAYSCALE, value.isGrayscale)
                     putBoolean(KEY_CF_BOOK, value.isBookBackground)
                     putBoolean(KEY_CF_LINE_DARKEN, value.isLineDarkenEnabled)
+                    putBoolean(KEY_CF_LINE_THIN, value.isLineThinEnabled)
                     putBoolean(KEY_CF_AUTO_CONTRAST, value.isAutoContrast)
                     putBoolean(KEY_CF_AUTO_BRIGHTNESS, value.isAutoBrightness)
                     putBoolean(KEY_CF_AUTO_SATURATION, value.isAutoSaturation)
@@ -831,6 +833,7 @@ constructor(
                     remove(KEY_CF_GRAYSCALE)
                     remove(KEY_CF_BOOK)
                     remove(KEY_CF_LINE_DARKEN)
+                    remove(KEY_CF_LINE_THIN)
                     remove(KEY_CF_AUTO_CONTRAST)
                     remove(KEY_CF_AUTO_BRIGHTNESS)
                     remove(KEY_CF_AUTO_SATURATION)
@@ -1450,6 +1453,7 @@ constructor(
         const val KEY_CF_DEBAND = "cf_deband"
         const val KEY_CF_BINARIZE = "cf_binarize"
         const val KEY_CF_LINE_DARKEN = "cf_line_darken"
+        const val KEY_CF_LINE_THIN = "cf_line_thin"
         const val KEY_CF_AUTO_CONTRAST = "cf_auto_contrast"
         const val KEY_CF_AUTO_BRIGHTNESS = "cf_auto_brightness"
         const val KEY_CF_AUTO_SATURATION = "cf_auto_saturation"

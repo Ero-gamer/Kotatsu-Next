@@ -703,4 +703,10 @@
     <string name="overlay_mode_overlay">Überlagern</string>
     <string name="overlay_mode_lighten">Aufhellen</string>
     <string name="overlay_mode_darken">Abdunkeln</string>
+    <string name="line_darkening">Strichzeichnung verdicken</string>
+    <string name="line_thinning">Strichzeichnung verdünnen</string>
+    <string name="filter_info_line_darken_desc">Verdickt dünne dunkle Linien, damit Zeichnungen kräftiger wirken.</string>
+    <string name="filter_info_line_thin_desc">Verdünnt kräftige dunkle Linien, damit Zeichnungen feiner und sauberer wirken.</string>
+    <string name="filter_info_line_thin_best_for">Dicke, klumpige oder zu stark getuschte Linien und kleine, zusammengelaufene Schrift.</string>
+    <string name="filter_info_line_thin_caveats">Kann sehr feine Linien unterbrechen und Rasterfolien-Kanten weicher machen. Das Einschalten schaltet „Strichzeichnung verdicken“ aus.</string>
 </resources>

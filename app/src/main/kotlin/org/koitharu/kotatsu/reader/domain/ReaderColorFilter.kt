@@ -28,6 +28,7 @@ import org.koitharu.kotatsu.R
  * - [vibrance]            → `u_enableVibrance` + `u_vibranceIntensity`
  * - [denoise]             → `u_enableDenoise` + `u_denoiseStrength` (3x3 luma-weighted denoise)
  * - [isLineDarkenEnabled] → `u_enableDarken`
+ * - [isLineThinEnabled]   → `u_enableThin`
  * - [rcas]                → real AMD FidelityFX FSR1 RCAS (single shader pass)
  * - [adaptiveSharpen]     → real bacondither Adaptive-Sharpen (two shader passes: edge, then sharpen)
  *
@@ -68,6 +69,8 @@ data class ReaderColorFilter(
     val isBookBackground: Boolean,
     /** Line darkening (`u_enableDarken`) — Anime4K-inspired heuristic, not the Anime4K algorithm. */
     val isLineDarkenEnabled: Boolean = false,
+    /** Line thinning (`u_enableThin`) — the opposite of [isLineDarkenEnabled], a single-pass take on Anime4K's Thin. */
+    val isLineThinEnabled: Boolean = false,
     /** Stretches each page's own brightness range to full contrast; the manual [contrast] is ignored while on. */
     val isAutoContrast: Boolean = false,
     /** Lightens dark pages and darkens too-bright ones towards a per-type target; the manual [brightness] is ignored while on. */
@@ -86,7 +89,7 @@ data class ReaderColorFilter(
 
     val isEmpty: Boolean
         get() =
-            !isGrayscale && !isInverted && !isBookBackground && !isLineDarkenEnabled && !hasAuto &&
+            !isGrayscale && !isInverted && !isBookBackground && !isLineDarkenEnabled && !isLineThinEnabled && !hasAuto &&
                 overlayAlpha == 0f && overlayRed == 0f && overlayGreen == 0f && overlayBlue == 0f &&
                 brightness == 0f && contrast == 0f && saturation == 0f && vibrance == 0f && denoise == 0f &&
                 rcas == 0f && adaptiveSharpen == 0f && deband == 0f && binarize == 0f
@@ -198,6 +201,7 @@ data class ReaderColorFilter(
                 isGrayscale = false,
                 isBookBackground = false,
                 isLineDarkenEnabled = false,
+                isLineThinEnabled = false,
                 isAutoContrast = false,
                 isAutoBrightness = false,
                 isAutoSaturation = false,

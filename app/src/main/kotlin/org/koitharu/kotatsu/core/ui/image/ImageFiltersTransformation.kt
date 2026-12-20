@@ -10,6 +10,7 @@ import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 
 /**
  * Coil3 [Transformation] used **only for the before/after preview bitmap** in
@@ -30,10 +31,11 @@ class ImageFiltersTransformation(
     private val denoise: Float = 0f,
     private val lineDarken: Boolean = false,
     private val binarize: Float = 0f,
+    private val lineThin: Boolean = false,
 ) : Transformation() {
 
     override val cacheKey: String =
-        "img_filters_s${sharpening}_v${vibrance}_db${deband}_dn${denoise}_ld${lineDarken}_bw${binarize}_v11"
+        "img_filters_s${sharpening}_v${vibrance}_db${deband}_dn${denoise}_ld${lineDarken}_lt${lineThin}_bw${binarize}_v12"
 
     override suspend fun transform(input: Bitmap, size: Size): Bitmap {
         val doSharpen = sharpening > ON
@@ -41,7 +43,7 @@ class ImageFiltersTransformation(
         val doDeband = deband > ON
         val doDenoise = denoise > ON
         val doBinarize = binarize > ON
-        if (!doSharpen && !doVibrance && !doDeband && !doDenoise && !lineDarken && !doBinarize) return input
+        if (!doSharpen && !doVibrance && !doDeband && !doDenoise && !lineDarken && !lineThin && !doBinarize) return input
         return cpuSemaphore.withPermit {
             process(input, doSharpen, doVibrance, doDeband, doDenoise, doBinarize)
         }
@@ -72,7 +74,7 @@ class ImageFiltersTransformation(
         working.getPixels(px, 0, w, 0, 0, w, h)
 
         if (doDeband) px = debandPass(px, w, h, deband.coerceIn(0f, 1f))
-        if (doDenoise || lineDarken) px = enhancePass(px, w, h, doDenoise, denoise.coerceIn(0f, 1f), lineDarken)
+        if (doDenoise || lineDarken || lineThin) px = enhancePass(px, w, h, doDenoise, denoise.coerceIn(0f, 1f), lineDarken, lineThin)
         if (doSharpen || doVibrance) px = sharpenVibrancePass(px, w, h, doSharpen, doVibrance)
         if (doBinarize) px = binarizePass(px, w, h, binarize.coerceIn(0f, 1f))
 
@@ -136,8 +138,10 @@ class ImageFiltersTransformation(
         doDenoise: Boolean,
         strength: Float,
         doDarken: Boolean,
+        doThin: Boolean,
     ): IntArray {
         val out = IntArray(w * h)
+        val warped = FloatArray(3)
         // Neighbour slots 0..8 in raster order (4 is the centre), reused for every pixel.
         val nr = FloatArray(9)
         val ng = FloatArray(9)
@@ -201,10 +205,47 @@ class ImageFiltersTransformation(
                         b *= scale
                     }
                 }
+                if (doThin) {
+                    // Same as the shader: the Sobel gradient of the 3x3 luma points from a dark line to the paper;
+                    // the pixel takes the colour 0.6 px further that way (Anime4K "Thin"), weighted by edge strength.
+                    val gx = (nl[2] + 2f * nl[5] + nl[8]) - (nl[0] + 2f * nl[3] + nl[6])
+                    val gy = (nl[6] + 2f * nl[7] + nl[8]) - (nl[0] + 2f * nl[1] + nl[2])
+                    val mag = sqrt(gx * gx + gy * gy)
+                    val edge = smoothstep(0.3f, 1.5f, mag)
+                    if (edge > 0f) {
+                        sampleBilinear(src, w, h, x + gx / mag * 0.6f, y + gy / mag * 0.6f, warped)
+                        r += (warped[0] - r) * edge
+                        g += (warped[1] - g) * edge
+                        b += (warped[2] - b) * edge
+                    }
+                }
                 out[y1 + x] = pack(src[y1 + x], r, g, b)
             }
         }
         return out
+    }
+
+    /** Bilinear read of [src] at pixel position ([fx], [fy]), edges clamped; writes r, g, b (0..1) into [out]. */
+    private fun sampleBilinear(src: IntArray, w: Int, h: Int, fx: Float, fy: Float, out: FloatArray) {
+        val cx = fx.coerceIn(0f, (w - 1).toFloat())
+        val cy = fy.coerceIn(0f, (h - 1).toFloat())
+        val x0 = cx.toInt()
+        val y0 = cy.toInt()
+        val x1 = min(x0 + 1, w - 1)
+        val y1 = min(y0 + 1, h - 1)
+        val tx = cx - x0
+        val ty = cy - y0
+        val p00 = src[y0 * w + x0]
+        val p10 = src[y0 * w + x1]
+        val p01 = src[y1 * w + x0]
+        val p11 = src[y1 * w + x1]
+        val w00 = (1f - tx) * (1f - ty)
+        val w10 = tx * (1f - ty)
+        val w01 = (1f - tx) * ty
+        val w11 = tx * ty
+        out[0] = red(p00) * w00 + red(p10) * w10 + red(p01) * w01 + red(p11) * w11
+        out[1] = green(p00) * w00 + green(p10) * w10 + green(p01) * w01 + green(p11) * w11
+        out[2] = blue(p00) * w00 + blue(p10) * w10 + blue(p01) * w01 + blue(p11) * w11
     }
 
     private fun loadNeighbour(p: Int, i: Int, nr: FloatArray, ng: FloatArray, nb: FloatArray, nl: FloatArray) {
@@ -327,6 +368,7 @@ class ImageFiltersTransformation(
             deband == other.deband &&
             denoise == other.denoise &&
             lineDarken == other.lineDarken &&
+            lineThin == other.lineThin &&
             binarize == other.binarize
     }
 
@@ -336,6 +378,7 @@ class ImageFiltersTransformation(
         result = 31 * result + deband.hashCode()
         result = 31 * result + denoise.hashCode()
         result = 31 * result + lineDarken.hashCode()
+        result = 31 * result + lineThin.hashCode()
         result = 31 * result + binarize.hashCode()
         return result
     }

@@ -74,6 +74,8 @@ data class MangaPrefsEntity(
     /** Per-manga border crop for paged readers / webtoon: 0 = follow the global setting, 1 = on, 2 = off. */
     @ColumnInfo(name = "crop_pages", defaultValue = "0") val cropPages: Int = 0,
     @ColumnInfo(name = "crop_webtoon", defaultValue = "0") val cropWebtoon: Int = 0,
+    /** Line thinning, the opposite of [cfLineDarken]. */
+    @ColumnInfo(name = "cf_line_thin", defaultValue = "0") val cfLineThin: Boolean = false,
     @ColumnInfo(name = "title_override") val titleOverride: String?,
     @ColumnInfo(name = "cover_override") val coverUrlOverride: String?,
     @ColumnInfo(name = "content_rating_override") val contentRatingOverride: String?,
