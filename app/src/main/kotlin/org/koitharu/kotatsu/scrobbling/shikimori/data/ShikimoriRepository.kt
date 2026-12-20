@@ -19,11 +19,13 @@ import org.koitharu.kotatsu.parsers.util.toAbsoluteUrl
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerRepository
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerStorage
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblingEntity
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerLibraryEntry
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerManga
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerMangaInfo
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerType
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerUser
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblingStatus
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,6 +33,9 @@ private const val DOMAIN = "shikimori.one"
 private const val REDIRECT_URI = "kotatsu://shikimori-auth"
 private const val BASE_URL = "https://$DOMAIN/"
 private const val MANGA_PAGE_SIZE = 10
+private const val USER_RATES_PAGE_LIMIT = 1000
+private const val MANGA_BATCH_SIZE = 50
+private const val MAX_LIST_PAGES = 20
 
 @Singleton
 class ShikimoriRepository @Inject constructor(
@@ -220,4 +225,71 @@ class ShikimoriRepository @Inject constructor(
         avatar = json.getStringOrNull("avatar"),
         service = ScrobblerService.SHIKIMORI,
     )
+
+    override suspend fun fetchUserList(): List<ScrobblerLibraryEntry> {
+        val userId = (cachedUser ?: loadUser()).id
+        val rates = ArrayList<JSONObject>()
+        for (page in 1..MAX_LIST_PAGES) {
+            val url = BASE_URL.toHttpUrl().newBuilder()
+                .addPathSegments("api/v2/user_rates")
+                .addQueryParameter("user_id", userId.toString())
+                .addQueryParameter("target_type", "Manga")
+                .addQueryParameter("limit", USER_RATES_PAGE_LIMIT.toString())
+                .addQueryParameter("page", page.toString())
+                .build()
+            val arr = okHttp.newCall(Request.Builder().url(url).get().build()).await().parseJsonArray()
+            for (i in 0 until arr.length()) {
+                arr.optJSONObject(i)?.let(rates::add)
+            }
+            if (arr.length() < USER_RATES_PAGE_LIMIT) break
+        }
+        if (rates.isEmpty()) return emptyList()
+        val metaById = HashMap<Long, JSONObject>(rates.size)
+        val ids = rates.map { it.optLong("target_id", 0L) }.filter { it != 0L }.distinct()
+        for (chunk in ids.chunked(MANGA_BATCH_SIZE)) {
+            val url = BASE_URL.toHttpUrl().newBuilder()
+                .addPathSegments("api/mangas")
+                .addQueryParameter("ids", chunk.joinToString(","))
+                .addQueryParameter("limit", chunk.size.toString())
+                .addQueryParameter("censored", "false")
+                .build()
+            val arr = okHttp.newCall(Request.Builder().url(url).get().build()).await().parseJsonArray()
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                metaById[obj.optLong("id", 0L)] = obj
+            }
+        }
+        val seen = HashSet<Long>(rates.size)
+        val out = ArrayList<ScrobblerLibraryEntry>(rates.size)
+        for (rate in rates) {
+            val targetId = rate.optLong("target_id", 0L)
+            if (targetId == 0L || !seen.add(targetId)) continue
+            val meta = metaById[targetId] ?: continue
+            val name = meta.getStringOrNull("name") ?: continue
+            val russian = meta.getStringOrNull("russian")?.takeIf { it != name }
+            out.add(
+                ScrobblerLibraryEntry(
+                    service = ScrobblerService.SHIKIMORI,
+                    rateId = rate.optInt("id", 0),
+                    targetId = targetId,
+                    title = name,
+                    altTitles = listOfNotNull(russian),
+                    coverUrl = meta.optJSONObject("image")?.getStringOrNull("preview")?.toAbsoluteUrl(DOMAIN),
+                    status = when (rate.getStringOrNull("status")) {
+                        "planned" -> ScrobblingStatus.PLANNED
+                        "watching" -> ScrobblingStatus.READING
+                        "rewatching" -> ScrobblingStatus.RE_READING
+                        "completed" -> ScrobblingStatus.COMPLETED
+                        "on_hold" -> ScrobblingStatus.ON_HOLD
+                        "dropped" -> ScrobblingStatus.DROPPED
+                        else -> null
+                    },
+                    chaptersRead = rate.optInt("chapters", 0),
+                    rating = (rate.optDouble("score", 0.0).toFloat() / 10f).coerceIn(0f, 1f),
+                    externalUrl = meta.getStringOrNull("url")?.toAbsoluteUrl(DOMAIN) ?: "${BASE_URL}mangas/$targetId",
+                ),
+            )
+        }
+        return out
+    }
 }

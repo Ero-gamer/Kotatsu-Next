@@ -16,6 +16,19 @@
 		android:persistent="false"
 		android:title="@string/manga_save_location" />
 
+	<Preference
+		android:icon="@drawable/ic_book_page"
+		android:key="opds_catalogues"
+		android:persistent="false"
+		android:title="@string/opds_catalogues" />
+
+	<Preference
+		android:icon="@drawable/ic_download"
+		android:key="manage_downloads"
+		android:persistent="false"
+		android:summary="@string/manage_downloaded_content_summary"
+		android:title="@string/manage_downloaded_content" />
+
 	<ListPreference
 		android:entries="@array/download_formats"
 		android:icon="@drawable/ic_file_zip"

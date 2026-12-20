@@ -48,4 +48,40 @@
 		<item quantity="one">%1$d page</item>
 		<item quantity="other">%1$d pages</item>
 	</plurals>
+	<plurals name="manage_downloads_cleaned_chapters">
+		<item quantity="one">Cleaned %1$d read chapter</item>
+		<item quantity="other">Cleaned %1$d read chapters</item>
+	</plurals>
+	<plurals name="manage_downloads_delete_chapters">
+		<item quantity="one">Delete %1$d chapter</item>
+		<item quantity="other">Delete %1$d chapters</item>
+	</plurals>
+	<plurals name="manage_downloads_delete_manga_count_title">
+		<item quantity="one">Delete %1$d manga?</item>
+		<item quantity="other">Delete %1$d manga?</item>
+	</plurals>
+	<plurals name="manage_downloads_delete_message">
+		<item quantity="one">%1$d download will be removed from this device, freeing %2$s. This can\'t be undone.</item>
+		<item quantity="other">%1$d downloads will be removed from this device, freeing %2$s. This can\'t be undone.</item>
+	</plurals>
+	<plurals name="manage_downloads_deleted_chapters">
+		<item quantity="one">Deleted %1$d chapter · %2$s freed</item>
+		<item quantity="other">Deleted %1$d chapters · %2$s freed</item>
+	</plurals>
+	<plurals name="manage_downloads_deleted_manga">
+		<item quantity="one">Deleted %1$d manga · %2$s freed</item>
+		<item quantity="other">Deleted %1$d manga · %2$s freed</item>
+	</plurals>
+	<plurals name="manage_downloads_item_count">
+		<item quantity="one">%1$d download</item>
+		<item quantity="other">%1$d downloads</item>
+	</plurals>
+	<plurals name="manage_downloads_selected_count">
+		<item quantity="one">%1$d selected</item>
+		<item quantity="other">%1$d selected</item>
+	</plurals>
+	<plurals name="manage_downloads_some_failed">
+		<item quantity="one">%1$d couldn\'t be deleted</item>
+		<item quantity="other">%1$d couldn\'t be deleted</item>
+	</plurals>
 </resources>

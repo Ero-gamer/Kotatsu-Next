@@ -285,6 +285,7 @@ class DetailsViewModel @Inject constructor(
 
     fun unregisterScrobbling(index: Int) {
         val scrobbler = getScrobbler(index) ?: return
+        settings.declineAutoTrack(scrobbler.scrobblerService.id, mangaId)
         launchJob(Dispatchers.Default) {
             scrobbler.unregisterScrobbling(
                 mangaId = mangaId,

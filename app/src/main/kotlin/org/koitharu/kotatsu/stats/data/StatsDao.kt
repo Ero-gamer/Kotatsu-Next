@@ -83,6 +83,72 @@ abstract class StatsDao {
         Long,
         >
 
+    suspend fun getSessionRows(
+        fromDate: Long,
+        toDate: Long?,
+        favouriteCategories: Set<Long>,
+    ): List<StatsSessionRow> {
+        val conditions = ArrayList<String>()
+        conditions.add("IFNULL(history.deleted_at, 0) = 0")
+        conditions.add("stats.started_at >= $fromDate")
+        if (toDate != null) {
+            conditions.add("stats.started_at < $toDate")
+        }
+        if (favouriteCategories.isNotEmpty()) {
+            val ids = favouriteCategories.joinToString(",")
+            conditions.add(
+                "stats.manga_id IN (SELECT manga_id FROM favourites WHERE deleted_at = 0 AND category_id IN ($ids))",
+            )
+        }
+        val where = conditions.joinToString(separator = " AND ")
+        val query = SimpleSQLiteQuery(
+            """
+            SELECT stats.manga_id AS mangaId,
+                stats.started_at AS startedAt,
+                stats.duration AS duration,
+                stats.pages AS pages,
+                IFNULL(manga.title, '') AS title,
+                IFNULL(manga.cover_url, '') AS coverUrl,
+                IFNULL(manga.source, '') AS source,
+                IFNULL(history.chapters, 0) AS chapters,
+                IFNULL(history.percent, 0.0) AS historyPercent
+            FROM stats
+            INNER JOIN manga ON manga.manga_id = stats.manga_id
+            LEFT JOIN history ON history.manga_id = stats.manga_id
+            WHERE $where
+            ORDER BY stats.started_at DESC
+            """.trimIndent(),
+        )
+        return getSessionRowsImpl(query)
+    }
+
+    @RawQuery
+    protected abstract suspend fun getSessionRowsImpl(
+        query: SupportSQLiteQuery,
+    ): List<StatsSessionRow>
+
+    suspend fun getSessionTimestamps(favouriteCategories: Set<Long>): List<Long> {
+        val conditions = ArrayList<String>()
+        conditions.add("stats.duration > 0")
+        conditions.add("IFNULL(history.deleted_at, 0) = 0")
+        if (favouriteCategories.isNotEmpty()) {
+            val ids = favouriteCategories.joinToString(",")
+            conditions.add(
+                "stats.manga_id IN (SELECT manga_id FROM favourites WHERE deleted_at = 0 AND category_id IN ($ids))",
+            )
+        }
+        val query = SimpleSQLiteQuery(
+            "SELECT stats.started_at FROM stats " +
+                "INNER JOIN manga ON manga.manga_id = stats.manga_id " +
+                "LEFT JOIN history ON history.manga_id = stats.manga_id " +
+                "WHERE ${conditions.joinToString(separator = " AND ")} ORDER BY stats.started_at ASC",
+        )
+        return getSessionTimestampsImpl(query)
+    }
+
+    @RawQuery
+    protected abstract suspend fun getSessionTimestampsImpl(query: SupportSQLiteQuery): List<Long>
+
     @Query("SELECT * FROM stats ORDER BY started_at LIMIT :limit OFFSET :offset")
     protected abstract suspend fun findAll(offset: Int, limit: Int): List<StatsEntity>
     fun dumpEnabled(): Flow<StatsEntity> = flow {
@@ -100,3 +166,15 @@ abstract class StatsDao {
 }
 
 data class MangaPagesRead(val mangaId: Long, val pages: Int)
+
+data class StatsSessionRow(
+    val mangaId: Long,
+    val startedAt: Long,
+    val duration: Long,
+    val pages: Int,
+    val title: String,
+    val coverUrl: String,
+    val source: String,
+    val chapters: Int,
+    val historyPercent: Float,
+)

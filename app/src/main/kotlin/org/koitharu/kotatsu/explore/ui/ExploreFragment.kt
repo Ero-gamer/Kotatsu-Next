@@ -135,6 +135,8 @@ class ExploreFragment :
 
             R.id.button_downloads -> router.openDownloads()
 
+            R.id.button_catalogues -> router.openOpdsCatalogues()
+
             R.id.button_random -> viewModel.openRandom()
 
             R.id.button_presets -> startActivity(

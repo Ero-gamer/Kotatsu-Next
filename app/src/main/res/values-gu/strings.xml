@@ -1,2 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="manage_downloaded_content">ડાઉનલોડ કરેલી સામગ્રી મેનેજ કરો</string>
+    <string name="manage_downloads_scanning">ડાઉનલોડ કરેલી સામગ્રી સ્કેન કરી રહ્યું છે…</string>
+    <string name="manage_downloads_empty_title">કોઈ ડાઉનલોડ કરેલી સામગ્રી નથી</string>
+    <string name="manage_downloads_hero_label">આ ઉપકરણ પર ડાઉનલોડ કરેલ</string>
+    <string name="manage_downloads_clean_read">વાંચેલા પ્રકરણો સાફ કરો</string>
+    <string name="manage_downloads_delete_all">બધું કાઢી નાખો</string>
+    <string name="manage_downloads_search_hint">ડાઉનલોડ શોધો</string>
+    <string name="manage_downloads_sort_oldest">સૌથી જૂનું પહેલા</string>
+    <string name="manage_downloads_sort_largest">સૌથી મોટું</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">પસંદ કરો</string>
+    <string name="manage_downloads_select_all">બધું પસંદ કરો</string>
+    <string name="manage_downloads_deselect_all">બધી પસંદગી રદ કરો</string>
+    <string name="manage_downloads_select_item">%1$s પસંદ કરો</string>
+    <string name="manage_downloads_delete_item">%1$s કાઢી નાખો</string>
+    <string name="manage_downloads_no_match_title">કોઈ મેળ ખાતા ડાઉનલોડ નથી</string>
+    <string name="manage_downloads_show_everything">બધા ડાઉનલોડ બતાવો</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d વાંચ્યા</string>
+    <string name="manage_downloads_manage_chapters">પ્રકરણો મેનેજ કરો</string>
+    <string name="manage_downloads_to_free">%1$s ખાલી થશે</string>
+    <string name="manage_downloads_clear_selection">પસંદગી સાફ કરો</string>
+    <string name="manage_downloads_delete_manga_title">મંગા કાઢી નાખવું છે?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” આ ઉપકરણમાંથી દૂર કરવામાં આવશે, જેનાથી %2$s ખાલી થશે. આ ક્રિયા પાછી ખેંચી શકાશે નહીં.</string>
+    <string name="manage_downloads_delete_all_manga_title">બધા ડાઉનલોડ કરેલા મંગા કાઢી નાખવા છે?</string>
+    <string name="manage_downloads_select_read">વાંચેલા પસંદ કરો</string>
+    <string name="manage_downloads_oldest_half">સૌથી જૂનો અડધો ભાગ</string>
+    <string name="manage_downloads_selected_of">%2$d માંથી %1$d પસંદ કરેલ</string>
+    <string name="manage_downloads_no_chapters">આ ડાઉનલોડમાં કોઈ અલગ પ્રકરણો મળ્યા નથી.</string>
+    <string name="manage_downloads_delete_entire_manga">સંપૂર્ણ મંગા કાઢી નાખો</string>
+    <string name="manage_downloads_pick_chapters">કાઢી નાખવા માટે પ્રકરણો પસંદ કરો</string>
+    <string name="manage_downloads_deleting">કાઢી નાખી રહ્યું છે…</string>
+    <string name="manage_downloads_delete_failed">પસંદ કરેલા ડાઉનલોડ કાઢી શકાયા નથી</string>
+    <string name="manage_downloads_deleted_item">“%1$s” કાઢી નાખ્યું · %2$s ખાલી થયા</string>
+    <string name="manage_downloads_delete_item_failed">“%1$s” કાઢી શકાયું નથી</string>
+    <string name="manage_downloads_nothing_to_clean">સાફ કરવા માટે કંઈ વાંચેલું નથી</string>
+    <string name="manage_downloads_clean_failed">વાંચેલા પ્રકરણો સાફ કરી શકાયા નથી</string>
+    <string name="manage_downloads_delete_chapters_failed">પસંદ કરેલા પ્રકરણો કાઢી શકાયા નથી</string>
+</resources>

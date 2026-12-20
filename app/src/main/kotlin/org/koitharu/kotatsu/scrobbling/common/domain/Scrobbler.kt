@@ -19,6 +19,7 @@ import org.koitharu.kotatsu.parsers.util.findById
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerRepository
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblingEntity
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerLibraryEntry
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerManga
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerMangaInfo
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
@@ -69,8 +70,39 @@ abstract class Scrobbler(
 
     suspend fun findManga(query: String, offset: Int): List<ScrobblerManga> = repository.findManga(query, offset)
 
+    suspend fun fetchUserList(): List<ScrobblerLibraryEntry> = repository.fetchUserList()
+
     suspend fun linkManga(mangaId: Long, targetId: Long) {
         repository.createRate(mangaId, targetId)
+    }
+
+    /**
+     * Links [mangaId] to [targetId] and syncs [localChapter] only when it is ahead of the tracker's
+     * progress, so existing higher progress is never lowered. Returns the chapter count on the tracker.
+     */
+    suspend fun linkAndSyncNonDowngrading(mangaId: Long, targetId: Long, localChapter: Int): Int {
+        repository.createRate(mangaId, targetId)
+        val entity = db.getScrobblingDao().find(scrobblerService.id, mangaId) ?: return localChapter.coerceAtLeast(0)
+        if (localChapter > entity.chapter) {
+            repository.updateRate(entity.id, entity.mangaId, localChapter)
+            return localChapter
+        }
+        return entity.chapter
+    }
+
+    /** Persists a link for an entry already present on the user's tracker list (used during import). */
+    suspend fun saveImportedRate(mangaId: Long, entry: ScrobblerLibraryEntry) {
+        val entity = ScrobblingEntity(
+            scrobbler = scrobblerService.id,
+            id = entry.rateId,
+            mangaId = mangaId,
+            targetId = entry.targetId,
+            status = entry.status?.let { statuses[it] },
+            chapter = entry.chaptersRead,
+            comment = null,
+            rating = entry.rating.coerceIn(0f, 1f),
+        )
+        db.getScrobblingDao().upsert(entity)
     }
 
     suspend fun scrobble(manga: Manga, chapterId: Long) {

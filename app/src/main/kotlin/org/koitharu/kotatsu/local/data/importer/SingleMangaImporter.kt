@@ -18,6 +18,7 @@ import org.koitharu.kotatsu.core.util.ext.resolveName
 import org.koitharu.kotatsu.core.util.ext.writeAllCancellable
 import org.koitharu.kotatsu.local.data.LocalStorageChanges
 import org.koitharu.kotatsu.local.data.LocalStorageManager
+import org.koitharu.kotatsu.local.data.hasEpubExtension
 import org.koitharu.kotatsu.local.data.hasZipExtension
 import org.koitharu.kotatsu.local.data.input.LocalMangaParser
 import org.koitharu.kotatsu.local.domain.model.LocalManga
@@ -52,7 +53,7 @@ class SingleMangaImporter @Inject constructor(
         if (name.substringAfterLast('.', "").equals("pdf", ignoreCase = true)) {
             return@withContext importPdf(uri, name, onProgress)
         }
-        if (!hasZipExtension(name)) {
+        if (!hasZipExtension(name) && !hasEpubExtension(name)) {
             throw UnsupportedFileException("Unsupported file $name on $uri")
         }
         // The display name comes from another app: never let it point outside the library directory.

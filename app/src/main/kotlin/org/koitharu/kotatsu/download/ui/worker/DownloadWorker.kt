@@ -102,6 +102,7 @@ import org.koitharu.kotatsu.local.data.LocalStorageCache
 import org.koitharu.kotatsu.local.data.LocalStorageChanges
 import org.koitharu.kotatsu.local.data.PageCache
 import org.koitharu.kotatsu.local.data.input.LocalMangaParser
+import org.koitharu.kotatsu.local.data.output.DownloadIntegrity
 import org.koitharu.kotatsu.local.data.output.LocalMangaOutput
 import org.koitharu.kotatsu.local.domain.MangaLock
 import org.koitharu.kotatsu.local.domain.model.LocalManga
@@ -661,6 +662,7 @@ class DownloadWorker @AssistedInject constructor(
                             if (body.contentType()?.subtype.equals("html", ignoreCase = true)) {
                                 throw IOException("Unexpected HTML response")
                             }
+                            DownloadIntegrity.verifyImageFile(file, body.contentLength())
                         }
                     }
                 } catch (e: Exception) {

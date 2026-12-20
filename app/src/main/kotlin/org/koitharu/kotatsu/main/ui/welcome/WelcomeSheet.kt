@@ -26,6 +26,7 @@ import org.koitharu.kotatsu.core.util.ext.tryLaunch
 import org.koitharu.kotatsu.databinding.SheetWelcomeBinding
 import org.koitharu.kotatsu.filter.ui.model.FilterProperty
 import org.koitharu.kotatsu.parsers.model.ContentType
+import org.koitharu.kotatsu.scrobbling.common.domain.Scrobbler
 import org.koitharu.kotatsu.sync.domain.SyncController
 import java.util.Locale
 import javax.inject.Inject
@@ -42,6 +43,9 @@ class WelcomeSheet :
     @Inject
     lateinit var syncController: SyncController
 
+    @Inject
+    lateinit var scrobblers: Set<@JvmSuppressWildcards Scrobbler>
+
     private val backupSelectCall = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
         this,
@@ -57,6 +61,7 @@ class WelcomeSheet :
         binding.chipBackup.setOnClickListener(this)
         binding.chipSync.setOnClickListener(this)
         binding.chipDirectories.setOnClickListener(this)
+        binding.chipTrackerImport.setOnClickListener(this)
 
         viewModel.locales.observe(viewLifecycleOwner, ::onLocalesChanged)
         viewModel.types.observe(viewLifecycleOwner, ::onTypesChanged)
@@ -95,6 +100,11 @@ class WelcomeSheet :
 
             R.id.chip_directories -> {
                 router.openDirectoriesSettings()
+            }
+
+            R.id.chip_tracker_import -> {
+                // Without a connected tracker the import screen asks which one to use
+                router.openTrackerImport(scrobblers.firstOrNull { it.isEnabled }?.scrobblerService)
             }
         }
     }

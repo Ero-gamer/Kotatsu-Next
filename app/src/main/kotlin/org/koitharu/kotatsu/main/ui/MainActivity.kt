@@ -76,6 +76,9 @@ import org.koitharu.kotatsu.main.ui.owners.AppBarOwner
 import org.koitharu.kotatsu.main.ui.owners.BottomNavOwner
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.remotelist.ui.MangaSearchMenuProvider
+import org.koitharu.kotatsu.scrobbling.common.domain.Scrobbler
+import org.koitharu.kotatsu.scrobbling.common.domain.TrackerBackfillPlanner
+import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillPromptDialog
 import org.koitharu.kotatsu.search.domain.ScreenSearchQuery
 import org.koitharu.kotatsu.search.ui.suggestion.SearchSuggestionItemCallback
 import org.koitharu.kotatsu.search.ui.suggestion.SearchSuggestionListenerImpl
@@ -105,6 +108,12 @@ class MainActivity :
 
     @Inject
     lateinit var screenSearchQuery: ScreenSearchQuery
+
+    @Inject
+    lateinit var scrobblers: Set<@JvmSuppressWildcards Scrobbler>
+
+    @Inject
+    lateinit var backfillPlanner: TrackerBackfillPlanner
 
     /** Mirrors the filter of the screen currently shown, so the menu can be prepared synchronously. */
     private var activeScreenFilter: String = ""
@@ -379,9 +388,29 @@ class MainActivity :
                 startService(Intent(this@MainActivity, LocalIndexUpdateService::class.java))
                 startService(Intent(this@MainActivity, PeriodicalBackupService::class.java))
             }
+            maybeShowBackfillPrompt()
         }
     } catch (e: IllegalStateException) {
         e.printStackTraceDebug()
+    }
+
+    /** One-time offer to link series already in the library once a tracker is connected. */
+    private suspend fun maybeShowBackfillPrompt() {
+        if (settings.isBackfillPrompted) return
+        val connected = scrobblers.filter { it.isEnabled }
+        if (connected.isEmpty()) return
+        val count = withContext(Dispatchers.Default) {
+            backfillPlanner.countUnlinkedLibraryItems(connected.map { it.scrobblerService })
+        }
+        if (count > 0) {
+            withResumed {
+                TrackerBackfillPromptDialog.show(
+                    supportFragmentManager,
+                    unlinkedCount = count,
+                    serviceId = if (connected.size == 1) connected.first().scrobblerService.id else -1,
+                )
+            }
+        }
     }
 
     private fun adjustAppbar(topFragment: Fragment) {

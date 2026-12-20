@@ -1,6 +1,7 @@
 package org.koitharu.kotatsu.suggestions.ui
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -114,6 +115,11 @@ class SuggestionsWorker @AssistedInject constructor(
     private val notificationManager by lazy { NotificationManagerCompat.from(appContext) }
 
     override suspend fun doWork(): Result {
+        // Dozens of requests and their parsing, on the sites and the processor the reader may be waiting on.
+        // Nothing about it is urgent unless it was asked for, so it waits until the app is off the screen.
+        if (TAG_ONESHOT !in tags && isAppOnScreen()) {
+            return Result.retry()
+        }
         trySetForeground()
         if (!appSettings.isSuggestionsEnabled) {
             suggestionRepository.clear()
@@ -122,6 +128,13 @@ class SuggestionsWorker @AssistedInject constructor(
         val count = doWorkImpl()
         val outputData = workDataOf(DATA_COUNT to count)
         return Result.success(outputData)
+    }
+
+    private fun isAppOnScreen(): Boolean {
+        val state = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(state)
+        return state.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND ||
+            state.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
     }
 
     override suspend fun getForegroundInfo(): ForegroundInfo {

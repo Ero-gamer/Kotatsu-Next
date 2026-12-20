@@ -1,3 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="manage_downloaded_content">管理已下載內容</string>
+    <string name="manage_downloads_scanning">正在掃描已下載內容…</string>
+    <string name="manage_downloads_empty_title">冇已下載內容</string>
+    <string name="manage_downloads_hero_label">已下載到此裝置</string>
+    <string name="manage_downloads_clean_read">清理已讀章節</string>
+    <string name="manage_downloads_delete_all">全部刪除</string>
+    <string name="manage_downloads_search_hint">搜尋下載項目</string>
+    <string name="manage_downloads_sort_oldest">最舊優先</string>
+    <string name="manage_downloads_sort_largest">最大</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">選擇</string>
+    <string name="manage_downloads_select_all">全選</string>
+    <string name="manage_downloads_deselect_all">取消全選</string>
+    <string name="manage_downloads_select_item">選擇 %1$s</string>
+    <string name="manage_downloads_delete_item">刪除 %1$s</string>
+    <string name="manage_downloads_no_match_title">冇符合嘅下載項目</string>
+    <string name="manage_downloads_show_everything">顯示全部下載項目</string>
+    <string name="manage_downloads_read_suffix">%1$s · 已讀 %2$d</string>
+    <string name="manage_downloads_manage_chapters">管理章節</string>
+    <string name="manage_downloads_to_free">可釋放 %1$s</string>
+    <string name="manage_downloads_clear_selection">清除選擇</string>
+    <string name="manage_downloads_delete_manga_title">刪除漫畫？</string>
+    <string name="manage_downloads_delete_item_message">「%1$s」將會從呢部裝置移除，並釋放 %2$s。此操作無法復原。</string>
+    <string name="manage_downloads_delete_all_manga_title">刪除全部已下載漫畫？</string>
+    <string name="manage_downloads_select_read">選擇已讀項目</string>
+    <string name="manage_downloads_oldest_half">較舊嘅一半</string>
+    <string name="manage_downloads_selected_of">已選擇 %1$d / %2$d</string>
+    <string name="manage_downloads_no_chapters">喺呢個下載項目入面搵唔到獨立章節。</string>
+    <string name="manage_downloads_delete_entire_manga">刪除整部漫畫</string>
+    <string name="manage_downloads_pick_chapters">選擇要刪除嘅章節</string>
+    <string name="manage_downloads_deleting">正在刪除…</string>
+    <string name="manage_downloads_delete_failed">無法刪除已選擇嘅下載項目</string>
+    <string name="manage_downloads_deleted_item">已刪除「%1$s」· 釋放咗 %2$s</string>
+    <string name="manage_downloads_delete_item_failed">無法刪除「%1$s」</string>
+    <string name="manage_downloads_nothing_to_clean">冇已讀內容需要清理</string>
+    <string name="manage_downloads_clean_failed">無法清理已讀章節</string>
+    <string name="manage_downloads_delete_chapters_failed">無法刪除已選擇嘅章節</string>
 </resources>
