@@ -416,7 +416,8 @@ abstract class BasePageHolder<B : ViewBinding>(
     fun reloadImage() {
         translatedState?.let {
             showTranslated(it)
-            return
+            // A recycled render clears the state; fall through and show the source again.
+            if (translatedState != null) return
         }
         val state = viewModel.state.value as? PageState.Shown ?: return
         applyMask(state.mask)
