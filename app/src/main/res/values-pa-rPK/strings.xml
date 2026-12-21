@@ -1,2 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="manage_downloaded_content">ڈاؤن لوڈ کیتا گیا مواد سنبھالو</string>
+    <string name="manage_downloads_scanning">ڈاؤن لوڈ کیتا مواد سکین کیتا جا رہیا اے…</string>
+    <string name="manage_downloads_empty_title">کوئی ڈاؤن لوڈ کیتا مواد نہیں</string>
+    <string name="manage_downloads_hero_label">ایس ڈیوائس اُتے ڈاؤن لوڈ کیتا گیا</string>
+    <string name="manage_downloads_clean_read">پڑھے ہوئے باب صاف کرو</string>
+    <string name="manage_downloads_delete_all">سبھ مٹاؤ</string>
+    <string name="manage_downloads_search_hint">ڈاؤن لوڈز لبھو</string>
+    <string name="manage_downloads_sort_oldest">سبھ توں پرانے پہلے</string>
+    <string name="manage_downloads_sort_largest">سبھ توں وڈے</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">چُنو</string>
+    <string name="manage_downloads_select_all">سبھ چُنو</string>
+    <string name="manage_downloads_deselect_all">سبھ دی چوݨ ہٹاؤ</string>
+    <string name="manage_downloads_select_item">%1$s چُنو</string>
+    <string name="manage_downloads_delete_item">%1$s مٹاؤ</string>
+    <string name="manage_downloads_no_match_title">کوئی ملدا جُلدا ڈاؤن لوڈ نہیں</string>
+    <string name="manage_downloads_show_everything">سارے ڈاؤن لوڈ وکھاؤ</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d پڑھے</string>
+    <string name="manage_downloads_manage_chapters">باب سنبھالو</string>
+    <string name="manage_downloads_to_free">%1$s خالی ہووے گی</string>
+    <string name="manage_downloads_clear_selection">چوݨ صاف کرو</string>
+    <string name="manage_downloads_delete_manga_title">مانگا مٹائیے؟</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” نوں ایس ڈیوائس توں ہٹا دتا جاوے گا، جس نال %2$s تھاں خالی ہووے گی۔ ایہہ واپس نہیں ہو سکدا۔</string>
+    <string name="manage_downloads_delete_all_manga_title">سارے ڈاؤن لوڈ کیتے مانگا مٹائیے؟</string>
+    <string name="manage_downloads_select_read">پڑھے ہوئے چُنو</string>
+    <string name="manage_downloads_oldest_half">سبھ توں پرانا ادھ</string>
+    <string name="manage_downloads_selected_of">%2$d وچوں %1$d چُنے گئے</string>
+    <string name="manage_downloads_no_chapters">ایس ڈاؤن لوڈ وچ کوئی وکھرے باب نہیں لبھے۔</string>
+    <string name="manage_downloads_delete_entire_manga">پورا مانگا مٹاؤ</string>
+    <string name="manage_downloads_pick_chapters">مٹاون لئی باب چُنو</string>
+    <string name="manage_downloads_deleting">مٹایا جا رہیا اے…</string>
+    <string name="manage_downloads_delete_failed">چُنے گئے ڈاؤن لوڈ مٹائے نہیں جا سکے</string>
+    <string name="manage_downloads_deleted_item">“%1$s” مٹایا گیا · %2$s خالی ہوئی</string>
+    <string name="manage_downloads_delete_item_failed">“%1$s” مٹایا نہیں جا سکیا</string>
+    <string name="manage_downloads_nothing_to_clean">صاف کرن لئی کوئی پڑھیا ہویا مواد نہیں</string>
+    <string name="manage_downloads_clean_failed">پڑھے ہوئے باب صاف نہیں کیتے جا سکے</string>
+    <string name="manage_downloads_delete_chapters_failed">چُنے گئے باب مٹائے نہیں جا سکے</string>
+</resources>

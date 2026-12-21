@@ -4,6 +4,13 @@
 	<!-- Base application theme. -->
 	<style name="Base.Theme.Kotatsu" parent="Theme.Material3.DayNight.NoActionBar">
 
+		<!-- Details screen look -->
+		<item name="detailsTitleTextAppearance">?attr/textAppearanceTitleLarge</item>
+		<item name="detailsMetadataLabelTextAppearance">?attr/textAppearanceTitleSmall</item>
+		<item name="detailsFavoriteChipStyle">@style/Widget.Kotatsu.Chip.Dropdown</item>
+		<item name="detailsTagChipStyle">@style/Widget.Kotatsu.Chip</item>
+		<item name="detailsChapterGridItemStyle">@style/Widget.Kotatsu.Details.ChapterGridCard</item>
+
 		<!-- Theme Colors -->
 		<item name="colorPrimary">@color/kotatsu_primary</item>
 		<item name="colorPrimaryContainer">@color/kotatsu_primaryContainer</item>
@@ -113,6 +120,12 @@
 
 	<!-- Expressive Monet theme - Full Material 3 Expressive with bold components -->
 	<style name="ThemeOverlay.Kotatsu.Expressive" parent="ThemeOverlay.Material3Expressive.DynamicColors.DayNight">
+
+		<item name="detailsTitleTextAppearance">@style/TextAppearance.Kotatsu.Details.Title.Expressive</item>
+		<item name="detailsMetadataLabelTextAppearance">@style/TextAppearance.Kotatsu.Details.MetadataLabel.Expressive</item>
+		<item name="detailsFavoriteChipStyle">@style/Widget.Kotatsu.Details.FavoriteChip.Expressive</item>
+		<item name="detailsTagChipStyle">@style/Widget.Kotatsu.Details.TagChip.Expressive</item>
+		<item name="detailsChapterGridItemStyle">@style/Widget.Kotatsu.Details.ChapterGridCard.Expressive</item>
 
 		<!-- Expressive vibrant colors -->
 		<item name="elevationOverlayColor">?attr/colorPrimary</item>

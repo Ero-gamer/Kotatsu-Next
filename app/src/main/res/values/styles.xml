@@ -532,4 +532,55 @@
         <item name="android:fontFamily">@font/ubuntu_regular</item>
         <item name="fontFamily">@font/ubuntu_regular</item>
     </style>
+
+	<style name="ShapeAppearance.Kotatsu.DetailsChip.Expressive" parent="">
+		<item name="cornerFamily">rounded</item>
+		<item name="cornerSize">20dp</item>
+	</style>
+	<style name="TextAppearance.Kotatsu.Details.Title.Expressive" parent="TextAppearance.Material3.TitleLarge">
+		<item name="fontFamily">@font/google_sans_bold</item>
+		<item name="android:fontFamily">@font/google_sans_bold</item>
+		<item name="android:textStyle">bold</item>
+	</style>
+	<style name="TextAppearance.Kotatsu.Details.MetadataLabel.Expressive" parent="TextAppearance.Material3.TitleSmall">
+		<item name="fontFamily">@font/google_sans_bold</item>
+		<item name="android:fontFamily">@font/google_sans_bold</item>
+		<item name="android:textStyle">bold</item>
+	</style>
+	<style name="TextAppearance.Kotatsu.Details.Chip.Expressive" parent="TextAppearance.Material3.LabelLarge">
+		<item name="fontFamily">@font/google_sans_bold</item>
+		<item name="android:fontFamily">@font/google_sans_bold</item>
+		<item name="android:textStyle">bold</item>
+	</style>
+	<style name="Widget.Kotatsu.Details.FavoriteChip.Expressive" parent="Widget.Kotatsu.Chip.Dropdown">
+		<item name="android:textAppearance">@style/TextAppearance.Kotatsu.Details.Chip.Expressive</item>
+		<item name="android:textColor">?attr/colorOnPrimaryContainer</item>
+		<item name="chipBackgroundColor">?attr/colorPrimaryContainer</item>
+		<item name="chipIconTint">?attr/colorOnPrimaryContainer</item>
+		<item name="closeIconTint">?attr/colorOnPrimaryContainer</item>
+		<item name="chipStrokeWidth">0dp</item>
+		<item name="chipMinHeight">40dp</item>
+		<item name="shapeAppearance">@style/ShapeAppearance.Kotatsu.DetailsChip.Expressive</item>
+	</style>
+	<style name="Widget.Kotatsu.Details.TagChip.Expressive" parent="Widget.Kotatsu.Chip">
+		<item name="android:textAppearance">@style/TextAppearance.Kotatsu.Details.Chip.Expressive</item>
+		<item name="android:textColor">?attr/colorOnSecondaryContainer</item>
+		<item name="chipBackgroundColor">?attr/colorSecondaryContainer</item>
+		<item name="chipStrokeWidth">0dp</item>
+		<item name="chipMinHeight">40dp</item>
+		<item name="shapeAppearance">@style/ShapeAppearance.Kotatsu.DetailsChip.Expressive</item>
+	</style>
+	<style name="ShapeAppearance.Kotatsu.Details.ChapterCard" parent="">
+		<item name="cornerFamily">rounded</item>
+		<item name="cornerSize">20dp</item>
+	</style>
+	<style name="Widget.Kotatsu.Details.ChapterGridCard.Expressive" parent="Widget.Material3.CardView.Filled">
+		<item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
+		<item name="cardElevation">0dp</item>
+		<item name="rippleColor">?attr/colorPrimary</item>
+		<item name="strokeWidth">0dp</item>
+		<item name="shapeAppearance">@style/ShapeAppearance.Kotatsu.Details.ChapterCard</item>
+	</style>
+
+	<style name="Widget.Kotatsu.Details.ChapterGridCard" parent="Widget.Material3.CardView.Outlined" />
 </resources>

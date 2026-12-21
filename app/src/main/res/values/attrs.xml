@@ -247,4 +247,11 @@
 	<!-- Theme overlay applied for the "cover title" card style (Expressive look). -->
 	<attr name="mangaCardStyleOverlay" format="reference" />
 
+
+	<!-- Details screen look; the Expressive overlay swaps in bolder type, rounder chips and filled cards -->
+	<attr name="detailsTitleTextAppearance" format="reference" />
+	<attr name="detailsMetadataLabelTextAppearance" format="reference" />
+	<attr name="detailsFavoriteChipStyle" format="reference" />
+	<attr name="detailsTagChipStyle" format="reference" />
+	<attr name="detailsChapterGridItemStyle" format="reference" />
 </resources>

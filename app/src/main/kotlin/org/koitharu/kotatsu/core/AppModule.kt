@@ -57,7 +57,6 @@ import org.koitharu.kotatsu.core.ui.util.ForegroundActivityHolder
 import org.koitharu.kotatsu.core.util.AcraScreenLogger
 import org.koitharu.kotatsu.core.util.FileSize
 import org.koitharu.kotatsu.core.util.ext.connectivityManager
-import org.koitharu.kotatsu.core.util.ext.isLowRamDevice
 import org.koitharu.kotatsu.core.util.ext.isMemoryConstrained
 import org.koitharu.kotatsu.details.ui.pager.pages.MangaPageFetcher
 import org.koitharu.kotatsu.details.ui.pager.pages.MangaPageKeyer
@@ -149,7 +148,7 @@ interface AppModule {
                 .interceptorCoroutineContext(Dispatchers.Default)
                 .diskCache(diskCacheFactory)
                 .logger(CoilAppLogger(if (BuildConfig.DEBUG) DebugLogger() else null))
-                .allowRgb565(context.isLowRamDevice())
+                .allowRgb565(context.isMemoryConstrained())
                 .apply {
                     // Coil's default budget (25% of the heap) competes with the reader's tile bitmaps; use
                     // its low-RAM budget (15%) on small devices. Coil trims it itself on onTrimMemory.

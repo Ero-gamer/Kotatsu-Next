@@ -30,12 +30,16 @@ import org.koitharu.kotatsu.core.util.ext.toListSorted
 import org.koitharu.kotatsu.local.data.MangaIndex
 import org.koitharu.kotatsu.local.data.OptimizedState
 import org.koitharu.kotatsu.local.data.hasZipExtension
+import org.koitharu.kotatsu.local.data.input.epub.EpubPackage
+import org.koitharu.kotatsu.local.data.input.epub.ZipFileEntries
+import org.koitharu.kotatsu.local.data.isEpubFile
 import org.koitharu.kotatsu.local.data.isZipArchive
 import org.koitharu.kotatsu.local.data.output.LocalMangaOutput.Companion.ENTRY_NAME_INDEX
 import org.koitharu.kotatsu.local.domain.model.LocalManga
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.model.MangaPage
+import org.koitharu.kotatsu.parsers.model.MangaTag
 import org.koitharu.kotatsu.parsers.util.longHashCode
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.parsers.util.toTitleCase
@@ -58,6 +62,9 @@ class LocalMangaParser(private val uri: Uri) {
     private val rootFile: File = File(uri.schemeSpecificPart)
 
     suspend fun getManga(withDetails: Boolean): LocalManga = runInterruptible(Dispatchers.IO) {
+        if (rootFile.isEpubFile) {
+            return@runInterruptible getEpubManga(withDetails)
+        }
         (uri.resolveFsAndPath()).use { (fileSystem, rootPath) ->
             val index = MangaIndex.read(fileSystem, rootPath / ENTRY_NAME_INDEX)
             if (index != null) OptimizedState.put(rootFile, index.isOptimized())
@@ -145,6 +152,9 @@ class LocalMangaParser(private val uri: Uri) {
     }
 
     suspend fun getMangaInfo(): Manga? = runInterruptible(Dispatchers.IO) {
+        if (rootFile.isEpubFile) {
+            return@runInterruptible null // a book is never a saved copy of an online title
+        }
         uri.resolveFsAndPath().use { (fileSystem, rootPath) ->
             val index = MangaIndex.read(fileSystem, rootPath / ENTRY_NAME_INDEX)
             index?.getMangaInfo()
@@ -152,6 +162,9 @@ class LocalMangaParser(private val uri: Uri) {
     }
 
     suspend fun getPages(chapter: MangaChapter): List<MangaPage> = runInterruptible(Dispatchers.IO) {
+        if (rootFile.isEpubFile) {
+            return@runInterruptible getEpubPages()
+        }
         val chapterUri = chapter.url.toUri().resolve()
         chapterUri.resolveFsAndPath().use { (fileSystem, rootPath) ->
             val index = MangaIndex.read(fileSystem, rootPath / ENTRY_NAME_INDEX)
@@ -174,6 +187,71 @@ class LocalMangaParser(private val uri: Uri) {
                 }
         }
     }
+
+    /**
+     * An EPUB comic is one manga with one chapter, whose pages are the pictures of the book in its reading order. A
+     * book that cannot be read at all still lists, under its file name, with a chapter that has no pages.
+     */
+    private fun getEpubManga(withDetails: Boolean): LocalManga {
+        val book = runCatching { ZipFileEntries(rootFile).use { EpubPackage.parse(it) } }.getOrNull()
+        val fileUrl = rootFile.toUri().toString()
+        val title = book?.title ?: rootFile.name.fileNameToTitle()
+        val manga = Manga(
+            id = rootFile.absolutePath.longHashCode(),
+            title = title,
+            url = fileUrl,
+            publicUrl = fileUrl,
+            source = LocalMangaSource,
+            coverUrl = book?.coverPath?.let { epubEntryUri(it) },
+            chapters = if (withDetails) {
+                listOf(
+                    MangaChapter(
+                        id = (rootFile.absolutePath + "!epub").longHashCode(),
+                        title = title,
+                        number = 1f,
+                        volume = 0,
+                        source = LocalMangaSource,
+                        uploadDate = 0L,
+                        url = fileUrl,
+                        scanlator = null,
+                        branch = null,
+                    ),
+                )
+            } else {
+                null
+            },
+            altTitles = emptySet(),
+            rating = -1f,
+            contentRating = null,
+            tags = book?.tags.orEmpty().mapTo(LinkedHashSet()) {
+                MangaTag(title = it, key = it, source = LocalMangaSource)
+            },
+            state = null,
+            authors = book?.authors.orEmpty().toSet(),
+            largeCoverUrl = null,
+            description = book?.description,
+        )
+        return LocalManga(manga, rootFile)
+    }
+
+    private fun getEpubPages(): List<MangaPage> {
+        val book = runCatching { ZipFileEntries(rootFile).use { EpubPackage.parse(it) } }.getOrNull()
+        return book?.pageImages.orEmpty().map { path ->
+            val pageUrl = epubEntryUri(path)
+            MangaPage(
+                id = pageUrl.longHashCode(),
+                url = pageUrl,
+                preview = null,
+                source = LocalMangaSource,
+            )
+        }
+    }
+
+    private fun epubEntryUri(entryPath: String): String = rootFile.toUri().buildUpon()
+        .scheme(URI_SCHEME_ZIP)
+        .fragment(entryPath)
+        .build()
+        .toString()
 
     private fun Uri.child(path: Path, resolve: Boolean): Uri {
         val file = fileFromPath()
@@ -251,7 +329,9 @@ class LocalMangaParser(private val uri: Uri) {
         private val REGEX_PARENT_PATH_PREFIX = Regex("^(/\\.\\.)+")
 
         @Blocking
-        fun getOrNull(file: File): LocalMangaParser? = if ((file.isDirectory || file.isZipArchive) && file.canRead()) {
+        fun getOrNull(file: File): LocalMangaParser? = if (
+            (file.isDirectory || file.isZipArchive || file.isEpubFile) && file.canRead()
+        ) {
             LocalMangaParser(file)
         } else {
             null

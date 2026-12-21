@@ -288,6 +288,7 @@
 				<data android:host="anilist-auth" />
 				<data android:host="mal-auth" />
 				<data android:host="kitsu-auth" />
+				<data android:host="mangabaka-auth" />
 			</intent-filter>
 
 		</activity>
@@ -306,8 +307,26 @@
 			</intent-filter>
 		</activity>
 		<activity
+			android:name="org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillActivity"
+			android:exported="false"
+			android:label="@string/tracker_backfill" />
+		<activity
+			android:name="org.koitharu.kotatsu.opds.ui.OpdsCataloguesActivity"
+			android:label="@string/opds_catalogues" />
+		<activity
+			android:name="org.koitharu.kotatsu.opds.ui.OpdsBrowseActivity"
+			android:label="@string/opds_catalogues" />
+		<activity
+			android:name="org.koitharu.kotatsu.scrobbling.common.ui.importer.TrackerImportActivity"
+			android:exported="false"
+			android:label="@string/tracker_import" />
+		<activity
 			android:name="org.koitharu.kotatsu.stats.ui.StatsActivity"
 			android:label="@string/reading_stats" />
+		<activity
+			android:name="org.koitharu.kotatsu.settings.userdata.storage.ManageDownloadsActivity"
+			android:exported="false"
+			android:label="@string/manage_downloaded_content" />
 		<activity
 			android:name="org.koitharu.kotatsu.alternatives.ui.AlternativesActivity"
 			android:label="@string/alternatives" />

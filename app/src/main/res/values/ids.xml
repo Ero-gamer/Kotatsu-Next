@@ -21,5 +21,6 @@
 	<item name="nav_updated" type="id" />
 	<item name="nav_suggestions" type="id" />
 	<item name="nav_bookmarks" type="id" />
+	<item name="nav_stats" type="id" />
 	<item name="log_bubble" type="id" />
 </resources>
