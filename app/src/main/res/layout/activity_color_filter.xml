@@ -795,6 +795,27 @@
 				app:layout_constraintEnd_toEndOf="parent"
 				app:layout_constraintTop_toTopOf="@id/switch_line_darken" />
 
+			<com.google.android.material.materialswitch.MaterialSwitch
+				android:id="@+id/switch_line_thin"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:minHeight="48dp"
+				android:layout_marginTop="4dp"
+				android:text="@string/line_thinning"
+				android:textAppearance="?textAppearanceTitleMedium"
+				app:layout_constraintEnd_toStartOf="@id/info_line_thin"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toBottomOf="@id/switch_line_darken" />
+
+			<ImageButton
+				android:id="@+id/info_line_thin"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:background="?selectableItemBackgroundBorderless"
+				android:src="@drawable/ic_info_outline"
+				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintTop_toTopOf="@id/switch_line_thin" />
+
 			<TextView
 				android:id="@+id/header_overlay"
 				android:layout_width="0dp"
@@ -805,7 +826,7 @@
 				android:textColor="?colorPrimary"
 				app:layout_constraintEnd_toEndOf="parent"
 				app:layout_constraintStart_toStartOf="parent"
-				app:layout_constraintTop_toBottomOf="@id/switch_line_darken" />
+				app:layout_constraintTop_toBottomOf="@id/switch_line_thin" />
 
 			<TextView
 				android:id="@+id/subtitle_overlay"
@@ -1031,6 +1052,16 @@
 				app:layout_constraintTop_toTopOf="@id/button_overlay_alpha_minus" />
 
 			<Button
+				android:id="@+id/button_overlay_mode"
+				style="?materialButtonOutlinedStyle"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/margin_small"
+				android:text="@string/overlay_blend_mode_title"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toBottomOf="@id/button_overlay_alpha_minus" />
+
+			<Button
 				android:id="@+id/button_reset"
 				style="?materialButtonOutlinedStyle"
 				android:layout_width="wrap_content"
@@ -1038,7 +1069,7 @@
 				android:layout_marginTop="16dp"
 				android:text="@string/reset"
 				app:layout_constraintEnd_toEndOf="parent"
-				app:layout_constraintTop_toBottomOf="@id/button_overlay_alpha_minus" />
+				app:layout_constraintTop_toBottomOf="@id/button_overlay_mode" />
 
 		</androidx.constraintlayout.widget.ConstraintLayout>
 

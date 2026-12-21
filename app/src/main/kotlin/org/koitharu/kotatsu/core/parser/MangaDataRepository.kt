@@ -79,6 +79,7 @@ class MangaDataRepository @Inject constructor(
                     cfCatmullRom = 0f, // legacy column (early resampler filters), never read
                     cfBSpline = 0f, // legacy column (early resampler filters), never read
                     cfLineDarken = colorFilter?.isLineDarkenEnabled == true,
+                    cfLineThin = colorFilter?.isLineThinEnabled == true,
                     cfAutoContrast = colorFilter?.isAutoContrast == true,
                     cfAutoBrightness = colorFilter?.isAutoBrightness == true,
                     cfAutoSaturation = colorFilter?.isAutoSaturation == true,
@@ -86,6 +87,7 @@ class MangaDataRepository @Inject constructor(
                     cfOverlayG = colorFilter?.overlayGreen ?: 0f,
                     cfOverlayB = colorFilter?.overlayBlue ?: 0f,
                     cfOverlayA = colorFilter?.overlayAlpha ?: 0f,
+                    cfOverlayMode = colorFilter?.overlayMode ?: 0,
                     cfInvert = colorFilter?.isInverted == true,
                     cfGrayscale = colorFilter?.isGrayscale == true,
                     cfBookEffect = colorFilter?.isBookBackground == true,
@@ -297,9 +299,9 @@ class MangaDataRepository @Inject constructor(
     private fun MangaPrefsEntity.getColorFilterOrNull(): ReaderColorFilter? = if (cfBrightness != 0f || cfContrast != 0f ||
         cfSaturation != 0f || cfVibrance != 0f || cfDenoise != 0f || cfDither != 0f || cfGrain != 0f ||
         cfRcas != 0f || cfAdaptiveSharpen != 0f || cfDeband != 0f || cfBinarize != 0f ||
-        cfLineDarken || cfInvert || cfGrayscale || cfBookEffect || cfAutoContrast ||
+        cfLineDarken || cfLineThin || cfInvert || cfGrayscale || cfBookEffect || cfAutoContrast ||
         cfAutoBrightness || cfAutoSaturation || cfOverlayR != 0f || cfOverlayG != 0f || cfOverlayB != 0f ||
-        cfOverlayA != 0f
+        cfOverlayA != 0f || cfOverlayMode != 0
     ) {
         ReaderColorFilter(
             brightness = cfBrightness,
@@ -317,6 +319,7 @@ class MangaDataRepository @Inject constructor(
             isGrayscale = cfGrayscale,
             isBookBackground = cfBookEffect,
             isLineDarkenEnabled = cfLineDarken,
+            isLineThinEnabled = cfLineThin,
             isAutoContrast = cfAutoContrast,
             isAutoBrightness = cfAutoBrightness,
             isAutoSaturation = cfAutoSaturation,
@@ -324,6 +327,7 @@ class MangaDataRepository @Inject constructor(
             overlayGreen = cfOverlayG,
             overlayBlue = cfOverlayB,
             overlayAlpha = cfOverlayA,
+            overlayMode = cfOverlayMode,
         )
     } else {
         null
@@ -361,6 +365,7 @@ class MangaDataRepository @Inject constructor(
         cfCatmullRom = 0f,
         cfBSpline = 0f,
         cfLineDarken = ReaderColorFilter.EMPTY.isLineDarkenEnabled,
+        cfLineThin = ReaderColorFilter.EMPTY.isLineThinEnabled,
         cfAutoContrast = ReaderColorFilter.EMPTY.isAutoContrast,
         cfAutoBrightness = ReaderColorFilter.EMPTY.isAutoBrightness,
         cfAutoSaturation = ReaderColorFilter.EMPTY.isAutoSaturation,
@@ -368,6 +373,7 @@ class MangaDataRepository @Inject constructor(
         cfOverlayG = ReaderColorFilter.EMPTY.overlayGreen,
         cfOverlayB = ReaderColorFilter.EMPTY.overlayBlue,
         cfOverlayA = ReaderColorFilter.EMPTY.overlayAlpha,
+        cfOverlayMode = ReaderColorFilter.EMPTY.overlayMode,
         cfDisabled = false,
         cfInvert = ReaderColorFilter.EMPTY.isInverted,
         cfGrayscale = ReaderColorFilter.EMPTY.isGrayscale,

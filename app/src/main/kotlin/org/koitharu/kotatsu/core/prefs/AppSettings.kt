@@ -796,6 +796,7 @@ constructor(
                         KEY_CF_LINE_DARKEN,
                         ReaderColorFilter.EMPTY.isLineDarkenEnabled,
                     ),
+                    isLineThinEnabled = prefs.getBoolean(KEY_CF_LINE_THIN, ReaderColorFilter.EMPTY.isLineThinEnabled),
                     isAutoContrast = prefs.getBoolean(KEY_CF_AUTO_CONTRAST, ReaderColorFilter.EMPTY.isAutoContrast),
                     isAutoBrightness = prefs.getBoolean(KEY_CF_AUTO_BRIGHTNESS, ReaderColorFilter.EMPTY.isAutoBrightness),
                     isAutoSaturation = prefs.getBoolean(KEY_CF_AUTO_SATURATION, ReaderColorFilter.EMPTY.isAutoSaturation),
@@ -803,6 +804,7 @@ constructor(
                     overlayGreen = getFloatCompat(KEY_CF_OVERLAY_G, ReaderColorFilter.EMPTY.overlayGreen),
                     overlayBlue = getFloatCompat(KEY_CF_OVERLAY_B, ReaderColorFilter.EMPTY.overlayBlue),
                     overlayAlpha = getFloatCompat(KEY_CF_OVERLAY_A, ReaderColorFilter.EMPTY.overlayAlpha),
+                    overlayMode = prefs.getInt(KEY_CF_OVERLAY_MODE, 0).coerceIn(0, 5),
                 ).takeUnless { it.isEmpty }
             }.getOrNull()
         set(value) {
@@ -827,6 +829,7 @@ constructor(
                     putBoolean(KEY_CF_GRAYSCALE, value.isGrayscale)
                     putBoolean(KEY_CF_BOOK, value.isBookBackground)
                     putBoolean(KEY_CF_LINE_DARKEN, value.isLineDarkenEnabled)
+                    putBoolean(KEY_CF_LINE_THIN, value.isLineThinEnabled)
                     putBoolean(KEY_CF_AUTO_CONTRAST, value.isAutoContrast)
                     putBoolean(KEY_CF_AUTO_BRIGHTNESS, value.isAutoBrightness)
                     putBoolean(KEY_CF_AUTO_SATURATION, value.isAutoSaturation)
@@ -834,6 +837,7 @@ constructor(
                     putFloat(KEY_CF_OVERLAY_G, value.overlayGreen)
                     putFloat(KEY_CF_OVERLAY_B, value.overlayBlue)
                     putFloat(KEY_CF_OVERLAY_A, value.overlayAlpha)
+                    putInt(KEY_CF_OVERLAY_MODE, value.overlayMode.coerceIn(0, 5))
                 } else {
                     remove(KEY_CF_BRIGHTNESS)
                     remove(KEY_CF_CONTRAST)
@@ -849,6 +853,7 @@ constructor(
                     remove(KEY_CF_ADAPTIVE_SHARPEN)
                     remove(KEY_CF_DEBAND)
                     remove(KEY_CF_BINARIZE)
+                    remove(KEY_CF_OVERLAY_MODE)
                     // Keys of the removed decode-time resamplers (early builds only): clean up.
                     remove("cf_catmull_rom")
                     remove("cf_bspline")
@@ -856,6 +861,7 @@ constructor(
                     remove(KEY_CF_GRAYSCALE)
                     remove(KEY_CF_BOOK)
                     remove(KEY_CF_LINE_DARKEN)
+                    remove(KEY_CF_LINE_THIN)
                     remove(KEY_CF_AUTO_CONTRAST)
                     remove(KEY_CF_AUTO_BRIGHTNESS)
                     remove(KEY_CF_AUTO_SATURATION)
@@ -1476,6 +1482,7 @@ constructor(
         const val KEY_CF_DEBAND = "cf_deband"
         const val KEY_CF_BINARIZE = "cf_binarize"
         const val KEY_CF_LINE_DARKEN = "cf_line_darken"
+        const val KEY_CF_LINE_THIN = "cf_line_thin"
         const val KEY_CF_AUTO_CONTRAST = "cf_auto_contrast"
         const val KEY_CF_AUTO_BRIGHTNESS = "cf_auto_brightness"
         const val KEY_CF_AUTO_SATURATION = "cf_auto_saturation"
@@ -1483,6 +1490,7 @@ constructor(
         const val KEY_CF_OVERLAY_G = "cf_overlay_g"
         const val KEY_CF_OVERLAY_B = "cf_overlay_b"
         const val KEY_CF_OVERLAY_A = "cf_overlay_a"
+        const val KEY_CF_OVERLAY_MODE = "cf_overlay_mode"
         const val KEY_PAGES_TAB = "pages_tab"
         const val KEY_PAGE_FORMAT_BADGE = "page_format_badge"
         const val KEY_PAGE_ANIMATED_BADGE = "page_animated_badge"

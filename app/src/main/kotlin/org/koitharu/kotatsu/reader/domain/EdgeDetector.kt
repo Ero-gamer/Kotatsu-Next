@@ -13,7 +13,7 @@ import androidx.core.graphics.green
 import androidx.core.graphics.red
 import com.davemorrissey.labs.subscaleview.ImageSource
 import com.davemorrissey.labs.subscaleview.decoder.BitmapQuality
-import com.davemorrissey.labs.subscaleview.decoder.SkiaImageRegionDecoder
+import com.davemorrissey.labs.subscaleview.decoder.LiJpegTurboRegionDecoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -25,6 +25,8 @@ import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.core.image.ImageFormatProbe
 import org.koitharu.kotatsu.core.image.ImageInfo
 import org.koitharu.kotatsu.core.image.ImageInspector
+import org.koitharu.kotatsu.core.image.codecs.AvifAwareRegionDecoder
+import org.koitharu.kotatsu.core.image.codecs.NativeAwareRegionDecoder
 import org.koitharu.kotatsu.core.util.SynchronizedSieveCache
 import org.koitharu.kotatsu.core.util.ext.isFileUri
 import org.koitharu.kotatsu.core.util.ext.isZipUri
@@ -54,10 +56,13 @@ class EdgeDetector(
             }
             withContext(Dispatchers.IO) {
                 // One decode of the whole page: a pool would only start extra threads and native decoders.
-                val decoder = SkiaImageRegionDecoder(
-                    // RGB_565 has no alpha: transparent pixels would turn black and read as content.
-                    if (mayHaveAlpha(imageSource)) BitmapQuality.STANDARD else BitmapQuality.MEMORY_SAVING,
-                )
+                // Same decoder chain as the reader, so JPEG XL / AVIF pages (which plain Skia cannot open) are
+                // measured too instead of silently never cropping.
+                // RGB_565 has no alpha: transparent pixels would turn black and read as content.
+                val quality = if (mayHaveAlpha(imageSource)) BitmapQuality.STANDARD else BitmapQuality.MEMORY_SAVING
+                val decoder = NativeAwareRegionDecoder.Factory(
+                    AvifAwareRegionDecoder.Factory(LiJpegTurboRegionDecoder.Factory(quality)),
+                ).make()
                 try {
                     val size = runInterruptible {
                         decoder.init(context, imageSource)

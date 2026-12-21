@@ -57,6 +57,7 @@ enum class FilterId {
     BINARIZE,
     DENOISE,
     LINE_DARKEN,
+    LINE_THIN,
 }
 
 object FilterInfoRegistry {
@@ -241,6 +242,16 @@ object FilterInfoRegistry {
                 caveatsRes = R.string.filter_info_line_darken_caveats,
                 rating = 5,
                 stats = listOf(R.string.stat_detail_preservation to 6, R.string.stat_edge_safety to 5),
+            ),
+            FilterInfo(
+                id = FilterId.LINE_THIN,
+                category = FilterCategory.CLEANUP,
+                nameRes = R.string.line_thinning,
+                descriptionRes = R.string.filter_info_line_thin_desc,
+                bestForRes = R.string.filter_info_line_thin_best_for,
+                caveatsRes = R.string.filter_info_line_thin_caveats,
+                rating = 6,
+                stats = listOf(R.string.stat_detail_preservation to 6, R.string.stat_edge_safety to 6),
             ),
         )
 
