@@ -72,10 +72,6 @@
 		<activity
 			android:name="org.koitharu.kotatsu.main.ui.MainActivity"
 			android:exported="true">
-			<intent-filter>
-				<action android:name="android.intent.action.MAIN" />
-				<category android:name="android.intent.category.LAUNCHER" />
-			</intent-filter>
 			<meta-data
 				android:name="android.app.default_searchable"
 				android:value="org.koitharu.kotatsu.search.ui.multi.MultiSearchActivity" />
@@ -342,6 +338,9 @@
 		<activity
 			android:name="org.koitharu.kotatsu.settings.about.LicensesActivity"
 			android:label="@string/open_source_licenses" />
+		<activity
+			android:name="org.koitharu.kotatsu.settings.appicon.AppIconActivity"
+			android:label="@string/app_icon" />
 		<activity
 			android:name="org.koitharu.kotatsu.settings.log.LogViewerActivity"
 			android:label="@string/log_viewer" />
@@ -1716,6 +1715,944 @@
 
 			</intent-filter>
 
+		</activity-alias>
+
+		<!-- Launcher entries: one alias per icon design and variant; the one enabled alias is the app icon. -->
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I01Auto"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i01_auto"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i01_auto"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I01Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i01_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i01_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I01White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i01_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i01_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I01Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i01_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i01_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I01Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i01_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i01_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I01Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i01_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i01_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I02Auto"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i02_auto"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i02_auto"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I02Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i02_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i02_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I02White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i02_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i02_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I02Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i02_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i02_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I02Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i02_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i02_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I02Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i02_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i02_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I03Auto"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i03_auto"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i03_auto"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I03Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i03_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i03_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I03White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i03_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i03_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I03Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i03_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i03_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I03Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i03_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i03_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I03Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i03_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i03_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I04Auto"
+			android:enabled="true"
+			android:exported="true"
+			android:icon="@mipmap/ic_launcher"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_launcher_round"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I04Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i04_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i04_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I04White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i04_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i04_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I04Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i04_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i04_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I04Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i04_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i04_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I04Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i04_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i04_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I05Auto"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i05_auto"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i05_auto"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I05Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i05_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i05_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I05White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i05_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i05_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I05Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i05_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i05_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I05Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i05_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i05_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I05Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i05_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i05_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I06Auto"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i06_auto"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i06_auto"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I06Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i06_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i06_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I06White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i06_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i06_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I06Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i06_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i06_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I06Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i06_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i06_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I06Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i06_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i06_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I07Auto"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i07_auto"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i07_auto"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I07Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i07_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i07_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I07White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i07_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i07_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I07Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i07_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i07_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I07Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i07_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i07_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I07Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i07_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i07_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I08Auto"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i08_auto"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i08_auto"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I08Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i08_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i08_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I08White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i08_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i08_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I08Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i08_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i08_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I08Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i08_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i08_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I08Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i08_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i08_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I09Auto"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i09_auto"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i09_auto"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I09Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i09_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i09_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I09White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i09_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i09_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I09Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i09_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i09_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I09Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i09_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i09_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I09Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i09_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i09_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I10Auto"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i10_auto"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i10_auto"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I10Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i10_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i10_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I10White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i10_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i10_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I10Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i10_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i10_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I10Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i10_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i10_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I10Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i10_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i10_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I11Auto"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i11_auto"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i11_auto"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I11Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i11_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i11_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I11White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i11_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i11_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I11Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i11_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i11_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I11Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i11_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i11_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I11Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i11_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i11_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I12Auto"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i12_auto"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i12_auto"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I12Black"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i12_black"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i12_black"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I12White"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i12_white"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i12_white"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I12Clear"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i12_clear"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i12_clear"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I12Mono"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i12_mono"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i12_mono"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+		<activity-alias
+			android:name="org.koitharu.kotatsu.icon.I12Color"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_i12_color"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_i12_color"
+			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
 		</activity-alias>
 
 	</application>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:aapt="http://schemas.android.com/aapt"
+	android:width="108dp"
+	android:height="108dp"
+	android:viewportWidth="108"
+	android:viewportHeight="108">
+	<group android:translateX="6.804" android:translateY="5.145" android:scaleX="0.18436" android:scaleY="0.18436" android:pivotX="0" android:pivotY="0">
+		<path
+			android:pathData="M136 100 L376 100 L376 360 L306 430 L136 430 Z"
+			android:fillColor="#ffe8ecf3"
+			android:strokeColor="#ffe8ecf3"
+			android:strokeWidth="28"
+			android:strokeLineJoin="round" />
+		<group android:translateX="108.6" android:translateY="106.3" android:scaleX="0.56" android:scaleY="0.56" android:pivotX="0" android:pivotY="0">
+			<path
+				android:pathData="M120 300 C120 240 124 190 132 128 L214 196 C240 190 272 190 298 196 L380 128 C388 190 392 240 392 300 C392 392 330 428 256 428 C182 428 120 392 120 300 Z">
+				<aapt:attr name="android:fillColor">
+					<gradient android:type="linear" android:startX="0" android:startY="128" android:endX="0" android:endY="428">
+						<item android:offset="0" android:color="#ff52ee82" />
+						<item android:offset="1" android:color="#ff0c9440" />
+					</gradient>
+				</aapt:attr>
+			</path>
+			<path
+				android:pathData="M188 312 A24 29 0 1 0 236 312 A24 29 0 1 0 188 312 Z"
+				android:fillColor="#ff0d2a18" />
+			<path
+				android:pathData="M276 312 A24 29 0 1 0 324 312 A24 29 0 1 0 276 312 Z"
+				android:fillColor="#ff0d2a18" />
+			<path
+				android:pathData="M212 301 A8 8 0 1 0 228 301 A8 8 0 1 0 212 301 Z"
+				android:fillColor="#e6ffffff" />
+			<path
+				android:pathData="M300 301 A8 8 0 1 0 316 301 A8 8 0 1 0 300 301 Z"
+				android:fillColor="#e6ffffff" />
+			<path
+				android:pathData="M243 352 L269 352 L256 369 Z"
+				android:fillColor="#ff0d2a18" />
+		</group>
+		<path
+			android:pathData="M376 360 L306 430 L306 360 Z"
+			android:strokeColor="#80ffffff"
+			android:strokeWidth="3"
+			android:strokeLineJoin="round">
+			<aapt:attr name="android:fillColor">
+				<gradient android:type="linear" android:startX="306" android:startY="360" android:endX="376" android:endY="430">
+					<item android:offset="0" android:color="#ff2f6bff" />
+					<item android:offset="0.5" android:color="#ff19d36b" />
+					<item android:offset="1" android:color="#ffff8a1f" />
+				</gradient>
+			</aapt:attr>
+		</path>
+	</group>
+</vector>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<color name="ic_bg_auto">#000000</color>
+	<drawable name="ic_i01_fg_auto">@drawable/ic_i01_fg_dark</drawable>
+	<drawable name="ic_i02_fg_auto">@drawable/ic_i02_fg_dark</drawable>
+	<drawable name="ic_i03_fg_auto">@drawable/ic_i03_fg_dark</drawable>
+	<drawable name="ic_i04_fg_auto">@drawable/ic_i04_fg_dark</drawable>
+	<drawable name="ic_i05_fg_auto">@drawable/ic_i05_fg_dark</drawable>
+	<drawable name="ic_i06_fg_auto">@drawable/ic_i06_fg_dark</drawable>
+	<drawable name="ic_i07_fg_auto">@drawable/ic_i07_fg_dark</drawable>
+	<drawable name="ic_i08_fg_auto">@drawable/ic_i08_fg_dark</drawable>
+	<drawable name="ic_i09_fg_auto">@drawable/ic_i09_fg_dark</drawable>
+	<drawable name="ic_i10_fg_auto">@drawable/ic_i10_fg_dark</drawable>
+	<drawable name="ic_i11_fg_auto">@drawable/ic_i11_fg_dark</drawable>
+	<drawable name="ic_i12_fg_auto">@drawable/ic_i12_fg_dark</drawable>
+</resources>

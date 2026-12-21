@@ -30,6 +30,12 @@
         android:key="app_locale"
         android:title="@string/language" />
 
+    <Preference
+        android:icon="@drawable/ic_appearance"
+        android:key="app_icon"
+        android:summary="@string/app_icon_summary"
+        android:title="@string/app_icon" />
+
     <org.koitharu.kotatsu.settings.utils.FontChooserPreference
         android:icon="@drawable/ic_font"
         android:key="app_font"
