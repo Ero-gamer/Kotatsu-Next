@@ -887,6 +887,7 @@ class ColorFilterConfigActivity :
         viewBinding.switchGrayscale.isEnabled = !isLoading
         viewBinding.switchLineDarken.isEnabled = !isLoading
         viewBinding.switchLineThin.isEnabled = !isLoading
+        viewBinding.buttonOverlayMode.isEnabled = !isLoading
         viewBinding.switchBook.isEnabled = !isLoading
         viewBinding.switchAutoContrast.isEnabled = !isLoading
         viewBinding.switchAutoBrightness.isEnabled = !isLoading
