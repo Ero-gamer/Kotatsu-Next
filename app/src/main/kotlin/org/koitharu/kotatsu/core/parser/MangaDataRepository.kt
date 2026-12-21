@@ -301,7 +301,7 @@ class MangaDataRepository @Inject constructor(
         cfRcas != 0f || cfAdaptiveSharpen != 0f || cfDeband != 0f || cfBinarize != 0f ||
         cfLineDarken || cfLineThin || cfInvert || cfGrayscale || cfBookEffect || cfAutoContrast ||
         cfAutoBrightness || cfAutoSaturation || cfOverlayR != 0f || cfOverlayG != 0f || cfOverlayB != 0f ||
-        cfOverlayA != 0f
+        cfOverlayA != 0f || cfOverlayMode != 0
     ) {
         ReaderColorFilter(
             brightness = cfBrightness,

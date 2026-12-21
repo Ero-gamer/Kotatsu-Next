@@ -91,7 +91,7 @@ data class ReaderColorFilter(
 
     val isEmpty: Boolean
         get() =
-            !isGrayscale && !isInverted && !isBookBackground && !isLineDarkenEnabled && !isLineThinEnabled && !hasAuto &&
+            overlayMode == 0 && !isGrayscale && !isInverted && !isBookBackground && !isLineDarkenEnabled && !isLineThinEnabled && !hasAuto &&
                 overlayAlpha == 0f && overlayRed == 0f && overlayGreen == 0f && overlayBlue == 0f &&
                 brightness == 0f && contrast == 0f && saturation == 0f && vibrance == 0f && denoise == 0f &&
                 rcas == 0f && adaptiveSharpen == 0f && deband == 0f && binarize == 0f
