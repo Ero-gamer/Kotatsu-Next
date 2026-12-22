@@ -65,7 +65,6 @@ import org.koitharu.kotatsu.stats.ui.compose.StatsTheme
 import javax.inject.Inject
 import android.graphics.Color as AndroidColor
 
-
 /**
  * The label under the count in the header. English only for now, like the rest of the prompt's
  * strings; move it to strings.xml together with them when the prompt is translated.
@@ -96,10 +95,9 @@ class TrackerBackfillPromptDialog : DialogFragment() {
         setStyle(STYLE_NO_TITLE, 0)
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-        super.onCreateDialog(savedInstanceState).apply {
-            setCanceledOnTouchOutside(true)
-        }
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog = super.onCreateDialog(savedInstanceState).apply {
+        setCanceledOnTouchOutside(true)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

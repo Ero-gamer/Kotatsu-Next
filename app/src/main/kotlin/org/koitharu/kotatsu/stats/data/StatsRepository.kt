@@ -210,9 +210,7 @@ class StatsRepository @Inject constructor(
         )
     }
 
-    suspend fun findManga(mangaId: Long): Manga? {
-        return db.getMangaDao().find(mangaId)?.toManga()
-    }
+    suspend fun findManga(mangaId: Long): Manga? = db.getMangaDao().find(mangaId)?.toManga()
 
     fun observeHasStats(mangaId: Long): Flow<Boolean> = settings.observeAsFlow(AppSettings.KEY_STATS_ENABLED) {
         isStatsEnabled

@@ -149,12 +149,15 @@ class ManageDownloadsViewModel @Inject constructor(
                     SortMode.OLDEST -> filtered.sortedWith(
                         compareBy<DownloadedItemUi> { it.downloadedAt }.thenBy(byTitle),
                     )
+
                     SortMode.NEWEST -> filtered.sortedWith(
                         compareByDescending<DownloadedItemUi> { it.downloadedAt }.thenBy(byTitle),
                     )
+
                     SortMode.LARGEST -> filtered.sortedWith(
                         compareByDescending<DownloadedItemUi> { it.sizeBytes }.thenBy(byTitle),
                     )
+
                     SortMode.TITLE -> filtered.sortedBy(byTitle)
                 }
             }
@@ -299,7 +302,9 @@ class ManageDownloadsViewModel @Inject constructor(
             val freed = deleted.sumOf { it.sizeBytes }
             val message = when {
                 deleted.isEmpty() -> StatusMessage.ItemsDeleteFailed
+
                 deleted.size == 1 && targets.size == 1 -> StatusMessage.ItemDeleted(deleted.single().title, freed)
+
                 else -> StatusMessage.ItemsDeleted(
                     deletedCount = deleted.size,
                     failedCount = targets.size - deleted.size,

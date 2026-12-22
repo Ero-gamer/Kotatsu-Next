@@ -90,6 +90,7 @@ object OpdsFeedParser {
             val href = resolveUrl(feedUrl, link.attr("href")) ?: continue
             when (rel) {
                 "next" -> if (next == null) next = href
+
                 "search" -> if (search == null) {
                     val type = link.attr("type").lowercase()
                     // Some servers put the template straight in the link instead of pointing to a description
@@ -110,8 +111,10 @@ object OpdsFeedParser {
             .mapNotNull { author ->
                 author.children().firstOrNull { it.localName() == "name" }?.text()?.trim()?.takeUnless { it.isEmpty() }
             }
-        val summary = (children.firstOrNull { it.localName() == "summary" }
-            ?: children.firstOrNull { it.localName() == "content" })
+        val summary = (
+            children.firstOrNull { it.localName() == "summary" }
+                ?: children.firstOrNull { it.localName() == "content" }
+            )
             ?.let(::plainText)
             ?.takeUnless { it.isEmpty() }
 
@@ -125,7 +128,9 @@ object OpdsFeedParser {
             val href = resolveUrl(feedUrl, link.attr("href")) ?: continue
             when {
                 rel == REL_THUMBNAIL || rel == "x-stanza-cover-image-thumbnail" -> if (thumb == null) thumb = href
+
                 rel == REL_IMAGE || rel == "x-stanza-cover-image" -> if (cover == null) cover = href
+
                 rel.startsWith(REL_ACQUISITION) -> {
                     // Paid and borrowed copies cannot be fetched anonymously
                     if (!rel.endsWith("/buy") && !rel.endsWith("/borrow") && !rel.endsWith("/subscribe")) {

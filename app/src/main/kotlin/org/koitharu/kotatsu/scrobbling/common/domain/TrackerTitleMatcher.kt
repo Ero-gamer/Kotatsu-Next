@@ -14,6 +14,7 @@ import kotlin.math.min
 object TrackerTitleMatcher {
 
     private val BRACKET_TAG_REGEX = Regex("\\s*[(\\[{【『「][^)\\]}】』」]{1,40}[)\\]}】』」]\\s*")
+
     /** A bracketed part that tells one work from another ("(Season 2)", "[Vol. 3]"), unlike an edition label. */
     private val QUALIFIER_REGEX = Regex(
         "[(\\[{【『「][^)\\]}】』」]{0,40}(?:\\d|season|volume|vol\\b|part|arc)[^)\\]}】』」]{0,40}[)\\]}】』」]",

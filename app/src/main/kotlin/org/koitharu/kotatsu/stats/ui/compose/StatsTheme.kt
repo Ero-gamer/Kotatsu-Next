@@ -25,9 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.res.ResourcesCompat
-import com.google.android.material.R as materialR
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.main.ui.nav.composeColorSchemeFromTheme
+import com.google.android.material.R as materialR
 
 /**
  * The Wrap's Material 3 theme, taken from the app's own theme so it follows whatever the user

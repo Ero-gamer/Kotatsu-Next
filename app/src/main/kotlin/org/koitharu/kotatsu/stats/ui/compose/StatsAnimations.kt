@@ -27,8 +27,7 @@ fun Int.grouped(): String = NumberFormat.getIntegerInstance().format(this)
 
 fun DayOfWeek.displayName(): String = getDisplayName(TextStyle.FULL, Locale.getDefault())
 
-fun monthName(month: Int, style: TextStyle = TextStyle.SHORT): String =
-    Month.of(month + 1).getDisplayName(style, Locale.getDefault())
+fun monthName(month: Int, style: TextStyle = TextStyle.SHORT): String = Month.of(month + 1).getDisplayName(style, Locale.getDefault())
 
 fun hourLabel(hour: Int): String = "%02d:00".format(hour)
 

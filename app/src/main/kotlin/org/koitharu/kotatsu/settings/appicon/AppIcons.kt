@@ -52,12 +52,14 @@ object AppIcons {
 
     private fun Context.component(icon: AppIcon) = ComponentName(packageName, icon.componentName)
 
-    private fun PackageManager.isShown(context: Context, icon: AppIcon): Boolean =
-        when (getComponentEnabledSetting(context.component(icon))) {
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> icon == DEFAULT // the manifest default
-            else -> false
-        }
+    private fun PackageManager.isShown(context: Context, icon: AppIcon): Boolean = when (getComponentEnabledSetting(context.component(icon))) {
+        PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+
+        PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> icon == DEFAULT
+
+        // the manifest default
+        else -> false
+    }
 
     /** The icon the launcher currently shows. */
     fun current(context: Context): AppIcon {
@@ -88,6 +90,5 @@ object AppIcons {
     }.isSuccess
 
     /** The adaptive icon resource of [icon], or `0` if the build has none. */
-    fun resourceId(context: Context, icon: AppIcon): Int =
-        context.resources.getIdentifier(icon.resourceName, "mipmap", context.packageName)
+    fun resourceId(context: Context, icon: AppIcon): Int = context.resources.getIdentifier(icon.resourceName, "mipmap", context.packageName)
 }

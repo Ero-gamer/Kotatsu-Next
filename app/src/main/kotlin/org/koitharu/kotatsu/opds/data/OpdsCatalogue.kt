@@ -33,9 +33,7 @@ class OpdsCatalogue(
 }
 
 /** The only plain-text case worth warning about: a password sent over `http`. */
-fun isInsecureWithPassword(url: String, password: String): Boolean {
-    return password.isNotEmpty() && url.trim().startsWith("http://", ignoreCase = true)
-}
+fun isInsecureWithPassword(url: String, password: String): Boolean = password.isNotEmpty() && url.trim().startsWith("http://", ignoreCase = true)
 
 class OpdsException(val kind: Kind, val httpCode: Int = 0) : IOException("OPDS $kind $httpCode") {
 

@@ -67,8 +67,7 @@ enum class StatsRange(
     ALL(R.string.all_time, Int.MAX_VALUE),
     ;
 
-    fun fromMillis(now: Long = System.currentTimeMillis()): Long =
-        if (this == ALL) 0L else now - TimeUnit.DAYS.toMillis(days.toLong())
+    fun fromMillis(now: Long = System.currentTimeMillis()): Long = if (this == ALL) 0L else now - TimeUnit.DAYS.toMillis(days.toLong())
 
     /** What the trend compares against; null for ALL, which has nothing before it. */
     val comparisonLabel: String?
@@ -166,7 +165,6 @@ data class StatsUiState(
 
     val isEmpty: Boolean
         get() = totalMinutes <= 0
-
 
     val trendPercent: Int?
         get() = previousMinutes?.takeIf { it > 0 }?.let { ((totalMinutes - it) * 100f / it).roundToInt() }
@@ -534,11 +532,24 @@ private fun anilist(file: String) = "https://s4.anilist.co/file/anilistcdn/media
 
 private val sampleSeries = listOf(
     SampleSeries(
-        101, "Omniscient Reader's Viewpoint", "MangaDex", anilist("bx119257-Pi21aq3ey9GG.jpg"),
-        0.78f, false, 3.1f, 8.5f,
+        101,
+        "Omniscient Reader's Viewpoint",
+        "MangaDex",
+        anilist("bx119257-Pi21aq3ey9GG.jpg"),
+        0.78f,
+        false,
+        3.1f,
+        8.5f,
     ),
     SampleSeries(
-        102, "Frieren: Beyond Journey's End", "MangaDex", anilist("bx118586-CXKgWikBFQgS.jpg"), 0.62f, false, 2.4f, 14f,
+        102,
+        "Frieren: Beyond Journey's End",
+        "MangaDex",
+        anilist("bx118586-CXKgWikBFQgS.jpg"),
+        0.62f,
+        false,
+        2.4f,
+        14f,
     ),
     SampleSeries(103, "Vagabond", "MangaDex", null, 0.44f, false, 2.0f, 13f),
     SampleSeries(104, "Dandadan", "MangaDex", anilist("bx132029-prGF4gePdSKv.jpg"), 0.91f, false, 2.6f, 12.5f),

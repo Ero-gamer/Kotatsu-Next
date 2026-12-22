@@ -2,7 +2,6 @@ package org.koitharu.kotatsu.scrobbling.common.ui.backfill
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
@@ -115,6 +114,7 @@ import org.koitharu.kotatsu.stats.ui.compose.StatsTheme
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
+import android.graphics.Color as AndroidColor
 
 /**
  * Two-step library backfill:
@@ -179,12 +179,11 @@ class TrackerBackfillActivity : AppCompatActivity() {
 
     companion object {
 
-        fun newIntent(context: Context, service: ScrobblerService? = null): Intent =
-            Intent(context, TrackerBackfillActivity::class.java).apply {
-                if (service != null) {
-                    putExtra(AppRouter.KEY_ID, service.id)
-                }
+        fun newIntent(context: Context, service: ScrobblerService? = null): Intent = Intent(context, TrackerBackfillActivity::class.java).apply {
+            if (service != null) {
+                putExtra(AppRouter.KEY_ID, service.id)
             }
+        }
     }
 }
 

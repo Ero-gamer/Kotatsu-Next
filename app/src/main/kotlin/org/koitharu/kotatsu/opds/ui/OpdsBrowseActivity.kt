@@ -238,6 +238,7 @@ private fun OpdsBrowseScreen(
             }
 
             entries.isEmpty() && isLoading -> ExpressiveCenteredLoading(stringResource(R.string.loading_))
+
             entries.isEmpty() -> Column(Modifier.padding(16.dp)) {
                 ExpressiveEmptyCard(
                     title = stringResource(R.string.opds_catalogues_short),

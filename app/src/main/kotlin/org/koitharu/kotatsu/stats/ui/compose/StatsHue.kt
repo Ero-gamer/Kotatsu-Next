@@ -28,7 +28,12 @@ internal enum class StatsHue(
     ;
 
     constructor(vivid: Long, onVivid: Long, deep: Long, onDeep: Long, pastel: Long, onPastel: Long) : this(
-        vivid.toInt(), onVivid.toInt(), deep.toInt(), onDeep.toInt(), pastel.toInt(), onPastel.toInt(),
+        vivid.toInt(),
+        onVivid.toInt(),
+        deep.toInt(),
+        onDeep.toInt(),
+        pastel.toInt(),
+        onPastel.toInt(),
     )
 
     fun surface(dark: Boolean): Int = if (dark) deep else vivid
