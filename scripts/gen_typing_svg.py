@@ -6,7 +6,7 @@ Run from anywhere: python3 scripts/gen_typing_svg.py
 from html import escape
 from pathlib import Path
 
-LINES = ["Kotatsu Next", "Your manga universe, FOSS & free", "About 1,000 sources | Material You"]
+LINES = ["Kotatsu Next", "Your manga universe, FOSS & free", "800+ sources | Material You"]
 W, H, FONT, COLOR = 640, 64, 24, "#C792EA"
 CHAR = FONT * 0.6  # monospace advance
 PHASE = 3.6  # seconds per line

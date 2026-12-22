@@ -11,7 +11,7 @@
 </div>
 
 <div align="center">
-  <img src="./docs/assets/typing.svg" alt="Kotatsu Next - Your manga universe, FOSS &amp; free - +1000 sources, Material You" width="640" height="64" />
+  <img src="./docs/assets/typing.svg" alt="Kotatsu Next - Your manga universe, FOSS &amp; free - 800+ sources, Material You" width="640" height="64" />
 </div>
 
 <br>
@@ -46,7 +46,7 @@ The goal: preserve everything upstream does well, then make it better: a faster 
 
 | 📚 Content | 🎨 Experience | 🔧 Utility |
 |:---:|:---:|:---:|
-| +1000 manga sources | Material You + Expressive theme | Cross-device sync |
+| +800 manga sources | Material You + Expressive theme | Cross-device sync |
 | Search by name, genre & status | Standard + Webtoon reader | Password / fingerprint lock |
 | Favorites & categories | GPU page filters | Offline downloads + CBZ |
 | History, incognito mode | 12 selectable app icons | Trackers + library import |
@@ -91,7 +91,7 @@ Release notes: [CHANGELOG.md](CHANGELOG.md). All other differences from upstream
 <summary>📋 Full feature list</summary>
 <br>
 
-- 📚 **About 1,000 manga sources** — online catalogues with search by name, genre, status and more
+- 📚 **800+ manga sources** — online catalogues with search by name, genre, status and more
 - ⭐ **Favorites & history** — user-defined categories, bookmarks and incognito mode
 - 📥 **Offline reading** — download manga; CBZ, PDF and EPUB import, OPDS catalogues
 - 🎨 **Material You UI** — optimized for phones, tablets and desktop, Expressive theme by default

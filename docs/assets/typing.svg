@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="64" viewBox="0 0 640 64" role="img" aria-label="Kotatsu Next - Your manga universe, FOSS &amp; free - About 1,000 sources | Material You">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="64" viewBox="0 0 640 64" role="img" aria-label="Kotatsu Next - Your manga universe, FOSS &amp; free - 800+ sources | Material You">
 <title>Kotatsu Next</title>
 <defs><clipPath id="c0"><rect x="233.6" y="0" height="64" width="0">
 <animate attributeName="width" dur="10.8s" repeatCount="indefinite" keyTimes="0;0;0.1333;0.3;0.3333;1" values="0;0;172.8;172.8;0;0"/></rect></clipPath></defs>
@@ -18,13 +18,13 @@
 <animate attributeName="x" dur="10.8s" repeatCount="indefinite" keyTimes="0;0.3333;0.4667;0.6333;0.6667;1" values="89.6;89.6;550.4;550.4;89.6;89.6"/>
 <animate attributeName="opacity" dur="0.9s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="1;0"/></rect>
 </g>
-<defs><clipPath id="c2"><rect x="75.2" y="0" height="64" width="0">
-<animate attributeName="width" dur="10.8s" repeatCount="indefinite" keyTimes="0;0.6667;0.8;0.9667;1;1" values="0;0;489.6;489.6;0;0"/></rect></clipPath></defs>
+<defs><clipPath id="c2"><rect x="125.6" y="0" height="64" width="0">
+<animate attributeName="width" dur="10.8s" repeatCount="indefinite" keyTimes="0;0.6667;0.8;0.9667;1;1" values="0;0;388.8;388.8;0;0"/></rect></clipPath></defs>
 <g visibility="hidden">
 <animate attributeName="visibility" dur="10.8s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.6667;1" values="hidden;visible;hidden"/>
-<text x="75.2" y="32" clip-path="url(#c2)" fill="#C792EA" font-family="'Fira Code', 'DejaVu Sans Mono', Consolas, monospace" font-size="24" font-weight="600" dominant-baseline="central">About 1,000 sources | Material You</text>
+<text x="125.6" y="32" clip-path="url(#c2)" fill="#C792EA" font-family="'Fira Code', 'DejaVu Sans Mono', Consolas, monospace" font-size="24" font-weight="600" dominant-baseline="central">800+ sources | Material You</text>
 <rect y="18" width="2" height="28" fill="#C792EA">
-<animate attributeName="x" dur="10.8s" repeatCount="indefinite" keyTimes="0;0.6667;0.8;0.9667;1;1" values="75.2;75.2;564.8;564.8;75.2;75.2"/>
+<animate attributeName="x" dur="10.8s" repeatCount="indefinite" keyTimes="0;0.6667;0.8;0.9667;1;1" values="125.6;125.6;514.4;514.4;125.6;125.6"/>
 <animate attributeName="opacity" dur="0.9s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="1;0"/></rect>
 </g>
 </svg>
