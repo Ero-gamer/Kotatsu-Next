@@ -4,8 +4,12 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.drawable.ColorDrawable
 import android.view.View
+import org.koitharu.kotatsu.R
 
 /**
  * Immutable snapshot of all reader color-correction parameters.
@@ -24,6 +28,7 @@ import android.view.View
  * - [vibrance]            → `u_enableVibrance` + `u_vibranceIntensity`
  * - [denoise]             → `u_enableDenoise` + `u_denoiseStrength` (3x3 luma-weighted denoise)
  * - [isLineDarkenEnabled] → `u_enableDarken`
+ * - [isLineThinEnabled]   → `u_enableThin`
  * - [rcas]                → real AMD FidelityFX FSR1 RCAS (single shader pass)
  * - [adaptiveSharpen]     → real bacondither Adaptive-Sharpen (two shader passes: edge, then sharpen)
  *
@@ -64,6 +69,8 @@ data class ReaderColorFilter(
     val isBookBackground: Boolean,
     /** Line darkening (`u_enableDarken`) — Anime4K-inspired heuristic, not the Anime4K algorithm. */
     val isLineDarkenEnabled: Boolean = false,
+    /** Line thinning (`u_enableThin`) — the opposite of [isLineDarkenEnabled], a single-pass take on Anime4K's Thin. */
+    val isLineThinEnabled: Boolean = false,
     /** Stretches each page's own brightness range to full contrast; the manual [contrast] is ignored while on. */
     val isAutoContrast: Boolean = false,
     /** Lightens dark pages and darkens too-bright ones towards a per-type target; the manual [brightness] is ignored while on. */
@@ -75,6 +82,8 @@ data class ReaderColorFilter(
     val overlayGreen: Float = 0f,
     val overlayBlue: Float = 0f,
     val overlayAlpha: Float = 0f,
+    /** How the colour overlay mixes with the page: 0 normal, 1 multiply, 2 screen, 3 overlay, 4 lighten, 5 darken. */
+    val overlayMode: Int = 0,
 ) {
     /** True when any per-page auto filter is on (the page's stats are then needed). */
     val hasAuto: Boolean
@@ -82,7 +91,7 @@ data class ReaderColorFilter(
 
     val isEmpty: Boolean
         get() =
-            !isGrayscale && !isInverted && !isBookBackground && !isLineDarkenEnabled && !hasAuto &&
+            overlayMode == 0 && !isGrayscale && !isInverted && !isBookBackground && !isLineDarkenEnabled && !isLineThinEnabled && !hasAuto &&
                 overlayAlpha == 0f && overlayRed == 0f && overlayGreen == 0f && overlayBlue == 0f &&
                 brightness == 0f && contrast == 0f && saturation == 0f && vibrance == 0f && denoise == 0f &&
                 rcas == 0f && adaptiveSharpen == 0f && deband == 0f && binarize == 0f
@@ -145,6 +154,28 @@ data class ReaderColorFilter(
         alpha = overlayAlpha,
     )
 
+    /** Only the darkening half of [overlayColor] (black at `-brightness`): it is always drawn normally. */
+    private val darkenColor: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        OverlayColor.argb(
+            darken = if (brightness < 0f && !isAutoBrightness) -brightness else 0f,
+            red = 0f,
+            green = 0f,
+            blue = 0f,
+            alpha = 0f,
+        )
+    }
+
+    /** Only the colour of the overlay, straight alpha; `0` when it is off. */
+    private val tintColor: Int by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        OverlayColor.argb(darken = 0f, red = overlayRed, green = overlayGreen, blue = overlayBlue, alpha = overlayAlpha)
+    }
+
+    /** What is drawn normally over the page; with a blend [overlayMode] only the darkening stays here. */
+    fun overlayColorForMode(): Int = if (overlayMode == 0) overlayColor else darkenColor
+
+    /** The colour that is blended into the page with [overlayMode] by [applyTint]; `0` for the normal mode. */
+    fun tintColorForMode(): Int = if (overlayMode == 0) 0 else tintColor
+
     fun getBackgroundTint(): ColorStateList? = if (isBookBackground) {
         ColorStateList.valueOf(Color.rgb(255, 255, (255 * BOOK_BLUE_FACTOR).toInt()))
     } else {
@@ -172,6 +203,7 @@ data class ReaderColorFilter(
                 isGrayscale = false,
                 isBookBackground = false,
                 isLineDarkenEnabled = false,
+                isLineThinEnabled = false,
                 isAutoContrast = false,
                 isAutoBrightness = false,
                 isAutoSaturation = false,
@@ -179,6 +211,7 @@ data class ReaderColorFilter(
                 overlayGreen = 0f,
                 overlayBlue = 0f,
                 overlayAlpha = 0f,
+                overlayMode = 0,
             )
 
         private val INVERT_MATRIX =
@@ -279,4 +312,33 @@ fun View.applyOverlay(color: Int) {
     } else if (current != color) {
         foreground = ColorDrawable(color)
     }
+}
+
+private fun overlayBlendMode(mode: Int): PorterDuff.Mode? = when (mode) {
+    1 -> PorterDuff.Mode.MULTIPLY
+    2 -> PorterDuff.Mode.SCREEN
+    3 -> PorterDuff.Mode.OVERLAY
+    4 -> PorterDuff.Mode.LIGHTEN
+    5 -> PorterDuff.Mode.DARKEN
+    else -> null
+}
+
+/**
+ * Blends [color] (straight alpha) into everything this view draws with blend [mode] (1 multiply, 2 screen, 3 overlay,
+ * 4 lighten, 5 darken), like Tachiyomi's custom colour filter. A hardware layer whose paint carries the colour filter
+ * does it on the finished picture; mode 0 or an invisible colour puts the view back as it was.
+ */
+fun View.applyTint(color: Int, mode: Int) {
+    val blend = overlayBlendMode(mode)
+    if (blend == null || Color.alpha(color) == 0) {
+        if (getTag(R.id.tag_overlay_blend) != null) {
+            setLayerType(View.LAYER_TYPE_NONE, null)
+            setTag(R.id.tag_overlay_blend, null)
+        }
+        return
+    }
+    val key = (color.toLong() shl 8) or mode.toLong()
+    if (getTag(R.id.tag_overlay_blend) == key) return
+    setLayerType(View.LAYER_TYPE_HARDWARE, Paint().apply { colorFilter = PorterDuffColorFilter(color, blend) })
+    setTag(R.id.tag_overlay_blend, key)
 }

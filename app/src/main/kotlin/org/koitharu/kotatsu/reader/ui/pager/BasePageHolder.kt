@@ -61,6 +61,7 @@ import org.koitharu.kotatsu.reader.domain.PageStats
 import org.koitharu.kotatsu.reader.domain.PageStatsEngine
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
 import org.koitharu.kotatsu.reader.domain.applyOverlay
+import org.koitharu.kotatsu.reader.domain.applyTint
 import org.koitharu.kotatsu.reader.domain.erase.PageMask
 import org.koitharu.kotatsu.reader.ui.ReaderControlDelegate
 import org.koitharu.kotatsu.reader.ui.config.ReaderSettings
@@ -365,7 +366,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         applyMemoryProfile()
         viewModel.onSettingsChanged(settings)
         settings.applyBackground(itemView)
-        val colorFilterChanged = lastColorFilter !== UNSET_SENTINEL && lastColorFilter != settings.effectiveColorFilter
+        val colorFilterChanged = (lastColorFilter !== UNSET_SENTINEL && lastColorFilter != settings.effectiveColorFilter)
         lastColorFilter = settings.effectiveColorFilter
 
         when {
@@ -778,11 +779,13 @@ abstract class BasePageHolder<B : ViewBinding>(
         val filter = settings.effectiveColorFilter
         if (ssiv.isReady) {
             ssiv.colorFilter = filter?.toColorFilter(autoStats)
-            ssiv.overlayColor = filter?.overlayColor ?: 0
+            ssiv.overlayColor = filter?.overlayColorForMode() ?: 0
+            ssiv.applyTint(filter?.tintColorForMode() ?: 0, filter?.overlayMode ?: 0)
         }
         if (isAnimatedPage) {
             animatedView?.colorFilter = animatedColorFilter()
-            animatedView?.applyOverlay(filter?.overlayColor ?: 0)
+            animatedView?.applyOverlay(filter?.overlayColorForMode() ?: 0)
+            animatedView?.applyTint(filter?.tintColorForMode() ?: 0, filter?.overlayMode ?: 0)
         }
         if (ssiv.isReady || isAnimatedPage) ensureAutoLevels(filter)
     }
@@ -912,7 +915,9 @@ abstract class BasePageHolder<B : ViewBinding>(
         levelsUri = (loadedState.source as? ImageSource.Uri)?.uri
         animatedView?.let {
             it.colorFilter = animatedColorFilter()
-            it.applyOverlay(settings.effectiveColorFilter?.overlayColor ?: 0)
+            val filter = settings.effectiveColorFilter
+            it.applyOverlay(filter?.overlayColorForMode() ?: 0)
+            it.applyTint(filter?.tintColorForMode() ?: 0, filter?.overlayMode ?: 0)
             it.isVisible = true
             it.setImageAsync(page)
         }

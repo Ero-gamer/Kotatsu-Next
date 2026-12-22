@@ -185,6 +185,7 @@ data class ReaderSettings(
      * - [ReaderColorFilter.vibrance]                → `u_enableVibrance` + `u_vibranceIntensity`
      * - [ReaderColorFilter.denoise]                 → `u_enableDenoise` + `u_denoiseStrength`
      * - [ReaderColorFilter.isLineDarkenEnabled]     → `u_enableDarken`
+     * - [ReaderColorFilter.isLineThinEnabled]       → `u_enableThin`
      * - Brightness / Contrast / Saturation → CPU ColorMatrix (no tile reload needed)
      *
      * All GPU filters are independent and stackable; none excludes another.
@@ -268,6 +269,7 @@ data class ReaderSettings(
         val denoise: Float,
         val vibrance: Float,
         val isLineDarken: Boolean,
+        val isLineThin: Boolean,
         val rcas: Float,
         val adaptiveSharpen: Float,
         val deband: Float,
@@ -279,7 +281,7 @@ data class ReaderSettings(
 
         val isAnyActive: Boolean
             get() =
-                denoise.isOn() || vibrance.isOn() || isLineDarken || rcas.isOn() ||
+                denoise.isOn() || vibrance.isOn() || isLineDarken || isLineThin || rcas.isOn() ||
                     adaptiveSharpen.isOn() || deband.isOn() || binarize.isOn()
 
         fun toFactory(
@@ -291,6 +293,7 @@ data class ReaderSettings(
             debandIntensity = deband,
             enableDenoise = denoise.isOn(),
             enableDarken = isLineDarken,
+            enableThin = isLineThin,
             enableVibrance = vibrance.isOn(),
             denoiseStrength = denoise,
             vibranceIntensity = vibrance,
@@ -310,6 +313,7 @@ data class ReaderSettings(
                 debandIntensity = deband
                 enableDenoise = denoise.isOn()
                 enableDarken = isLineDarken
+                enableThin = isLineThin
                 enableVibrance = vibrance.isOn()
                 denoiseStrength = denoise
                 vibranceIntensity = vibrance
@@ -328,6 +332,7 @@ data class ReaderSettings(
             renderer.enableDenoise == denoise.isOn() && renderer.denoiseStrength == denoise &&
             renderer.enableVibrance == vibrance.isOn() && renderer.vibranceIntensity == vibrance &&
             renderer.enableDarken == isLineDarken &&
+            renderer.enableThin == isLineThin &&
             renderer.enableRcas == rcas.isOn() && renderer.rcasIntensity == rcas &&
             renderer.enableAdaptiveSharpen == adaptiveSharpen.isOn() &&
             renderer.adaptiveSharpenIntensity == adaptiveSharpen &&
@@ -347,6 +352,7 @@ data class ReaderSettings(
                 denoise = (cf?.denoise ?: 0f).coerceIn(0f, 1f),
                 vibrance = (cf?.vibrance ?: 0f).coerceIn(0f, 1f),
                 isLineDarken = cf?.isLineDarkenEnabled == true,
+                isLineThin = cf?.isLineThinEnabled == true,
                 rcas = (cf?.rcas ?: 0f).coerceIn(0f, 1f),
                 adaptiveSharpen = (cf?.adaptiveSharpen ?: 0f).coerceIn(0f, 1f),
                 deband = (cf?.deband ?: 0f).coerceIn(0f, 1f),
@@ -394,6 +400,8 @@ data class ReaderSettings(
                 AppSettings.KEY_READER_DOWNSCALER,
                 AppSettings.KEY_READER_SMART_SHARPEN,
                 AppSettings.KEY_CF_LINE_DARKEN,
+                AppSettings.KEY_CF_LINE_THIN,
+                AppSettings.KEY_CF_OVERLAY_MODE,
                 AppSettings.KEY_CF_AUTO_CONTRAST,
                 AppSettings.KEY_CF_AUTO_BRIGHTNESS,
                 AppSettings.KEY_CF_AUTO_SATURATION,
