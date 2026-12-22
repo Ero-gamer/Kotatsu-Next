@@ -10,9 +10,7 @@ private const val MAX_BASE_NAME_LENGTH = 100
 private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif", "avif", "jxl", "bmp")
 
 /** The format to download when the user just taps a book: EPUB first, then CBZ, never one the app cannot open. */
-fun chooseAcquisition(acquisitions: List<OpdsAcquisition>): OpdsAcquisition? {
-    return acquisitions.filter { it.format.isSupported }.minByOrNull { it.format.ordinal }
-}
+fun chooseAcquisition(acquisitions: List<OpdsAcquisition>): OpdsAcquisition? = acquisitions.filter { it.format.isSupported }.minByOrNull { it.format.ordinal }
 
 /** "Title_Author" without anything a file system could object to, and without the extension. */
 fun bookFileBaseName(title: String, authors: List<String>): String {

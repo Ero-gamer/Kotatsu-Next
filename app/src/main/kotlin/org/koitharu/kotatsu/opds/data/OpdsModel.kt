@@ -65,6 +65,7 @@ sealed interface OpdsParseResult {
 
 internal fun formatOf(mimeType: String, url: String = ""): OpdsFormat = when {
     mimeType == "application/epub+zip" -> OpdsFormat.EPUB
+
     // A generic zip type says nothing about the book: an unambiguous EPUB address wins
     (mimeType == "application/zip" || mimeType == "application/x-zip-compressed") &&
         urlExtension(url) == "epub" -> OpdsFormat.EPUB
@@ -76,12 +77,15 @@ private fun urlExtension(url: String): String = url.substringBefore('#').substri
 
 private fun formatOfMime(mimeType: String, url: String): OpdsFormat = when (mimeType) {
     "application/epub+zip" -> OpdsFormat.EPUB
+
     "application/pdf" -> OpdsFormat.PDF
+
     "application/x-cbz",
     "application/vnd.comicbook+zip",
     "application/x-cbr-zip",
     "application/zip",
-    "application/x-zip-compressed" -> OpdsFormat.CBZ
+    "application/x-zip-compressed",
+    -> OpdsFormat.CBZ
 
     else -> when (urlExtension(url)) {
         "epub" -> OpdsFormat.EPUB

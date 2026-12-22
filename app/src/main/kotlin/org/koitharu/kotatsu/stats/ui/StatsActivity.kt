@@ -33,7 +33,9 @@ import org.koitharu.kotatsu.stats.ui.compose.StatsScreenBento
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class StatsActivity : AppCompatActivity(), ScreenshotPolicyHelper.ContentContainer {
+class StatsActivity :
+    AppCompatActivity(),
+    ScreenshotPolicyHelper.ContentContainer {
 
     private val viewModel: StatsViewModel by viewModels()
 

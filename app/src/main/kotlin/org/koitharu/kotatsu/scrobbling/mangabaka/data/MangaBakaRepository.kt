@@ -156,12 +156,10 @@ class MangaBakaRepository @Inject constructor(
         }
     }
 
-    private fun extractDisplayName(json: JSONObject): String? {
-        return listOf("preferred_username", "username", "nickname", "name")
-            .firstNotNullOfOrNull { key ->
-                json.getStringOrNull(key)?.trim()?.takeIf { it.isNotBlank() }
-            }
-    }
+    private fun extractDisplayName(json: JSONObject): String? = listOf("preferred_username", "username", "nickname", "name")
+        .firstNotNullOfOrNull { key ->
+            json.getStringOrNull(key)?.trim()?.takeIf { it.isNotBlank() }
+        }
 
     override fun logout() {
         storage.clear()
@@ -171,9 +169,7 @@ class MangaBakaRepository @Inject constructor(
         db.getScrobblingDao().delete(ScrobblerService.MANGABAKA.id, mangaId)
     }
 
-    override suspend fun findManga(query: String, offset: Int): List<ScrobblerManga> {
-        return searchWithClient(okHttp, query, offset)
-    }
+    override suspend fun findManga(query: String, offset: Int): List<ScrobblerManga> = searchWithClient(okHttp, query, offset)
 
     override suspend fun getMangaInfo(id: Long): ScrobblerMangaInfo {
         val url = "$BASE_API_URL/v1/series/$id"
@@ -460,10 +456,12 @@ class MangaBakaRepository @Inject constructor(
                 val t = obj.getStringOrNull("title")?.takeIf { it.isNotBlank() } ?: continue
                 val traits = obj.optJSONArray("traits")
                 val isDefaultOrOfficial = obj.optBoolean("is_primary", false) ||
-                    (traits != null && (0 until traits.length()).any { idx ->
-                        val tr = traits.optString(idx)
-                        tr == "default" || tr == "official"
-                    })
+                    (
+                        traits != null && (0 until traits.length()).any { idx ->
+                            val tr = traits.optString(idx)
+                            tr == "default" || tr == "official"
+                        }
+                        )
                 if (isDefaultOrOfficial) return t
                 if (fallback == null) fallback = t
             }

@@ -66,10 +66,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -198,12 +200,11 @@ class TrackerImportActivity : AppCompatActivity() {
 
     companion object {
 
-        fun newIntent(context: Context, service: ScrobblerService? = null): Intent =
-            Intent(context, TrackerImportActivity::class.java).apply {
-                if (service != null) {
-                    putExtra(AppRouter.KEY_ID, service.id)
-                }
+        fun newIntent(context: Context, service: ScrobblerService? = null): Intent = Intent(context, TrackerImportActivity::class.java).apply {
+            if (service != null) {
+                putExtra(AppRouter.KEY_ID, service.id)
             }
+        }
     }
 }
 
@@ -305,12 +306,14 @@ private fun TrackerImportScreen(state: UiState, actions: ImportActions) {
             Step.PICK_ENTRIES -> PickEntriesStep(state, actions, Modifier.weight(1f))
 
             Step.COMPARING_SOURCES,
-            Step.CHOOSE_SOURCE -> ChooseSourceStep(state, actions, Modifier.weight(1f))
+            Step.CHOOSE_SOURCE,
+            -> ChooseSourceStep(state, actions, Modifier.weight(1f))
 
             Step.RESOLVING_SOURCE,
             Step.REVIEW_MATCHES,
             Step.IMPORTING,
-            Step.DONE -> ReviewMatchesStep(state, actions, Modifier.weight(1f))
+            Step.DONE,
+            -> ReviewMatchesStep(state, actions, Modifier.weight(1f))
         }
     }
 }

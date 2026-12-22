@@ -871,7 +871,9 @@ class TrackerImportViewModel @Inject constructor(
     ): List<MangaSource> {
         val raw: Collection<MangaSource> = when (scope) {
             AlternativeSourceScope.Enabled -> sourcesRepository.getEnabledSources()
+
             AlternativeSourceScope.Disabled -> sourcesRepository.getDisabledSources()
+
             is AlternativeSourceScope.Preset -> {
                 val preset = runCatching { presetsRepository.getAll().firstOrNull { it.id == scope.id } }.getOrNull()
                 if (preset != null) {
@@ -1022,11 +1024,9 @@ class TrackerImportViewModel @Inject constructor(
         return selectedId
     }
 
-    private suspend fun loadCategories(): List<FavouriteCategory> {
-        return runCatchingCancellable {
-            db.getFavouriteCategoriesDao().findAll().map { it.toFavouriteCategory() }
-        }.getOrDefault(emptyList())
-    }
+    private suspend fun loadCategories(): List<FavouriteCategory> = runCatchingCancellable {
+        db.getFavouriteCategoriesDao().findAll().map { it.toFavouriteCategory() }
+    }.getOrDefault(emptyList())
 
     private suspend fun searchSourcesByQuery(
         query: String,
@@ -1080,6 +1080,7 @@ class TrackerImportViewModel @Inject constructor(
             }?.value ?: chosenBranch.first()
 
             isCompleted -> chosenBranch.last()
+
             else -> chosenBranch.first()
         }
         val idx = chosenBranch.indexOfFirst { it.id == targetChapter.id }.coerceAtLeast(0)

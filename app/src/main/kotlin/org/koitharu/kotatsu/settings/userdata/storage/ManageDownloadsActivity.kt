@@ -2,7 +2,6 @@ package org.koitharu.kotatsu.settings.userdata.storage
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateUtils
@@ -120,8 +119,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.ui.BaseActivityEntryPoint
-import org.koitharu.kotatsu.core.util.FileSize
-import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.core.ui.compose.ExpressiveCenteredLoading
 import org.koitharu.kotatsu.core.ui.compose.ExpressiveCover
 import org.koitharu.kotatsu.core.ui.compose.ExpressiveEmptyCard
@@ -129,6 +126,8 @@ import org.koitharu.kotatsu.core.ui.compose.ExpressiveHuePill
 import org.koitharu.kotatsu.core.ui.compose.ExpressiveScreenSurface
 import org.koitharu.kotatsu.core.ui.compose.ExpressiveTopBar
 import org.koitharu.kotatsu.core.ui.compose.isExpressiveDark
+import org.koitharu.kotatsu.core.util.FileSize
+import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.settings.userdata.storage.ManageDownloadsViewModel.ChapterRowUi
 import org.koitharu.kotatsu.settings.userdata.storage.ManageDownloadsViewModel.DownloadedItemUi
 import org.koitharu.kotatsu.settings.userdata.storage.ManageDownloadsViewModel.PartsSheetState
@@ -142,6 +141,7 @@ import org.koitharu.kotatsu.stats.ui.compose.StatsMotion
 import org.koitharu.kotatsu.stats.ui.compose.StatsTheme
 import java.text.DecimalFormat
 import javax.inject.Inject
+import android.graphics.Color as AndroidColor
 
 @AndroidEntryPoint
 class ManageDownloadsActivity : AppCompatActivity() {
@@ -1540,9 +1540,12 @@ private fun StatusMessage.format(context: Context): String {
         }
 
         StatusMessage.ItemsDeleteFailed -> context.getString(R.string.manage_downloads_delete_failed)
+
         is StatusMessage.ItemDeleted ->
             context.getString(R.string.manage_downloads_deleted_item, title, size(freedBytes))
+
         is StatusMessage.ItemDeleteFailed -> context.getString(R.string.manage_downloads_delete_item_failed, title)
+
         is StatusMessage.ReadChaptersCleaned -> res.getQuantityString(
             R.plurals.manage_downloads_cleaned_chapters,
             count,
@@ -1550,7 +1553,9 @@ private fun StatusMessage.format(context: Context): String {
         )
 
         StatusMessage.NothingToClean -> context.getString(R.string.manage_downloads_nothing_to_clean)
+
         StatusMessage.CleanFailed -> context.getString(R.string.manage_downloads_clean_failed)
+
         is StatusMessage.ChaptersDeleted -> res.getQuantityString(
             R.plurals.manage_downloads_deleted_chapters,
             count,

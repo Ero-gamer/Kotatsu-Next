@@ -86,9 +86,13 @@ object DownloadIntegrity {
             if (head[0] != 0xFF.toByte()) return 0L
             val marker = head[1].toInt() and 0xFF
             when {
-                marker == 0xFF -> pos += 1 // fill byte
+                marker == 0xFF -> pos += 1
+
+                // fill byte
                 marker == 0xD8 || marker == 0x01 || marker in 0xD0..0xD7 -> pos += 2
+
                 marker == 0xD9 -> return JPEG_NO_SCAN
+
                 else -> {
                     val segmentLength = ((head[2].toInt() and 0xFF) shl 8) or (head[3].toInt() and 0xFF)
                     if (segmentLength < 2) return 0L

@@ -416,8 +416,11 @@ class TrackerBackfillViewModel @Inject constructor(
     /** Step 2: step back to the previous item in the manual queue. */
     fun previousManual() {
         _uiState.update { s ->
-            if (s.isLinkingManual || s.manualIndex <= 0) s
-            else s.copy(manualIndex = s.manualIndex - 1, manualError = null)
+            if (s.isLinkingManual || s.manualIndex <= 0) {
+                s
+            } else {
+                s.copy(manualIndex = s.manualIndex - 1, manualError = null)
+            }
         }
     }
 
@@ -478,12 +481,14 @@ class TrackerBackfillViewModel @Inject constructor(
                     autoRows = sortedAuto,
                     manualQueue = sortedManual,
                 )
+
                 sortedManual.isNotEmpty() -> state.copy(
                     phase = Phase.STEP_MANUAL,
                     autoRows = sortedAuto,
                     manualQueue = sortedManual,
                     manualIndex = 0,
                 )
+
                 else -> state.copy(
                     phase = Phase.STEP_AUTO,
                     autoRows = sortedAuto,
@@ -613,6 +618,7 @@ class TrackerBackfillViewModel @Inject constructor(
                                                         ),
                                                     )
                                                 }
+
                                                 is TrackerBackfillPlanner.ScanOutcome.NeedsManual -> {
                                                     manualList.add(
                                                         ManualItemUi(
@@ -732,6 +738,7 @@ class TrackerBackfillViewModel @Inject constructor(
         /** Tuned per tracker's real rate limit so scans stay fast without triggering 429 cascades. */
         private fun scanConcurrencyFor(service: ScrobblerService): Int = when (service) {
             ScrobblerService.KITSU -> 4
+
             ScrobblerService.ANILIST,
             ScrobblerService.MAL,
             ScrobblerService.SHIKIMORI,
@@ -741,10 +748,13 @@ class TrackerBackfillViewModel @Inject constructor(
 
         private fun scanPaceMsFor(service: ScrobblerService): Long = when (service) {
             ScrobblerService.KITSU -> 80L
+
             ScrobblerService.MAL,
             ScrobblerService.MANGABAKA,
             -> 400L
+
             ScrobblerService.SHIKIMORI -> 450L
+
             ScrobblerService.ANILIST -> 1_050L
         }
 
@@ -755,9 +765,11 @@ class TrackerBackfillViewModel @Inject constructor(
 
         private fun linkPaceMsFor(service: ScrobblerService): Long = when (service) {
             ScrobblerService.ANILIST -> 700L
+
             ScrobblerService.MAL,
             ScrobblerService.SHIKIMORI,
             -> 300L
+
             else -> 80L
         }
     }

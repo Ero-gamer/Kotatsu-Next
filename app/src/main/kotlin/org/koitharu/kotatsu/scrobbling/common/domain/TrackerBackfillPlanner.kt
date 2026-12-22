@@ -62,9 +62,7 @@ class TrackerBackfillPlanner @Inject constructor(
     }
 
     /** Fast DB-only count used to decide whether to show the one-time post-update backfill dialog. */
-    suspend fun countUnlinkedLibraryItems(service: ScrobblerService): Int {
-        return loadUnlinkedLibraryItems(service, includeDismissed = false).size
-    }
+    suspend fun countUnlinkedLibraryItems(service: ScrobblerService): Int = loadUnlinkedLibraryItems(service, includeDismissed = false).size
 
     /** Counts distinct library titles that are unlinked on at least one of [services]. */
     suspend fun countUnlinkedLibraryItems(services: List<ScrobblerService>): Int {
@@ -81,13 +79,11 @@ class TrackerBackfillPlanner @Inject constructor(
         service: ScrobblerService,
         includeDismissed: Boolean = false,
         limit: Int = MAX_BACKFILL_ITEMS,
-    ): List<LibraryBackfillTarget> {
-        return loadUnlinkedLibraryItemsByService(
-            services = listOf(service),
-            includeDismissed = includeDismissed,
-            limitPerService = limit,
-        )[service].orEmpty()
-    }
+    ): List<LibraryBackfillTarget> = loadUnlinkedLibraryItemsByService(
+        services = listOf(service),
+        includeDismissed = includeDismissed,
+        limitPerService = limit,
+    )[service].orEmpty()
 
     /**
      * Loads History + Favourites from Room once and partitions unlinked targets across [services].
@@ -241,7 +237,7 @@ class TrackerBackfillPlanner @Inject constructor(
                         title = manga.title,
                         altTitles = allAltTitles,
                         candidates = merged.values.toList(),
-                            )
+                    )
                     if (mid is TrackerTitleMatcher.MatchResult.Exact) {
                         return ScanOutcome.AutoMatched(mid.match, mid.score)
                     }
@@ -261,9 +257,11 @@ class TrackerBackfillPlanner @Inject constructor(
         val allCandidates = merged.values.toList()
         return when (val result = TrackerTitleMatcher.match(manga.title, allAltTitles, allCandidates)) {
             is TrackerTitleMatcher.MatchResult.Exact -> ScanOutcome.AutoMatched(result.match, result.score)
+
             is TrackerTitleMatcher.MatchResult.Ambiguous -> ScanOutcome.NeedsManual(
                 TrackerTitleMatcher.rankCandidates(manga.title, allAltTitles, allCandidates),
             )
+
             TrackerTitleMatcher.MatchResult.NoMatch -> ScanOutcome.NeedsManual(emptyList())
         }
     }
@@ -305,22 +303,22 @@ class TrackerBackfillPlanner @Inject constructor(
         return emptyList()
     }
 
-    private fun extractRateLimitDelayMs(err: Throwable, defaultBackoffMs: Long): Long? {
-        return when (err) {
-            is TooManyRequestExceptions -> {
-                val raw = err.getRetryDelay()
-                if (raw > 0L) raw.coerceIn(MIN_RETRY_WAIT_MS, MAX_RETRY_WAIT_MS) else defaultBackoffMs
-            }
-            is HttpStatusException -> {
-                if (err.statusCode == 429 || err.statusCode == 503) defaultBackoffMs else null
-            }
-            else -> {
-                val msg = err.message.orEmpty()
-                if ("429" in msg || "too many requests" in msg.lowercase() || "rate limit" in msg.lowercase()) {
-                    defaultBackoffMs
-                } else {
-                    null
-                }
+    private fun extractRateLimitDelayMs(err: Throwable, defaultBackoffMs: Long): Long? = when (err) {
+        is TooManyRequestExceptions -> {
+            val raw = err.getRetryDelay()
+            if (raw > 0L) raw.coerceIn(MIN_RETRY_WAIT_MS, MAX_RETRY_WAIT_MS) else defaultBackoffMs
+        }
+
+        is HttpStatusException -> {
+            if (err.statusCode == 429 || err.statusCode == 503) defaultBackoffMs else null
+        }
+
+        else -> {
+            val msg = err.message.orEmpty()
+            if ("429" in msg || "too many requests" in msg.lowercase() || "rate limit" in msg.lowercase()) {
+                defaultBackoffMs
+            } else {
+                null
             }
         }
     }

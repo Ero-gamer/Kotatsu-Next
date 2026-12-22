@@ -2,7 +2,6 @@ package org.koitharu.kotatsu.scrobbling.common.ui.backfill
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
@@ -69,10 +68,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -113,6 +114,7 @@ import org.koitharu.kotatsu.stats.ui.compose.StatsTheme
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToInt
+import android.graphics.Color as AndroidColor
 
 /**
  * Two-step library backfill:
@@ -177,12 +179,11 @@ class TrackerBackfillActivity : AppCompatActivity() {
 
     companion object {
 
-        fun newIntent(context: Context, service: ScrobblerService? = null): Intent =
-            Intent(context, TrackerBackfillActivity::class.java).apply {
-                if (service != null) {
-                    putExtra(AppRouter.KEY_ID, service.id)
-                }
+        fun newIntent(context: Context, service: ScrobblerService? = null): Intent = Intent(context, TrackerBackfillActivity::class.java).apply {
+            if (service != null) {
+                putExtra(AppRouter.KEY_ID, service.id)
             }
+        }
     }
 }
 

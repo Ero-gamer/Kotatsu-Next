@@ -28,8 +28,7 @@ object ShapeGeometry {
      * (cookie, clover, sunny). depth 0 is a circle. [petal] makes the dips sharp notches and the
      * lobes round, which reads as a flower rather than a cookie.
      */
-    fun lobed(lobes: Int, depth: Float, rotationDegrees: Float = 0f, petal: Boolean = false): FloatArray =
-        morph(lobes, depth, lobes, depth, 0f, rotationDegrees, petal)
+    fun lobed(lobes: Int, depth: Float, rotationDegrees: Float = 0f, petal: Boolean = false): FloatArray = morph(lobes, depth, lobes, depth, 0f, rotationDegrees, petal)
 
     /** Radial blend of two lobed outlines sampled at the same angles; [t] 0 is A, 1 is B. */
     fun morph(
@@ -195,19 +194,16 @@ val SquircleShape: Shape = OutlineShape(ShapeGeometry.superellipse(4f))
 object ExpressiveShapes {
 
     /** 9-sided cookie: badges and small heroes. */
-    fun cookie(depth: Float = 0.14f, rotation: Float = 0f): Shape =
-        OutlineShape(ShapeGeometry.lobed(9, depth, rotation))
+    fun cookie(depth: Float = 0.14f, rotation: Float = 0f): Shape = OutlineShape(ShapeGeometry.lobed(9, depth, rotation))
 
     /** 4-leaf clover. */
-    fun clover(depth: Float = 0.42f, rotation: Float = 45f): Shape =
-        OutlineShape(ShapeGeometry.lobed(4, depth, rotation))
+    fun clover(depth: Float = 0.42f, rotation: Float = 45f): Shape = OutlineShape(ShapeGeometry.lobed(4, depth, rotation))
 
     /** 12-point soft sun: medals. */
     fun sunny(depth: Float = 0.1f, rotation: Float = 0f): Shape = OutlineShape(ShapeGeometry.lobed(12, depth, rotation))
 
     /** Two lobed shapes blended, for spring morphs (clover into cookie and back). */
-    fun morph(lobesA: Int, depthA: Float, lobesB: Int, depthB: Float, t: Float, rotation: Float = 0f): Shape =
-        OutlineShape(ShapeGeometry.morph(lobesA, depthA, lobesB, depthB, t, rotation))
+    fun morph(lobesA: Int, depthA: Float, lobesB: Int, depthB: Float, t: Float, rotation: Float = 0f): Shape = OutlineShape(ShapeGeometry.morph(lobesA, depthA, lobesB, depthB, t, rotation))
 
     val Cookie4: Shape = OutlineShape(ShapeGeometry.lobed(4, 0.1f, 45f))
     val Cookie6: Shape = OutlineShape(ShapeGeometry.lobed(6, 0.12f))

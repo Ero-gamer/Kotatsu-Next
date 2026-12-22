@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:aapt="http://schemas.android.com/aapt"
+	android:width="108dp"
+	android:height="108dp"
+	android:viewportWidth="108"
+	android:viewportHeight="108">
+	<group android:translateX="11.545" android:translateY="11.545" android:scaleX="0.16584" android:scaleY="0.16584" android:pivotX="0" android:pivotY="0">
+		<path
+			android:pathData="M256 70 L420 163 L420 349 L256 442 L92 349 L92 163 Z"
+			android:strokeWidth="26"
+			android:strokeLineJoin="round">
+			<aapt:attr name="android:fillColor">
+				<gradient android:type="linear" android:startX="92" android:startY="70" android:endX="420" android:endY="442">
+					<item android:offset="0" android:color="#ff2f6bff" />
+					<item android:offset="0.5" android:color="#ff19d36b" />
+					<item android:offset="1" android:color="#ffff8a1f" />
+				</gradient>
+			</aapt:attr>
+			<aapt:attr name="android:strokeColor">
+				<gradient android:type="linear" android:startX="92" android:startY="70" android:endX="420" android:endY="442">
+					<item android:offset="0" android:color="#ff2f6bff" />
+					<item android:offset="0.5" android:color="#ff19d36b" />
+					<item android:offset="1" android:color="#ffff8a1f" />
+				</gradient>
+			</aapt:attr>
+		</path>
+		<group android:translateX="112.64" android:translateY="99.6" android:scaleX="0.56" android:scaleY="0.56" android:pivotX="0" android:pivotY="0">
+			<path
+				android:pathData="M120 300 C120 240 124 190 132 128 L214 196 C240 190 272 190 298 196 L380 128 C388 190 392 240 392 300 C392 392 330 428 256 428 C182 428 120 392 120 300 Z"
+				android:fillColor="#ff101216"
+				android:strokeColor="#ff101216"
+				android:strokeWidth="10"
+				android:strokeLineJoin="round" />
+			<path
+				android:pathData="M186 292 L226 324 L186 356"
+				android:strokeColor="#ffffffff"
+				android:strokeWidth="28"
+				android:strokeLineCap="round"
+				android:strokeLineJoin="round" />
+			<path
+				android:pathData="M262 292 L302 324 L262 356"
+				android:strokeColor="#ffffffff"
+				android:strokeWidth="28"
+				android:strokeLineCap="round"
+				android:strokeLineJoin="round" />
+			<path
+				android:pathData="M243 362 L269 362 L256 379 Z"
+				android:fillColor="#ffffffff" />
+		</group>
+	</group>
+</vector>

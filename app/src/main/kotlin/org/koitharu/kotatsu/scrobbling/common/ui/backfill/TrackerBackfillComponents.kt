@@ -49,11 +49,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -107,8 +109,7 @@ internal object TrackerUiText {
     const val ALL_LINKED_SUMMARY = "Every series in your library is already linked to this tracker or was skipped."
     const val NOTHING_TO_IMPORT = "Nothing to import with these filters."
 
-    fun scanning(done: Int, total: Int) =
-        if (total > 0) "Scanning your library · $done / $total" else "Scanning your library…"
+    fun scanning(done: Int, total: Int) = if (total > 0) "Scanning your library · $done / $total" else "Scanning your library…"
 
     fun linking(done: Int, total: Int) = "Linking and syncing · $done / $total"
 
@@ -127,8 +128,10 @@ internal object TrackerUiText {
 @Composable
 internal fun trackerAccent(hue: StatsHue): Color = when {
     isExpressiveDark() -> Color(hue.pastel)
+
     // Marigold's vivid tone is too light to read on a light surface; its deep tone is not.
     Color(hue.vivid).luminance() > 0.4f -> Color(hue.deep)
+
     else -> Color(hue.vivid)
 }
 

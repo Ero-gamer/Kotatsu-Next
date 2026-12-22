@@ -29,6 +29,7 @@ import org.koitharu.kotatsu.core.util.ext.toList
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.names
 import org.koitharu.kotatsu.parsers.util.toTitleCase
+import org.koitharu.kotatsu.settings.appicon.AppIconActivity
 import org.koitharu.kotatsu.settings.utils.ActivityListPreference
 import org.koitharu.kotatsu.settings.utils.CollapsibleCategory
 import org.koitharu.kotatsu.settings.utils.MultiSummaryProvider
@@ -49,6 +50,10 @@ class AppearanceSettingsFragment :
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.pref_appearance)
+        findPreference<Preference>(KEY_APP_ICON)?.setOnPreferenceClickListener {
+            startActivity(Intent(it.context, AppIconActivity::class.java))
+            true
+        }
         findPreference<SliderPreference>(AppSettings.KEY_GRID_SIZE)?.summaryProvider = PercentSummaryProvider()
         findPreference<ListPreference>(AppSettings.KEY_LIST_MODE)?.run {
             entryValues = ListMode.entries.names()
@@ -157,5 +162,10 @@ class AppearanceSettingsFragment :
         pref.summary = settings.mainNavItems.joinToString {
             getString(it.title)
         }
+    }
+
+    private companion object {
+
+        const val KEY_APP_ICON = "app_icon"
     }
 }

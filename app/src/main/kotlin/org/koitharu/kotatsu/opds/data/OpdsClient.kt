@@ -136,35 +136,31 @@ class OpdsClient @Inject constructor(
         }
     }
 
-    private fun request(catalogue: OpdsCatalogue, url: String): Request {
-        return Request.Builder()
-            .url(url)
-            .header("Accept", "application/atom+xml, application/xml;q=0.9, */*;q=0.5")
-            .apply { catalogue.authHeaderFor(url)?.let { header("Authorization", it) } }
-            .build()
-    }
+    private fun request(catalogue: OpdsCatalogue, url: String): Request = Request.Builder()
+        .url(url)
+        .header("Accept", "application/atom+xml, application/xml;q=0.9, */*;q=0.5")
+        .apply { catalogue.authHeaderFor(url)?.let { header("Authorization", it) } }
+        .build()
 
     /**
      * OkHttp already drops `Authorization` when a redirect leaves the host, but the rule here is the catalogue's own
      * host, so every hop is checked as well.
      */
-    private fun client(catalogue: OpdsCatalogue, withCallTimeout: Boolean): OkHttpClient {
-        return clientProvider.get().newBuilder()
-            .cache(null)
-            .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .apply { if (withCallTimeout) callTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS) }
-            .addNetworkInterceptor { chain ->
-                val request = chain.request()
-                if (request.header("Authorization") != null && !catalogue.isSameHost(request.url.toString())) {
-                    chain.proceed(request.newBuilder().removeHeader("Authorization").build())
-                } else {
-                    chain.proceed(request)
-                }
+    private fun client(catalogue: OpdsCatalogue, withCallTimeout: Boolean): OkHttpClient = clientProvider.get().newBuilder()
+        .cache(null)
+        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .apply { if (withCallTimeout) callTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS) }
+        .addNetworkInterceptor { chain ->
+            val request = chain.request()
+            if (request.header("Authorization") != null && !catalogue.isSameHost(request.url.toString())) {
+                chain.proceed(request.newBuilder().removeHeader("Authorization").build())
+            } else {
+                chain.proceed(request)
             }
-            .build()
-    }
+        }
+        .build()
 
     private fun checkStatus(response: Response) {
         if (response.isSuccessful) return

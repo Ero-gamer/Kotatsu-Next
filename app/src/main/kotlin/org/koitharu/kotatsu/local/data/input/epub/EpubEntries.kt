@@ -17,7 +17,9 @@ interface EpubEntries {
     fun paths(): List<String>
 }
 
-class ZipFileEntries(file: File) : EpubEntries, Closeable {
+class ZipFileEntries(file: File) :
+    EpubEntries,
+    Closeable {
 
     private val zip = ZipFile(file)
 
