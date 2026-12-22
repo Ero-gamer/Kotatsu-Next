@@ -32,4 +32,15 @@ class ScrobblingEntity(
         comment = comment,
         rating = rating,
     )
+
+    fun copy(chapter: Int) = ScrobblingEntity(
+        scrobbler = scrobbler,
+        id = id,
+        mangaId = mangaId,
+        targetId = targetId,
+        status = status,
+        chapter = chapter,
+        comment = comment,
+        rating = rating,
+    )
 }

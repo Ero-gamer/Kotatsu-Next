@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -360,6 +361,7 @@ private fun EntryRow(
 }
 
 /** Details of one book, the formats it comes in, and the download. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BookSheet(
     entry: OpdsEntry,
