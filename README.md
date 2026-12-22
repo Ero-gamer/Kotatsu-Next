@@ -11,7 +11,7 @@
 </div>
 
 <div align="center">
-  <img src="./docs/assets/typing.svg" alt="Kotatsu Next - Your manga universe, FOSS &amp; free - +800 sources, Material You" width="640" height="64" />
+  <img src="./docs/assets/typing.svg" alt="Kotatsu Next - Your manga universe, FOSS &amp; free - +1000 sources, Material You" width="640" height="64" />
 </div>
 
 <br>
@@ -33,7 +33,7 @@
 <div align="center">
 
 **Kotatsu Next** is a free, open-source manga · webtoon · manhua reader for Android,
-forked from [Kotatsu Redo](https://github.com/Kotatsu-Redo/Kotatsu-redo) with +800 working built-in sources.
+forked from [Kotatsu Redo](https://github.com/Kotatsu-Redo/Kotatsu-redo) with +1000 working built-in sources.
 The goal: preserve everything upstream does well, then make it better: a faster image pipeline, GPU page filters, trackers that link themselves, and a Compose UI.
 
 </div>
@@ -46,7 +46,7 @@ The goal: preserve everything upstream does well, then make it better: a faster 
 
 | 📚 Content | 🎨 Experience | 🔧 Utility |
 |:---:|:---:|:---:|
-| About 1,000 manga sources | Material You + Expressive theme | Cross-device sync |
+| +1000 manga sources | Material You + Expressive theme | Cross-device sync |
 | Search by name, genre & status | Standard + Webtoon reader | Password / fingerprint lock |
 | Favorites & categories | GPU page filters | Offline downloads + CBZ |
 | History, incognito mode | 12 selectable app icons | Trackers + library import |
