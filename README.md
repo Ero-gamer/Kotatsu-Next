@@ -7,7 +7,7 @@
 <br>
 
 <div align="center">
-  <img src="./design/app-icons/readme-icon.svg" alt="Kotatsu Next icon: a green cat reading an open book" width="220" height="220" />
+  <img src="./design/app-icons/readme-icon.svg" alt="Kotatsu Next icon: a green cat reading an open book" width="240" height="240" />
 </div>
 
 <div align="center">
