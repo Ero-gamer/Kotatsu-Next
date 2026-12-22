@@ -11,7 +11,7 @@
 </div>
 
 <div align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=28&pause=1000&color=C792EA&center=true&vCenter=true&width=640&lines=Kotatsu+Next;Your+manga+universe%2C+FOSS+%26+adfree;About+1%2C000+sources+%7C+Material+You" alt="Typing SVG" />
+  <img src="./docs/assets/typing.svg" alt="Kotatsu Next - Your manga universe, FOSS &amp; free - About 1,000 sources, Material You" width="640" height="64" />
 </div>
 
 <br>
