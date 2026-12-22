@@ -32,10 +32,9 @@
 
 <div align="center">
 
-> **Kotatsu Next** is a free, open-source manga · webtoon · manhua reader for Android,
-> forked from [Kotatsu Redo](https://github.com/Kotatsu-Redo/Kotatsu-redo) with about 1,000 working built-in sources.
-> The goal: preserve everything upstream does well, then make it better: a faster image pipeline,
-> GPU page filters, trackers that link themselves, and a Compose UI.
+**Kotatsu Next** is a free, open-source manga · webtoon · manhua reader for Android,
+forked from [Kotatsu Redo](https://github.com/Kotatsu-Redo/Kotatsu-redo) with +800 working built-in sources.
+The goal: preserve everything upstream does well, then make it better: a faster image pipeline, GPU page filters, trackers that link themselves, and a Compose UI.
 
 </div>
 
