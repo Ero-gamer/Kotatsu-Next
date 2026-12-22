@@ -43,6 +43,7 @@ file and each project's source link satisfy. Versions are in `gradle/libs.versio
 | Desugar JDK libs | https://github.com/google/desugar_jdk_libs | GPL-2.0 w/ Classpath Exception (verify) |
 | OkHttp, Okio, Moshi | https://github.com/square/okhttp, https://github.com/square/okio, https://github.com/square/moshi | Apache-2.0 |
 | LeakCanary (debug only) | https://github.com/square/leakcanary | Apache-2.0 |
+| Kermit (in-app logger) | https://github.com/touchlab/Kermit | Apache-2.0 |
 | AboutLibraries (licenses screen) | https://github.com/mikepenz/AboutLibraries | Apache-2.0 |
 | Coil 3 | https://github.com/coil-kt/coil | Apache-2.0 |
 | MMKV | https://github.com/Tencent/MMKV | BSD-3-Clause |
@@ -71,6 +72,18 @@ file and each project's source link satisfy. Versions are in `gradle/libs.versio
 | TachiyomiSY | https://github.com/jobobby04/TachiyomiSY | Apache-2.0 | Reader behaviour/design ideas |
 | Telephoto | https://github.com/saket/telephoto | Apache-2.0 | Zoomable image design ideas |
 | Mangayomi | https://github.com/kodjodevf/mangayomi | Apache-2.0 | Prefetch behind the visible page, black-border crop vote, scroll curve |
+
+## GPU filter shaders (SSIV `library/src/main/assets`)
+| Work | Source | License | Used for |
+|---|---|---|---|
+| AMD FidelityFX FSR 1.0 RCAS | https://github.com/GPUOpen-Effects/FidelityFX-FSR | MIT | Sharpen: RCAS (notice kept in `rcas.frag`) |
+| Adaptive-Sharpen 2018-04-14 (bacondither) | https://github.com/bacondither/Adaptive-sharpen | BSD-2-Clause | Sharpen: Adaptive-Sharpen (two passes, notice kept in the shaders) |
+| SweetFX Vibrance (CeeJayDK) | https://github.com/CeeJayDK/SweetFX | MIT | Vibrance |
+| Anime4K "Thin" (bloc97) | https://github.com/bloc97/Anime4K | MIT | Idea for Thin art lines (single-pass approximation, not a port) |
+
+## App icon
+The launcher icon (a cat reading a manga book) and the 11 alternative designs are original artwork of this project,
+drawn as vectors by `design/app-icons/generator` (GPL-3.0 with the rest of the repository).
 
 ## Ideas studied (no code copied)
 `mpreg-ca/imagedecoder` and `WebGPUViewer` were reviewed for link flags, hardening limits and color
