@@ -1,17 +1,17 @@
-Kotatsu-Redo is a fork from Kotatsu focus to maintain the sources and existing features.
+Kotatsu Next is a free, open-source manga, webtoon and manhua reader, forked from Kotatsu Redo: a faster image pipeline, GPU page filters, trackers that link themselves and a Compose UI.
 
 
 **Main Features:**
 
 
-- Online manga catalogs (with 800+ manga sources)
-- Search manga by name, genres, and more filters
+- Online manga catalogs (about 1,000 manga sources)
+- Search manga by name, genres, status and more filters
 - Favorites organized by user-defined categories
 - Reading history, bookmarks, and incognito mode support
-- Download manga and read it offline. Third-party CBZ archives are also supported
+- Download manga and read it offline. CBZ archives, PDF and EPUB files, and OPDS catalogues are supported
 - Clean and convenient Material You UI, optimized for phones, tablets, and desktop
-- Standard and Webtoon-optimized customizable reader, gesture support on reading interface
+- Standard and Webtoon-optimized customizable reader with gestures and GPU color and sharpness filters (vibrance, sharpen, deband, denoise, thicker or thinner art lines)
 - Notifications about new chapters with updates feed, manga recommendations (with filters)
-- Integration with manga tracking services: Shikimori, AniList, MyAnimeList, Kitsu
+- Integration with manga tracking services: Shikimori, AniList, MyAnimeList, Kitsu, MangaBaka, with auto-track and library import
 - Password / fingerprint-protected access to the app
-- Support for older devices running Android 5+
+- Twelve selectable app icons, reading stats, and support for older devices running Android 7+
