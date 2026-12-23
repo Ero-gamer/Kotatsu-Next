@@ -1023,6 +1023,7 @@
     <string name="content_type_image_set">Image set</string>
     <string name="content_type_artist_cg">Artist CG</string>
     <string name="content_type_game_cg">Game CG</string>
+    <string name="content_type_book">Book</string>
     <string name="debug">Debug</string>
     <string name="source_code">Source code</string>
     <string name="error_image_format">Unsupported image format: %s</string>
