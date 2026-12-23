@@ -37,7 +37,7 @@ object AppIcons {
     const val DESIGN_COUNT = 12
 
     /** The icon the manifest enables by default. */
-    val DEFAULT = AppIcon(design = 4, variant = AppIconVariant.AUTO)
+    val DEFAULT = AppIcon(design = 4, variant = AppIconVariant.COLOR)
 
     val designNames = intArrayOf(
         R.string.app_icon_design_01, R.string.app_icon_design_02, R.string.app_icon_design_03,
