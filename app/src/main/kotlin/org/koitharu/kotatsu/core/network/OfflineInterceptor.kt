@@ -72,7 +72,8 @@ class OfflineInterceptor(
             val host = lowercase()
             if (host == "localhost" || host.endsWith(".local") || '.' !in host && ':' !in host) return true
             if (':' in host) {
-                return host == "::1" || host.startsWith("fc") || host.startsWith("fd") || LINK_LOCAL_V6.containsMatchIn(host)
+                return host == "::1" || host.startsWith("fc") || host.startsWith("fd") ||
+                    LINK_LOCAL_V6.containsMatchIn(host)
             }
             val parts = IPV4.matchEntire(host)?.groupValues?.drop(1)?.map { it.toInt() } ?: return false
             val (a, b) = parts
