@@ -7,6 +7,7 @@ import org.koitharu.kotatsu.core.log.AppLog
 import java.io.EOFException
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.net.NoRouteToHostException
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -18,7 +19,7 @@ import javax.net.ssl.SSLException
  *
  * Deliberately NOT retried: 503 (Cloudflare challenge — [CloudFlareInterceptor] must see it),
  * 429 (handled by [RateLimitInterceptor]), any response carrying Retry-After, DNS/SSL
- * failures (deterministic), and cancelled calls.
+ * failures (deterministic), "no network" ([OfflineInterceptor]), and cancelled calls.
  */
 class RetryInterceptor(
     private val maxRetries: Int = 2,
@@ -66,7 +67,7 @@ class RetryInterceptor(
      */
     private fun IOException.isTransient(): Boolean = when (this) {
         is SocketTimeoutException, is SocketException, is EOFException -> true
-        is UnknownHostException, is SSLException -> false
+        is UnknownHostException, is SSLException, is NoRouteToHostException -> false
         is InterruptedIOException -> false
         else -> javaClass.simpleName.let { it == "StreamResetException" || it == "ConnectionShutdownException" }
     }
