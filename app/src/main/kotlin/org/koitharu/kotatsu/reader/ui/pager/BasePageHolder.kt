@@ -39,6 +39,7 @@ import org.koitharu.kotatsu.core.exceptions.resolve.ExceptionResolver
 import org.koitharu.kotatsu.core.image.CoilImageView
 import org.koitharu.kotatsu.core.image.ImageFormatProbe
 import org.koitharu.kotatsu.core.image.codecs.NativeAnimatedDrawable
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.prefs.ReaderBackground
 import org.koitharu.kotatsu.core.ui.list.lifecycle.LifecycleAwareViewHolder
@@ -183,6 +184,7 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     private var preparingStatusRunnable: Runnable? = null
     private var lastColorFilter: Any? = UNSET_SENTINEL
+    private var lastFilterLog: String? = null
     private var tileLoadErrorCount = 0
     private var autoRetryCount = 0
     private var lastToggleRunning: Boolean? = null
@@ -777,6 +779,11 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     protected fun applyColorFilter() {
         val filter = settings.effectiveColorFilter
+        val summary = filter?.summary() ?: "none"
+        if (summary != lastFilterLog) {
+            lastFilterLog = summary
+            AppLog.d("reader.filter") { "page ready=${ssiv.isReady} animated=$isAnimatedPage: $summary" }
+        }
         if (ssiv.isReady) {
             ssiv.colorFilter = filter?.toColorFilter(autoStats)
             ssiv.overlayColor = filter?.overlayColorForMode() ?: 0

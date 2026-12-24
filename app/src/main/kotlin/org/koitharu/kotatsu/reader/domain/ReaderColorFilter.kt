@@ -89,6 +89,28 @@ data class ReaderColorFilter(
     /** How the colour overlay mixes with the page: 0 normal, 1 multiply, 2 screen, 3 overlay, 4 lighten, 5 darken. */
     val overlayMode: Int = 0,
 ) {
+    /** The settings that are not at their default, as `name=value` for the log; `none` for an empty filter. */
+    fun summary(): String = buildList {
+        if (brightness != 0f) add("brightness=$brightness")
+        if (contrast != 0f) add("contrast=$contrast")
+        if (saturation != 0f) add("saturation=$saturation")
+        if (vibrance != 0f) add("vibrance=$vibrance")
+        if (denoise != 0f) add("denoise=$denoise")
+        if (rcas != 0f) add("rcas=$rcas")
+        if (adaptiveSharpen != 0f) add("adaptiveSharpen=$adaptiveSharpen")
+        if (deband != 0f) add("deband=$deband")
+        if (binarize != 0f) add("binarize=$binarize")
+        if (isInverted) add("invert")
+        if (isGrayscale) add("grayscale")
+        if (isBookBackground) add("book")
+        if (isLineDarkenEnabled) add("darken")
+        if (isLineThinEnabled) add("thin")
+        if (isAutoContrast) add("autoContrast")
+        if (isAutoBrightness) add("autoBrightness")
+        if (isAutoSaturation) add("autoSaturation")
+        if (overlayAlpha != 0f) add("overlay=($overlayRed,$overlayGreen,$overlayBlue)@$overlayAlpha mode=$overlayMode")
+    }.ifEmpty { listOf("none") }.joinToString(" ")
+
     /** True when any per-page auto filter is on (the page's stats are then needed). */
     val hasAuto: Boolean
         get() = isAutoContrast || isAutoBrightness || isAutoSaturation
@@ -345,7 +367,7 @@ private inline fun View.updateOverlay(change: OverlayForeground.() -> Unit) {
     }
 }
 
-/** The plain overlay colour, then the blended tint over it; both clipped to the image on a SubsamplingScaleImageView. */
+/** The plain overlay colour, then the blended tint over it, both clipped to the image on an SSIV. */
 private class OverlayForeground(private val view: View) : Drawable() {
     var normalColor = 0
     var tintColor = 0

@@ -24,6 +24,7 @@ import kotlinx.coroutines.withContext
 import okio.IOException
 import org.koitharu.kotatsu.core.exceptions.resolve.ExceptionResolver
 import org.koitharu.kotatsu.core.image.codecs.NativeCodecsUnavailableException
+import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.throttle
@@ -277,6 +278,10 @@ class PageViewModel(
             mask == null -> trim
             trim == null -> Rect(0, 0, mask.sourceWidth, mask.visibleHeight)
             else -> Rect(trim.left, mask.toVisible(trim.top), trim.right, mask.toVisible(trim.bottom))
+        }
+        AppLog.d("reader.page") {
+            "present ${uri.lastPathSegment} crop=$isCrop bounds=$cachedBounds masked=${mask != null} " +
+                "converted=$isConverted"
         }
         state.value = PageState.Loaded(uri.toImageSource(cachedBounds), isConverted, mask)
     }
