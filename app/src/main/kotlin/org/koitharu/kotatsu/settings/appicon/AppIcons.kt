@@ -68,7 +68,9 @@ object AppIcons {
      * Once, after the default alias changed: when the user had picked an icon, that alias is explicitly enabled and
      * the old default explicitly disabled, but the new default is still in the manifest state (enabled), so the
      * launcher would show two entries. Disables it explicitly then. Nothing changes for a user who never picked one.
+     * Synchronized with [apply], so a pick made meanwhile is never undone by a stale check.
      */
+    @Synchronized
     fun migrateDefault(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (prefs.getBoolean(KEY_DEFAULT_MIGRATED, false)) return
@@ -92,13 +94,19 @@ object AppIcons {
     /** The icon the launcher currently shows. */
     fun current(context: Context): AppIcon {
         val pm = context.packageManager
-        return runCatching { all.firstOrNull { pm.isShown(context, it) } }.getOrNull() ?: DEFAULT
+        // An explicit pick wins over the manifest default, also while the one-time migration has not run yet
+        return runCatching {
+            all.firstOrNull {
+                pm.getComponentEnabledSetting(context.component(it)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            } ?: all.firstOrNull { pm.isShown(context, it) }
+        }.getOrNull() ?: DEFAULT
     }
 
     /**
      * Shows [target] in the launcher: it is enabled first, so the app never has no launcher entry,
      * then every other shown alias is disabled.
      */
+    @Synchronized
     fun apply(context: Context, target: AppIcon): Boolean = runCatching {
         val pm = context.packageManager
         pm.setComponentEnabledSetting(
