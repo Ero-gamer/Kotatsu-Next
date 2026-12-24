@@ -1954,11 +1954,11 @@
 		</activity-alias>
 		<activity-alias
 			android:name="org.koitharu.kotatsu.icon.I04Auto"
-			android:enabled="true"
+			android:enabled="false"
 			android:exported="true"
-			android:icon="@mipmap/ic_launcher"
+			android:icon="@mipmap/ic_i04_auto"
 			android:label="@string/app_name"
-			android:roundIcon="@mipmap/ic_launcher_round"
+			android:roundIcon="@mipmap/ic_i04_auto"
 			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />
@@ -2019,11 +2019,11 @@
 		</activity-alias>
 		<activity-alias
 			android:name="org.koitharu.kotatsu.icon.I04Color"
-			android:enabled="false"
+			android:enabled="true"
 			android:exported="true"
-			android:icon="@mipmap/ic_i04_color"
+			android:icon="@mipmap/ic_launcher"
 			android:label="@string/app_name"
-			android:roundIcon="@mipmap/ic_i04_color"
+			android:roundIcon="@mipmap/ic_launcher_round"
 			android:targetActivity="org.koitharu.kotatsu.main.ui.MainActivity">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />

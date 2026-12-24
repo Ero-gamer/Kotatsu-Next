@@ -34,6 +34,7 @@ import org.koitharu.kotatsu.local.data.index.LocalMangaIndex
 import org.koitharu.kotatsu.local.domain.model.LocalManga
 import org.koitharu.kotatsu.parsers.util.suspendlazy.getOrNull
 import org.koitharu.kotatsu.reader.domain.PageStatsEngine
+import org.koitharu.kotatsu.settings.appicon.AppIcons
 import org.koitharu.kotatsu.settings.work.WorkScheduleManager
 import java.security.Security
 import javax.inject.Inject
@@ -112,6 +113,7 @@ open class BaseApp :
             setupDatabaseObservers()
             localStorageChanges.collect(localMangaIndexProvider.get())
         }
+        processLifecycleScope.launch(Dispatchers.Default) { AppIcons.migrateDefault(this@BaseApp) }
         PageStatsEngine.attach(database)
         workScheduleManager.init()
     }

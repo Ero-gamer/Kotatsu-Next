@@ -86,8 +86,8 @@ def main(write_repo=True, preview=True):
                 svgs[f'{name}_night.svg'] = svg_doc([], fgs['dark'], ft, '#000000')
         if i == 4:
             for suffix in ('', '_round'):
-                files[f'mipmap-anydpi-v26/ic_launcher{suffix}.xml'] = files[f'mipmap-anydpi-v26/ic_i04_auto.xml']
-                files[f'mipmap-anydpi/ic_launcher{suffix}.xml'] = files[f'mipmap-anydpi/ic_i04_auto.xml']
+                files[f'mipmap-anydpi-v26/ic_launcher{suffix}.xml'] = files[f'mipmap-anydpi-v26/ic_i04_color.xml']
+                files[f'mipmap-anydpi/ic_launcher{suffix}.xml'] = files[f'mipmap-anydpi/ic_i04_color.xml']
             nm = XF  # nightly: grey glyph on light grey
             files['__nightly_fg'] = vector([L(geom_d(d['mono']()), '#5a5a5a', eo=True)], ft)
     # values
@@ -101,7 +101,7 @@ def main(write_repo=True, preview=True):
     for i in sorted(D):
         for v in VARIANTS:
             comp = f'I{i:02d}{v.capitalize()}'
-            default = (i == 4 and v == 'auto')
+            default = (i == 4 and v == 'color')
             ic = '@mipmap/ic_launcher' if default else f'@mipmap/ic_i{i:02d}_{v}'
             ir = '@mipmap/ic_launcher_round' if default else ic
             manifest.append(f'\t\t<activity-alias\n\t\t\tandroid:name="org.koitharu.kotatsu.icon.{comp}"\n\t\t\tandroid:enabled="{"true" if default else "false"}"\n'
