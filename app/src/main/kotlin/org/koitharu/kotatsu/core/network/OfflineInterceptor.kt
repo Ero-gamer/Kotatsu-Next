@@ -63,6 +63,8 @@ class OfflineInterceptor(
 
         const val UNREACHABLE_MS = 3_000L
         const val MAX_CHAIN = 32
+        /** fe80::/10: fe80 to febf. */
+        val LINK_LOCAL_V6 = Regex("^fe[89ab][0-9a-f]:")
         val IPV4 = Regex("""(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})""")
 
         /** localhost, a bare or `.local` name, a private / loopback / link-local IPv4 or IPv6 literal. */
@@ -70,7 +72,7 @@ class OfflineInterceptor(
             val host = lowercase()
             if (host == "localhost" || host.endsWith(".local") || '.' !in host && ':' !in host) return true
             if (':' in host) {
-                return host == "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80")
+                return host == "::1" || host.startsWith("fc") || host.startsWith("fd") || LINK_LOCAL_V6.containsMatchIn(host)
             }
             val parts = IPV4.matchEntire(host)?.groupValues?.drop(1)?.map { it.toInt() } ?: return false
             val (a, b) = parts
