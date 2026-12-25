@@ -69,8 +69,11 @@ class RetryInterceptor(
     private fun IOException.isTransient(): Boolean = when (this) {
         // First: NoRouteToHostException is a SocketException, so it would otherwise count as transient
         is NoRouteToHostException, is UnknownHostException, is SSLException -> false
+
         is SocketTimeoutException, is SocketException, is EOFException -> true
+
         is InterruptedIOException -> false
+
         else -> javaClass.simpleName.let { it == "StreamResetException" || it == "ConnectionShutdownException" }
     }
 }
