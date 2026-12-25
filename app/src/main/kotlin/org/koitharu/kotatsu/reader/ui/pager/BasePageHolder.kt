@@ -496,6 +496,7 @@ abstract class BasePageHolder<B : ViewBinding>(
         resetAnimated()
         resetAutoLevels()
         lastColorFilter = UNSET_SENTINEL
+        lastFilterLog = null
         tileLoadErrorCount = 0
         autoRetryCount = 0
     }

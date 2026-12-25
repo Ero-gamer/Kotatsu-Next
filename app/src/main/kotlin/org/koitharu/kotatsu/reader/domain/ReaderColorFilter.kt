@@ -7,6 +7,7 @@ import android.graphics.ColorFilter
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
@@ -14,6 +15,8 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.view.View
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
+import com.google.android.material.imageview.ShapeableImageView
+import com.google.android.material.shape.ShapeAppearancePathProvider
 
 /**
  * Immutable snapshot of all reader color-correction parameters.
@@ -382,6 +385,9 @@ private class OverlayForeground(private val view: View) : Drawable() {
     private val normalPaint = Paint()
     private val tintPaint = Paint()
     private val rect = RectF()
+    private val clipRect = RectF()
+    private val clipPath = Path()
+    private val pathProvider = ShapeAppearancePathProvider()
 
     val isEmpty: Boolean
         get() = Color.alpha(normalColor) == 0 && (tintMode == null || Color.alpha(tintColor) == 0)
@@ -391,6 +397,8 @@ private class OverlayForeground(private val view: View) : Drawable() {
 
     override fun draw(canvas: Canvas) {
         if (!fillRect()) return
+        val saved = canvas.save()
+        clipToShape(canvas)
         if (Color.alpha(normalColor) != 0) {
             normalPaint.color = normalColor
             canvas.drawRect(rect, normalPaint)
@@ -399,6 +407,15 @@ private class OverlayForeground(private val view: View) : Drawable() {
             tintPaint.color = tintColor
             canvas.drawRect(rect, tintPaint)
         }
+        canvas.restoreToCount(saved)
+    }
+
+    /** Rounded corners of a `ShapeableImageView` are cut out of its content, so the foreground has to follow them. */
+    private fun clipToShape(canvas: Canvas) {
+        if (view !is ShapeableImageView) return
+        clipRect.set(bounds)
+        pathProvider.calculatePath(view.shapeAppearanceModel, 1f, clipRect, clipPath)
+        canvas.clipPath(clipPath)
     }
 
     /** The displayed image rectangle (axis aligned for every rotation) or, for any other view, the view itself. */

@@ -27,7 +27,8 @@ class RetryInterceptor(
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        if (request.method != "GET" && request.method != "HEAD") {
+        // only-if-cached is how OfflineInterceptor reads the cache: its 504 for a miss is final, not a flaky server
+        if ((request.method != "GET" && request.method != "HEAD") || request.cacheControl.onlyIfCached) {
             return chain.proceed(request)
         }
         var attempt = 0

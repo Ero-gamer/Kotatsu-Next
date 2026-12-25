@@ -3,11 +3,14 @@ package org.koitharu.kotatsu.core.network
 import android.os.SystemClock
 import android.system.ErrnoException
 import android.system.OsConstants
+import okhttp3.CacheControl
 import okhttp3.Interceptor
+import okhttp3.Request
 import okhttp3.Response
 import org.koitharu.kotatsu.core.log.AppLog
 import java.io.IOException
 import java.net.NoRouteToHostException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Fails a request at once while the device has no network, instead of letting it wait for connect timeouts (and be
@@ -16,16 +19,16 @@ import java.net.NoRouteToHostException
  *
  * Two signals, because the platform's own state can lag behind or claim a network that goes nowhere (a VPN or Wi-Fi
  * that is "connected" without a route): [isOnline] (also honours the "offline check disabled" setting), and a connect
- * that just failed with ENETUNREACH, which keeps new requests failing for [UNREACHABLE_MS].
- * Hosts on the local network (a self-hosted OPDS server, a LAN proxy) are never blocked by the first signal.
+ * that just failed with ENETUNREACH, which keeps new requests to that host failing for [UNREACHABLE_MS].
+ * Hosts on the local network (a self-hosted OPDS server, a LAN proxy) are never blocked.
+ * A GET or HEAD that is turned away is still answered from the HTTP cache when it holds the response.
  * Has to wrap [RetryInterceptor], so a request that is turned away is not retried.
  */
 class OfflineInterceptor(
     private val isOnline: () -> Boolean,
 ) : Interceptor {
 
-    @Volatile
-    private var unreachableUntil = 0L
+    private val unreachable = ConcurrentHashMap<String, Long>()
 
     @Volatile
     private var blocking = false
@@ -36,19 +39,45 @@ class OfflineInterceptor(
         if (host.isLocalHost()) {
             return chain.proceed(request)
         }
-        if (!isOnline() || SystemClock.elapsedRealtime() < unreachableUntil) {
-            setBlocking(true)
-            throw NoRouteToHostException("No network connection (${request.method} $host)")
+        val online = isOnline()
+        setBlocking(!online)
+        if (!online || isCoolingDown(host)) {
+            return fromCacheOrFail(chain, request, host)
         }
-        setBlocking(false)
         try {
             return chain.proceed(request)
         } catch (e: IOException) {
             if (e.isNetworkUnreachable()) {
-                unreachableUntil = SystemClock.elapsedRealtime() + UNREACHABLE_MS
+                markUnreachable(host)
             }
             throw e
         }
+    }
+
+    /** Offline: a cached response (even a stale one) beats an error; the cache answers 504 when it has none. */
+    private fun fromCacheOrFail(chain: Interceptor.Chain, request: Request, host: String): Response {
+        if (request.method == "GET" || request.method == "HEAD") {
+            val cached = chain.proceed(request.newBuilder().cacheControl(CacheControl.FORCE_CACHE).build())
+            if (cached.code != HTTP_UNSATISFIABLE) return cached
+            cached.close()
+        }
+        throw NoRouteToHostException("No network connection (${request.method} $host)")
+    }
+
+    private fun isCoolingDown(host: String): Boolean {
+        val until = unreachable[host] ?: return false
+        if (SystemClock.elapsedRealtime() < until) return true
+        unreachable.remove(host, until)
+        return false
+    }
+
+    private fun markUnreachable(host: String) {
+        val now = SystemClock.elapsedRealtime()
+        if (unreachable.size >= MAX_HOSTS) {
+            unreachable.values.removeAll { it <= now }
+            if (unreachable.size >= MAX_HOSTS) unreachable.clear()
+        }
+        unreachable[host] = now + UNREACHABLE_MS
     }
 
     private fun setBlocking(value: Boolean) {
@@ -63,19 +92,29 @@ class OfflineInterceptor(
 
         const val UNREACHABLE_MS = 3_000L
         const val MAX_CHAIN = 32
+        const val MAX_HOSTS = 64
+        const val HTTP_UNSATISFIABLE = 504
+
         /** fe80::/10: fe80 to febf. */
         val LINK_LOCAL_V6 = Regex("^fe[89ab][0-9a-f]:")
         val IPV4 = Regex("""(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})""")
 
         /** localhost, a bare or `.local` name, a private / loopback / link-local IPv4 or IPv6 literal. */
         fun String.isLocalHost(): Boolean {
-            val host = lowercase()
-            if (host == "localhost" || host.endsWith(".local") || '.' !in host && ':' !in host) return true
-            if (':' in host) {
-                return host == "::1" || host.startsWith("fc") || host.startsWith("fd") ||
-                    LINK_LOCAL_V6.containsMatchIn(host)
+            val host = lowercase().removeSuffix(".")
+            return when {
+                host == "localhost" || host.endsWith(".local") -> true
+                ':' in host -> host.isLocalIpv6()
+                '.' !in host -> true
+                else -> host.isLocalIpv4()
             }
-            val parts = IPV4.matchEntire(host)?.groupValues?.drop(1)?.map { it.toInt() } ?: return false
+        }
+
+        fun String.isLocalIpv6(): Boolean =
+            this == "::1" || startsWith("fc") || startsWith("fd") || LINK_LOCAL_V6.containsMatchIn(this)
+
+        fun String.isLocalIpv4(): Boolean {
+            val parts = IPV4.matchEntire(this)?.groupValues?.drop(1)?.map { it.toInt() } ?: return false
             val (a, b) = parts
             return a == 10 || a == 127 || (a == 172 && b in 16..31) || (a == 192 && b == 168) || (a == 169 && b == 254)
         }
