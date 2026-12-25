@@ -66,13 +66,16 @@ class RetryInterceptor(
      * Timeouts, resets, EOF and a connection that went away (HTTP/2 stream reset, ping timeout, shutdown of a stale
      * pooled socket) are transient. DNS, TLS and cancellation are deterministic: no retry.
      */
-    private fun IOException.isTransient(): Boolean = when (this) {
+    private fun IOException.isTransient(): Boolean = when {
         // First: NoRouteToHostException is a SocketException, so it would otherwise count as transient
-        is NoRouteToHostException, is UnknownHostException, is SSLException -> false
+        this is NoRouteToHostException || this is UnknownHostException || this is SSLException -> false
 
-        is SocketTimeoutException, is SocketException, is EOFException -> true
+        // A connect that failed with ENETUNREACH (wrapped in a ConnectException) goes nowhere on a retry either
+        isNetworkUnreachable() -> false
 
-        is InterruptedIOException -> false
+        this is SocketTimeoutException || this is SocketException || this is EOFException -> true
+
+        this is InterruptedIOException -> false
 
         else -> javaClass.simpleName.let { it == "StreamResetException" || it == "ConnectionShutdownException" }
     }

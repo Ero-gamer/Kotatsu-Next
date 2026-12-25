@@ -56,7 +56,10 @@ class OfflineInterceptor(
 
     /** Offline: a cached response (even a stale one) beats an error; the cache answers 504 when it has none. */
     private fun fromCacheOrFail(chain: Interceptor.Chain, request: Request, host: String): Response {
-        if (request.method == "GET" || request.method == "HEAD") {
+        val cacheControl = request.cacheControl
+        // A caller that asked for a fresh answer (the parsers manifest check) gets the failure, not a stale copy.
+        val mayUseCache = !cacheControl.noCache && !cacheControl.noStore
+        if (mayUseCache && (request.method == "GET" || request.method == "HEAD")) {
             val cached = chain.proceed(request.newBuilder().cacheControl(CacheControl.FORCE_CACHE).build())
             if (cached.code != HTTP_UNSATISFIABLE) return cached
             cached.close()
@@ -75,7 +78,9 @@ class OfflineInterceptor(
         val now = SystemClock.elapsedRealtime()
         if (unreachable.size >= MAX_HOSTS) {
             unreachable.values.removeAll { it <= now }
-            if (unreachable.size >= MAX_HOSTS) unreachable.clear()
+            if (unreachable.size >= MAX_HOSTS) {
+                unreachable.entries.minByOrNull { it.value }?.let { unreachable.remove(it.key, it.value) }
+            }
         }
         unreachable[host] = now + UNREACHABLE_MS
     }
@@ -91,7 +96,6 @@ class OfflineInterceptor(
     private companion object {
 
         const val UNREACHABLE_MS = 3_000L
-        const val MAX_CHAIN = 32
         const val MAX_HOSTS = 64
         const val HTTP_UNSATISFIABLE = 504
 
@@ -117,19 +121,21 @@ class OfflineInterceptor(
             val (a, b) = parts
             return a == 10 || a == 127 || (a == 172 && b in 16..31) || (a == 192 && b == 168) || (a == 169 && b == 254)
         }
-
-        /** True when [this] or anything it was caused by or suppressed is a connect that failed with ENETUNREACH. */
-        fun Throwable.isNetworkUnreachable(): Boolean {
-            val seen = HashSet<Throwable>()
-            val queue = ArrayDeque<Throwable>().also { it.add(this) }
-            while (queue.isNotEmpty()) {
-                val e = queue.removeFirst()
-                if (!seen.add(e) || seen.size > MAX_CHAIN) continue
-                if (e is ErrnoException && e.errno == OsConstants.ENETUNREACH) return true
-                e.cause?.let { queue.add(it) }
-                queue.addAll(e.suppressed)
-            }
-            return false
-        }
     }
+}
+
+private const val MAX_CAUSE_CHAIN = 32
+
+/** True when [this] or anything it was caused by or suppressed is a connect that failed with ENETUNREACH. */
+internal fun Throwable.isNetworkUnreachable(): Boolean {
+    val seen = HashSet<Throwable>()
+    val queue = ArrayDeque<Throwable>().also { it.add(this) }
+    while (queue.isNotEmpty()) {
+        val e = queue.removeFirst()
+        if (!seen.add(e) || seen.size > MAX_CAUSE_CHAIN) continue
+        if (e is ErrnoException && e.errno == OsConstants.ENETUNREACH) return true
+        e.cause?.let { queue.add(it) }
+        queue.addAll(e.suppressed)
+    }
+    return false
 }

@@ -413,7 +413,12 @@ private class OverlayForeground(private val view: View) : Drawable() {
     /** Rounded corners of a `ShapeableImageView` are cut out of its content, so the foreground has to follow them. */
     private fun clipToShape(canvas: Canvas) {
         if (view !is ShapeableImageView) return
-        clipRect.set(bounds)
+        clipRect.set(
+            bounds.left + view.paddingLeft.toFloat(),
+            bounds.top + view.paddingTop.toFloat(),
+            bounds.right - view.paddingRight.toFloat(),
+            bounds.bottom - view.paddingBottom.toFloat(),
+        )
         pathProvider.calculatePath(view.shapeAppearanceModel, 1f, clipRect, clipPath)
         canvas.clipPath(clipPath)
     }
