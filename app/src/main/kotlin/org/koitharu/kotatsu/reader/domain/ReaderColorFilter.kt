@@ -1,15 +1,22 @@
 package org.koitharu.kotatsu.reader.domain
 
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
 import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
-import android.graphics.drawable.ColorDrawable
+import android.graphics.PorterDuffXfermode
+import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.view.View
-import org.koitharu.kotatsu.R
+import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
+import com.google.android.material.imageview.ShapeableImageView
+import com.google.android.material.shape.ShapeAppearancePathProvider
 
 /**
  * Immutable snapshot of all reader color-correction parameters.
@@ -85,6 +92,28 @@ data class ReaderColorFilter(
     /** How the colour overlay mixes with the page: 0 normal, 1 multiply, 2 screen, 3 overlay, 4 lighten, 5 darken. */
     val overlayMode: Int = 0,
 ) {
+    /** The settings that are not at their default, as `name=value` for the log; `none` for an empty filter. */
+    fun summary(): String = buildList {
+        if (brightness != 0f) add("brightness=$brightness")
+        if (contrast != 0f) add("contrast=$contrast")
+        if (saturation != 0f) add("saturation=$saturation")
+        if (vibrance != 0f) add("vibrance=$vibrance")
+        if (denoise != 0f) add("denoise=$denoise")
+        if (rcas != 0f) add("rcas=$rcas")
+        if (adaptiveSharpen != 0f) add("adaptiveSharpen=$adaptiveSharpen")
+        if (deband != 0f) add("deband=$deband")
+        if (binarize != 0f) add("binarize=$binarize")
+        if (isInverted) add("invert")
+        if (isGrayscale) add("grayscale")
+        if (isBookBackground) add("book")
+        if (isLineDarkenEnabled) add("darken")
+        if (isLineThinEnabled) add("thin")
+        if (isAutoContrast) add("autoContrast")
+        if (isAutoBrightness) add("autoBrightness")
+        if (isAutoSaturation) add("autoSaturation")
+        if (overlayAlpha != 0f) add("overlay=($overlayRed,$overlayGreen,$overlayBlue)@$overlayAlpha mode=$overlayMode")
+    }.ifEmpty { listOf("none") }.joinToString(" ")
+
     /** True when any per-page auto filter is on (the page's stats are then needed). */
     val hasAuto: Boolean
         get() = isAutoContrast || isAutoBrightness || isAutoSaturation
@@ -305,14 +334,7 @@ data class ReaderColorFilter(
  * Draws [color] (see [ReaderColorFilter.overlayColor]) above the content of a view that is not a
  * `SubsamplingScaleImageView`, as its foreground. It covers the whole view, so any letterbox is tinted as well.
  */
-fun View.applyOverlay(color: Int) {
-    val current = (foreground as? ColorDrawable)?.color
-    if (Color.alpha(color) == 0) {
-        if (foreground != null) foreground = null
-    } else if (current != color) {
-        foreground = ColorDrawable(color)
-    }
-}
+fun View.applyOverlay(color: Int) = updateOverlay { normalColor = color }
 
 private fun overlayBlendMode(mode: Int): PorterDuff.Mode? = when (mode) {
     1 -> PorterDuff.Mode.MULTIPLY
@@ -324,21 +346,102 @@ private fun overlayBlendMode(mode: Int): PorterDuff.Mode? = when (mode) {
 }
 
 /**
- * Blends [color] (straight alpha) into everything this view draws with blend [mode] (1 multiply, 2 screen, 3 overlay,
- * 4 lighten, 5 darken), like Tachiyomi's custom colour filter. A hardware layer whose paint carries the colour filter
- * does it on the finished picture; mode 0 or an invisible colour puts the view back as it was.
+ * Blends [color] (straight alpha) into everything this view drew with blend [mode] (1 multiply, 2 screen, 3 overlay,
+ * 4 lighten, 5 darken), like Tachiyomi's custom colour filter. It is one blended rectangle drawn over the finished
+ * page, as the view's foreground: on a `SubsamplingScaleImageView` only over the image itself. A hardware layer
+ * (the first take) was rendered at the view's old size and then scaled, so the page went blurry as soon as it was
+ * zoomed or its crop resized the view, and the layer was one more full-size texture per page.
+ * Mode 0 or an invisible colour puts the view back as it was.
  */
-fun View.applyTint(color: Int, mode: Int) {
-    val blend = overlayBlendMode(mode)
-    if (blend == null || Color.alpha(color) == 0) {
-        if (getTag(R.id.tag_overlay_blend) != null) {
-            setLayerType(View.LAYER_TYPE_NONE, null)
-            setTag(R.id.tag_overlay_blend, null)
-        }
-        return
+fun View.applyTint(color: Int, mode: Int) = updateOverlay {
+    tintColor = color
+    tintMode = overlayBlendMode(mode)
+}
+
+private inline fun View.updateOverlay(change: OverlayForeground.() -> Unit) {
+    val current = foreground as? OverlayForeground
+    val overlay = current ?: OverlayForeground(this)
+    val before = overlay.signature()
+    overlay.change()
+    when {
+        overlay.isEmpty -> if (current != null) foreground = null
+        current == null -> foreground = overlay
+        before != overlay.signature() -> overlay.invalidateSelf()
     }
-    val key = (color.toLong() shl 8) or mode.toLong()
-    if (getTag(R.id.tag_overlay_blend) == key) return
-    setLayerType(View.LAYER_TYPE_HARDWARE, Paint().apply { colorFilter = PorterDuffColorFilter(color, blend) })
-    setTag(R.id.tag_overlay_blend, key)
+}
+
+/** The plain overlay colour, then the blended tint over it, both clipped to the image on an SSIV. */
+private class OverlayForeground(private val view: View) : Drawable() {
+    var normalColor = 0
+    var tintColor = 0
+    var tintMode: PorterDuff.Mode? = null
+        set(value) {
+            if (field != value) {
+                field = value
+                tintPaint.xfermode = value?.let { PorterDuffXfermode(it) }
+            }
+        }
+
+    private val normalPaint = Paint()
+    private val tintPaint = Paint()
+    private val rect = RectF()
+    private val clipRect = RectF()
+    private val clipPath = Path()
+    private val pathProvider = ShapeAppearancePathProvider()
+
+    val isEmpty: Boolean
+        get() = Color.alpha(normalColor) == 0 && (tintMode == null || Color.alpha(tintColor) == 0)
+
+    fun signature(): Long = ((normalColor.toLong() and 0xFFFFFFFFL) * 31 + (tintColor.toLong() and 0xFFFFFFFFL)) * 31 +
+        (tintMode?.ordinal ?: -1)
+
+    override fun draw(canvas: Canvas) {
+        if (!fillRect()) return
+        val saved = canvas.save()
+        clipToShape(canvas)
+        if (Color.alpha(normalColor) != 0) {
+            normalPaint.color = normalColor
+            canvas.drawRect(rect, normalPaint)
+        }
+        if (tintMode != null && Color.alpha(tintColor) != 0) {
+            tintPaint.color = tintColor
+            canvas.drawRect(rect, tintPaint)
+        }
+        canvas.restoreToCount(saved)
+    }
+
+    /** Rounded corners of a `ShapeableImageView` are cut out of its content, so the foreground has to follow them. */
+    private fun clipToShape(canvas: Canvas) {
+        if (view !is ShapeableImageView) return
+        // The view's own padding, as ShapeableImageView insets its mask; the drawable's bounds may or may not
+        // exclude it already.
+        clipRect.set(
+            view.paddingLeft.toFloat(),
+            view.paddingTop.toFloat(),
+            (view.width - view.paddingRight).toFloat(),
+            (view.height - view.paddingBottom).toFloat(),
+        )
+        pathProvider.calculatePath(view.shapeAppearanceModel, 1f, clipRect, clipPath)
+        canvas.clipPath(clipPath)
+    }
+
+    /** The displayed image rectangle (axis aligned for every rotation) or, for any other view, the view itself. */
+    private fun fillRect(): Boolean {
+        if (view !is SubsamplingScaleImageView) {
+            rect.set(bounds)
+            return !rect.isEmpty
+        }
+        if (!view.isReady) return false
+        val a = view.sourceToViewCoord(0f, 0f) ?: return false
+        val b = view.sourceToViewCoord(view.sWidth.toFloat(), view.sHeight.toFloat()) ?: return false
+        rect.set(minOf(a.x, b.x), minOf(a.y, b.y), maxOf(a.x, b.x), maxOf(a.y, b.y))
+        return !rect.isEmpty
+    }
+
+    override fun setAlpha(alpha: Int) = Unit
+
+    override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }

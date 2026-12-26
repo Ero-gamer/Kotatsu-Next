@@ -10,7 +10,6 @@
 	<item name="tag_pull_feedback_ready" type="id" />
 	<item name="tag_tile_dpi" type="id" />
 	<item name="tag_background" type="id" />
-	<item name="tag_overlay_blend" type="id" />
 	<!-- Navigation -->
 	<item name="nav_history" type="id" />
 	<item name="nav_favorites" type="id" />

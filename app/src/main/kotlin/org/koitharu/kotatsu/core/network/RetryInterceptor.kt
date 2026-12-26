@@ -7,6 +7,7 @@ import org.koitharu.kotatsu.core.log.AppLog
 import java.io.EOFException
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.net.NoRouteToHostException
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -18,7 +19,7 @@ import javax.net.ssl.SSLException
  *
  * Deliberately NOT retried: 503 (Cloudflare challenge — [CloudFlareInterceptor] must see it),
  * 429 (handled by [RateLimitInterceptor]), any response carrying Retry-After, DNS/SSL
- * failures (deterministic), and cancelled calls.
+ * failures (deterministic), "no network" ([OfflineInterceptor]), and cancelled calls.
  */
 class RetryInterceptor(
     private val maxRetries: Int = 2,
@@ -26,7 +27,8 @@ class RetryInterceptor(
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        if (request.method != "GET" && request.method != "HEAD") {
+        // only-if-cached is how OfflineInterceptor reads the cache: its 504 for a miss is final, not a flaky server
+        if ((request.method != "GET" && request.method != "HEAD") || request.cacheControl.onlyIfCached) {
             return chain.proceed(request)
         }
         var attempt = 0
@@ -64,10 +66,17 @@ class RetryInterceptor(
      * Timeouts, resets, EOF and a connection that went away (HTTP/2 stream reset, ping timeout, shutdown of a stale
      * pooled socket) are transient. DNS, TLS and cancellation are deterministic: no retry.
      */
-    private fun IOException.isTransient(): Boolean = when (this) {
-        is SocketTimeoutException, is SocketException, is EOFException -> true
-        is UnknownHostException, is SSLException -> false
-        is InterruptedIOException -> false
+    private fun IOException.isTransient(): Boolean = when {
+        // First: NoRouteToHostException is a SocketException, so it would otherwise count as transient
+        this is NoRouteToHostException || this is UnknownHostException || this is SSLException -> false
+
+        // A connect that failed with ENETUNREACH (wrapped in a ConnectException) goes nowhere on a retry either
+        isNetworkUnreachable() -> false
+
+        this is SocketTimeoutException || this is SocketException || this is EOFException -> true
+
+        this is InterruptedIOException -> false
+
         else -> javaClass.simpleName.let { it == "StreamResetException" || it == "ConnectionShutdownException" }
     }
 }
