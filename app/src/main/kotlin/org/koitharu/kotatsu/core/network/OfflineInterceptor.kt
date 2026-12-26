@@ -115,8 +115,7 @@ class OfflineInterceptor(
             }
         }
 
-        fun String.isLocalIpv6(): Boolean =
-            this == "::1" || startsWith("fc") || startsWith("fd") || LINK_LOCAL_V6.containsMatchIn(this)
+        fun String.isLocalIpv6(): Boolean = this == "::1" || startsWith("fc") || startsWith("fd") || LINK_LOCAL_V6.containsMatchIn(this)
 
         fun String.isLocalIpv4(): Boolean {
             val parts = IPV4.matchEntire(this)?.groupValues?.drop(1)?.map { it.toInt() } ?: return false
