@@ -74,6 +74,7 @@ class OfflineInterceptor(
         return false
     }
 
+    @Synchronized
     private fun markUnreachable(host: String) {
         val now = SystemClock.elapsedRealtime()
         if (unreachable.size >= MAX_HOSTS) {
@@ -114,7 +115,8 @@ class OfflineInterceptor(
             }
         }
 
-        fun String.isLocalIpv6(): Boolean = this == "::1" || startsWith("fc") || startsWith("fd") || LINK_LOCAL_V6.containsMatchIn(this)
+        fun String.isLocalIpv6(): Boolean =
+            this == "::1" || startsWith("fc") || startsWith("fd") || LINK_LOCAL_V6.containsMatchIn(this)
 
         fun String.isLocalIpv4(): Boolean {
             val parts = IPV4.matchEntire(this)?.groupValues?.drop(1)?.map { it.toInt() } ?: return false
@@ -126,16 +128,18 @@ class OfflineInterceptor(
 
 private const val MAX_CAUSE_CHAIN = 32
 
-/** True when [this] or anything it was caused by or suppressed is a connect that failed with ENETUNREACH. */
+/**
+ * True when [this] or anything it was caused by is a connect that failed with ENETUNREACH. Suppressed exceptions are
+ * left out: OkHttp attaches the routes that failed after the first one to it, and the thrown failure alone says what
+ * the call ended with.
+ */
 internal fun Throwable.isNetworkUnreachable(): Boolean {
-    val seen = HashSet<Throwable>()
-    val queue = ArrayDeque<Throwable>().also { it.add(this) }
-    while (queue.isNotEmpty()) {
-        val e = queue.removeFirst()
-        if (!seen.add(e) || seen.size > MAX_CAUSE_CHAIN) continue
+    var e: Throwable? = this
+    var depth = 0
+    while (e != null && depth++ < MAX_CAUSE_CHAIN) {
         if (e is ErrnoException && e.errno == OsConstants.ENETUNREACH) return true
-        e.cause?.let { queue.add(it) }
-        queue.addAll(e.suppressed)
+        val next = e.cause
+        e = if (next === e) null else next
     }
     return false
 }
