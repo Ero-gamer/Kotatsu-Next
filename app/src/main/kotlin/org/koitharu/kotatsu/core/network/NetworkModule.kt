@@ -18,6 +18,7 @@ import org.koitharu.kotatsu.core.network.cookies.PreferencesCookieJar
 import org.koitharu.kotatsu.core.network.imageproxy.ImageProxyInterceptor
 import org.koitharu.kotatsu.core.network.imageproxy.RealImageProxyInterceptor
 import org.koitharu.kotatsu.core.network.proxy.ProxyProvider
+import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.util.ext.assertNotInMainThread
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
@@ -65,6 +66,7 @@ interface NetworkModule {
             cookieJar: CookieJar,
             settings: AppSettings,
             proxyProvider: ProxyProvider,
+            networkState: Provider<NetworkState>,
         ): OkHttpClient = OkHttpClient
             .Builder()
             .apply {
@@ -89,6 +91,8 @@ interface NetworkModule {
                 cache(cache)
                 // addInterceptor(GZipInterceptor())
                 addInterceptor(UnexpectedErrorInterceptor())
+                // No network: fail at once, before the proxy, Cloudflare, rate limit and retry steps even start
+                addInterceptor(OfflineInterceptor { networkState.get().isOnline() })
                 addInterceptor(proxyProvider.configInterceptor)
                 addInterceptor(CloudFlareInterceptor())
                 addInterceptor(RateLimitInterceptor())
