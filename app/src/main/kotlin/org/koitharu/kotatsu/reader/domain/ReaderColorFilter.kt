@@ -355,7 +355,7 @@ private fun overlayBlendMode(mode: Int): PorterDuff.Mode? = when (mode) {
  */
 fun View.applyTint(color: Int, mode: Int) = updateOverlay {
     tintColor = color
-    tintMode = overlayBlendMode(mode)
+    blendMode = overlayBlendMode(mode)
 }
 
 private inline fun View.updateOverlay(change: OverlayForeground.() -> Unit) {
@@ -374,7 +374,7 @@ private inline fun View.updateOverlay(change: OverlayForeground.() -> Unit) {
 private class OverlayForeground(private val view: View) : Drawable() {
     var normalColor = 0
     var tintColor = 0
-    var tintMode: PorterDuff.Mode? = null
+    var blendMode: PorterDuff.Mode? = null
         set(value) {
             if (field != value) {
                 field = value
@@ -390,10 +390,10 @@ private class OverlayForeground(private val view: View) : Drawable() {
     private val pathProvider = ShapeAppearancePathProvider()
 
     val isEmpty: Boolean
-        get() = Color.alpha(normalColor) == 0 && (tintMode == null || Color.alpha(tintColor) == 0)
+        get() = Color.alpha(normalColor) == 0 && (blendMode == null || Color.alpha(tintColor) == 0)
 
     fun signature(): Long = ((normalColor.toLong() and 0xFFFFFFFFL) * 31 + (tintColor.toLong() and 0xFFFFFFFFL)) * 31 +
-        (tintMode?.ordinal ?: -1)
+        (blendMode?.ordinal ?: -1)
 
     override fun draw(canvas: Canvas) {
         if (!fillRect()) return
@@ -403,7 +403,7 @@ private class OverlayForeground(private val view: View) : Drawable() {
             normalPaint.color = normalColor
             canvas.drawRect(rect, normalPaint)
         }
-        if (tintMode != null && Color.alpha(tintColor) != 0) {
+        if (blendMode != null && Color.alpha(tintColor) != 0) {
             tintPaint.color = tintColor
             canvas.drawRect(rect, tintPaint)
         }
