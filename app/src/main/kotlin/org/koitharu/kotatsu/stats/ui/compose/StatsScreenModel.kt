@@ -47,7 +47,9 @@ import androidx.compose.ui.unit.sp
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import java.text.NumberFormat
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
@@ -61,17 +63,26 @@ enum class StatsRange(
     val days: Int,
 ) {
 
+    DAY(R.string.day, 1),
     WEEK(R.string.week, 7),
     MONTH(R.string.month, 30),
     YEAR(R.string.year, 365),
     ALL(R.string.all_time, Int.MAX_VALUE),
     ;
 
-    fun fromMillis(now: Long = System.currentTimeMillis()): Long = if (this == ALL) 0L else now - TimeUnit.DAYS.toMillis(days.toLong())
+    fun fromMillis(
+        now: Long = System.currentTimeMillis(),
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): Long = when (this) {
+        DAY -> Instant.ofEpochMilli(now).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+        ALL -> 0L
+        else -> now - TimeUnit.DAYS.toMillis(days.toLong())
+    }
 
     /** What the trend compares against; null for ALL, which has nothing before it. */
     val comparisonLabel: String?
         get() = when (this) {
+            DAY -> "vs yesterday"
             WEEK -> "vs last week"
             MONTH -> "vs last month"
             YEAR -> "vs last year"
@@ -81,6 +92,7 @@ enum class StatsRange(
     /** Headline for the period, e.g. "This month". */
     val headline: String
         get() = when (this) {
+            DAY -> "Today"
             WEEK -> "This week"
             MONTH -> "This month"
             YEAR -> "This year"
@@ -122,6 +134,7 @@ data class TopSeriesItem(
     val progress: Float,
     val isFinished: Boolean = false,
     val mangaSource: MangaSource? = null,
+    val fallbackCoverUrl: String? = null,
 )
 
 /** Reading time per genre (manga tags), largest first. */
@@ -206,6 +219,37 @@ internal fun formatDuration(minutes: Int): String {
 /** Grouped by the user's locale: "5,912" / "5 912". */
 internal fun formatCount(value: Int): String = NumberFormat.getIntegerInstance().format(value)
 
+/**
+ * Exact grouped count below 10,000, then compact `k` / `M` / `B` suffixes (`12.4k`, `143k`, `1.2M`,
+ * `2.1B`) so large totals never clip or lose a digit inside stat tiles.
+ */
+internal fun formatShortCount(value: Int, locale: Locale = Locale.getDefault()): String {
+    if (value < 0) return "-${formatShortCount(if (value == Int.MIN_VALUE) Int.MAX_VALUE else -value, locale)}"
+    if (value < 10_000) return NumberFormat.getIntegerInstance(locale).format(value)
+    if (value < 999_500) {
+        val k = value / 1_000.0
+        return formatScaled(k, "k", showDecimal = value < 99_950)
+    }
+    if (value < 999_500_000) {
+        val m = value / 1_000_000.0
+        return formatScaled(m, "M", showDecimal = value < 99_950_000)
+    }
+    val b = value / 1_000_000_000.0
+    return formatScaled(b, "B", showDecimal = true)
+}
+
+private fun formatScaled(scaled: Double, suffix: String, showDecimal: Boolean): String {
+    if (!showDecimal) {
+        return "${scaled.roundToInt()}$suffix"
+    }
+    val formatted = String.format(Locale.US, "%.1f", scaled)
+    return if (formatted.endsWith(".0")) {
+        "${formatted.dropLast(2)}$suffix"
+    } else {
+        "$formatted$suffix"
+    }
+}
+
 internal fun formatHour(hour: Int): String = String.format(Locale.ROOT, "%02d:00", hour)
 
 internal fun formatPercent(fraction: Float): String = "${(fraction * 100f).roundToInt()}%"
@@ -214,11 +258,15 @@ internal fun formatPercent(fraction: Float): String = "${(fraction * 100f).round
 internal fun StatsUiState.trendText(): String {
     val trend = trendPercent
     val label = range.comparisonLabel
-    return if (trend != null && label != null) {
-        val sign = if (trend >= 0) "+" else "−"
-        "$sign${kotlin.math.abs(trend)}% $label"
-    } else {
-        "${formatCount(spanDays)} days tracked"
+    return when {
+        trend != null && label != null -> {
+            val sign = if (trend >= 0) "+" else "−"
+            "$sign${kotlin.math.abs(trend)}% $label"
+        }
+
+        range == StatsRange.DAY -> range.headline
+        spanDays == 1 -> "1 day tracked"
+        else -> "${formatCount(spanDays)} days tracked"
     }
 }
 
@@ -329,8 +377,9 @@ internal fun StatsCover(
     shape: Shape = RoundedCornerShape(12.dp),
     caption: String? = null,
     source: MangaSource? = null,
+    fallbackCoverUrl: String? = null,
 ) {
-    val cover by rememberCover(coverUrl, source)
+    val cover by rememberCover(coverUrl, source, fallbackCoverUrl)
     val shown by animateFloatAsState(
         targetValue = if (cover != null) 1f else 0f,
         animationSpec = tween(durationMillis = 450),
@@ -560,6 +609,12 @@ private val sampleSeries = listOf(
 private val sampleGenres = listOf("Action", "Fantasy", "Drama", "Comedy", "Non-fiction")
 
 private fun facts(range: StatsRange): RangeFacts = when (range) {
+    StatsRange.DAY -> RangeFacts(
+        total = 41, previous = 86, pages = 98, chapters = 7, series = 2, sessions = 2, span = 1,
+        seriesMinutes = intArrayOf(24, 17, 0, 0, 0, 0),
+        genreShares = floatArrayOf(0.45f, 0.35f, 0.05f, 0.15f, 0.0f),
+    )
+
     StatsRange.WEEK -> RangeFacts(
         total = 580, previous = 492, pages = 1_284, chapters = 96, series = 7, sessions = 21, span = 7,
         seriesMinutes = intArrayOf(168, 96, 38, 112, 74, 52),
@@ -600,8 +655,9 @@ private val sampleHourWeights = listOf(
 fun sampleStatsUiState(range: StatsRange = StatsRange.MONTH): StatsUiState {
     val today = LocalDate.of(2026, 12, 10)
     val f = facts(range)
-    val top = sampleSeries.mapIndexed { i, s ->
+    val top = sampleSeries.mapIndexedNotNull { i, s ->
         val minutes = f.seriesMinutes[i]
+        if (minutes <= 0) return@mapIndexedNotNull null
         TopSeriesItem(
             mangaId = s.id,
             title = s.title,
