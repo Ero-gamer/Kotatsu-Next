@@ -61,9 +61,11 @@ import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.reader.domain.PagePreloader
 import org.koitharu.kotatsu.reader.ui.ReaderState
 import org.koitharu.kotatsu.scrobbling.common.domain.Scrobbler
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblingInfo
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblingStatus
 import org.koitharu.kotatsu.stats.data.StatsRepository
+import java.util.EnumMap
 import javax.inject.Inject
 
 @HiltViewModel
@@ -271,9 +273,14 @@ class DetailsViewModel @Inject constructor(
         relatedRefresh.value++
     }
 
+    private val scrobbleUpdateJobs = EnumMap<ScrobblerService, Job>(
+        ScrobblerService::class.java,
+    )
+
     fun updateScrobbling(index: Int, rating: Float, status: ScrobblingStatus?) {
         val scrobbler = getScrobbler(index) ?: return
-        launchJob(Dispatchers.Default) {
+        scrobbleUpdateJobs[scrobbler.scrobblerService]?.cancel()
+        scrobbleUpdateJobs[scrobbler.scrobblerService] = launchJob(Dispatchers.Default) {
             scrobbler.updateScrobblingInfo(
                 mangaId = mangaId,
                 rating = rating,

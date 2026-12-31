@@ -88,6 +88,8 @@ class ManageDownloadsViewModel @Inject constructor(
     @Immutable
     data class DownloadedItemUi(
         val localManga: LocalManga,
+        /** Unique per-file key on disk; two copies of the same manga can share [id]. */
+        val key: String,
         val id: Long,
         val title: String,
         val coverUrl: String?,
@@ -103,7 +105,7 @@ class ManageDownloadsViewModel @Inject constructor(
 
     @Immutable
     data class PartsSheetState(
-        val itemId: Long,
+        val itemKey: String,
         val title: String,
         val coverUrl: String?,
         val sizeBytes: Long,
@@ -183,7 +185,7 @@ class ManageDownloadsViewModel @Inject constructor(
     fun refresh() {
         loadJob?.cancel()
         loadJob = viewModelScope.launch(Dispatchers.IO) {
-            val prevSelected = _uiState.value.items.filter { it.isSelected }.mapTo(HashSet()) { it.id }
+            val prevSelected = _uiState.value.items.filter { it.isSelected }.mapTo(HashSet()) { it.key }
             _uiState.update { it.copy(isLoading = it.items.isEmpty()) }
 
             val raw = runCatchingCancellable {
@@ -192,12 +194,13 @@ class ManageDownloadsViewModel @Inject constructor(
                 it.printStackTraceDebug()
             }.getOrDefault(ArrayList())
 
+            val uniqueRaw = deduplicateByFile(raw)
             val sem = Semaphore(6)
             val loaded = coroutineScope {
-                raw.map { local ->
+                uniqueRaw.map { (key, local) ->
                     async {
                         sem.withPermit {
-                            buildItemUi(local, isSelected = local.manga.id in prevSelected)
+                            buildItemUi(local, key = key, isSelected = key in prevSelected)
                         }
                     }
                 }.awaitAll()
@@ -207,7 +210,7 @@ class ManageDownloadsViewModel @Inject constructor(
         }
     }
 
-    private suspend fun buildItemUi(local: LocalManga, isSelected: Boolean): DownloadedItemUi {
+    private suspend fun buildItemUi(local: LocalManga, key: String, isSelected: Boolean): DownloadedItemUi {
         val file = local.file
         val size = runCatchingCancellable { file.computeSize() }.getOrDefault(file.length().coerceAtLeast(0L))
         val downloadedAt = local.createdAt.takeIf { it > 0L } ?: file.lastModified().coerceAtLeast(0L)
@@ -219,6 +222,7 @@ class ManageDownloadsViewModel @Inject constructor(
 
         return DownloadedItemUi(
             localManga = local,
+            key = key,
             id = local.manga.id,
             title = local.manga.title,
             coverUrl = local.manga.coverUrl,
@@ -252,11 +256,11 @@ class ManageDownloadsViewModel @Inject constructor(
         _uiState.update { it.copy(statusMessage = null) }
     }
 
-    fun toggleSelect(itemId: Long) {
+    fun toggleSelect(itemKey: String) {
         _uiState.update { state ->
             state.copy(
                 items = state.items.map { item ->
-                    if (item.id == itemId) item.copy(isSelected = !item.isSelected) else item
+                    if (item.key == itemKey) item.copy(isSelected = !item.isSelected) else item
                 },
             )
         }
@@ -264,10 +268,10 @@ class ManageDownloadsViewModel @Inject constructor(
 
     fun selectAllVisible(selected: Boolean) {
         _uiState.update { state ->
-            val visibleIds = state.visibleItems.mapTo(HashSet()) { it.id }
+            val visibleKeys = state.visibleItems.mapTo(HashSet()) { it.key }
             state.copy(
                 items = state.items.map { item ->
-                    if (item.id in visibleIds) item.copy(isSelected = selected) else item
+                    if (item.key in visibleKeys) item.copy(isSelected = selected) else item
                 },
             )
         }
@@ -279,9 +283,9 @@ class ManageDownloadsViewModel @Inject constructor(
         }
     }
 
-    fun deleteItems(ids: Set<Long>) {
-        if (ids.isEmpty() || _uiState.value.isWorking) return
-        val targets = _uiState.value.items.filter { it.id in ids }
+    fun deleteItems(keys: Set<String>) {
+        if (keys.isEmpty() || _uiState.value.isWorking) return
+        val targets = _uiState.value.items.filter { it.key in keys }
         if (targets.isEmpty()) return
 
         actionJob?.cancel()
@@ -298,7 +302,7 @@ class ManageDownloadsViewModel @Inject constructor(
                     deleted.add(item)
                 }
             }
-            val deletedIds = deleted.mapTo(HashSet()) { it.id }
+            val deletedKeys = deleted.mapTo(HashSet()) { it.key }
             val freed = deleted.sumOf { it.sizeBytes }
             val message = when {
                 deleted.isEmpty() -> StatusMessage.ItemsDeleteFailed
@@ -314,8 +318,8 @@ class ManageDownloadsViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     isWorking = false,
-                    items = it.items.filterNot { item -> item.id in deletedIds },
-                    partsSheet = it.partsSheet?.takeUnless { s -> s.itemId in deletedIds },
+                    items = it.items.filterNot { item -> item.key in deletedKeys },
+                    partsSheet = it.partsSheet?.takeUnless { s -> s.itemKey in deletedKeys },
                     statusMessage = message,
                 )
             }
@@ -350,14 +354,14 @@ class ManageDownloadsViewModel @Inject constructor(
     }
 
     /** Opens the item's sheet: its chapters to pick from. */
-    fun openItemParts(itemId: Long) {
-        val item = _uiState.value.items.firstOrNull { it.id == itemId } ?: return
+    fun openItemParts(itemKey: String) {
+        val item = _uiState.value.items.firstOrNull { it.key == itemKey } ?: return
 
         sheetJob?.cancel()
         _uiState.update {
             it.copy(
                 partsSheet = PartsSheetState(
-                    itemId = item.id,
+                    itemKey = item.key,
                     title = item.title,
                     coverUrl = item.coverUrl,
                     sizeBytes = item.sizeBytes,
@@ -390,7 +394,7 @@ class ManageDownloadsViewModel @Inject constructor(
             }
             _uiState.update { state ->
                 val sheet = state.partsSheet ?: return@update state
-                if (sheet.itemId != itemId) return@update state
+                if (sheet.itemKey != itemKey) return@update state
                 state.copy(
                     partsSheet = sheet.copy(
                         isLoading = false,
@@ -448,14 +452,14 @@ class ManageDownloadsViewModel @Inject constructor(
     fun deleteSheetItem() {
         val sheet = _uiState.value.partsSheet ?: return
         if (sheet.isDeleting) return
-        val item = _uiState.value.items.firstOrNull { it.id == sheet.itemId } ?: return
+        val item = _uiState.value.items.firstOrNull { it.key == sheet.itemKey } ?: return
         deleteWholeItem(item)
     }
 
     fun deleteSelectedChaptersInSheet() {
         val sheet = _uiState.value.partsSheet ?: return
         if (sheet.selectedIds.isEmpty() || sheet.isDeleting || _uiState.value.isWorking) return
-        val item = _uiState.value.items.firstOrNull { it.id == sheet.itemId } ?: return
+        val item = _uiState.value.items.firstOrNull { it.key == sheet.itemKey } ?: return
         if (sheet.isAllSelected) {
             deleteWholeItem(item)
             return
@@ -479,12 +483,12 @@ class ManageDownloadsViewModel @Inject constructor(
             }.getOrDefault(false)
 
             if (ok) {
-                val updatedItem = buildItemUi(item.localManga, isSelected = item.isSelected)
+                val updatedItem = buildItemUi(item.localManga, key = item.key, isSelected = item.isSelected)
                 val remainingChapters = sheet.chapters.filterNot { it.id in selected }
                 _uiState.update { s ->
                     s.copy(
                         isWorking = false,
-                        items = s.items.map { if (it.id == item.id) updatedItem else it },
+                        items = s.items.map { if (it.key == item.key) updatedItem else it },
                         partsSheet = if (remainingChapters.isEmpty()) {
                             null
                         } else {
@@ -532,7 +536,7 @@ class ManageDownloadsViewModel @Inject constructor(
             _uiState.update { s ->
                 s.copy(
                     isWorking = false,
-                    items = if (ok) s.items.filterNot { it.id == item.id } else s.items,
+                    items = if (ok) s.items.filterNot { it.key == item.key } else s.items,
                     partsSheet = if (ok) null else s.partsSheet?.copy(isDeleting = false),
                     statusMessage = if (ok) {
                         StatusMessage.ItemDeleted(item.title, item.sizeBytes)
@@ -542,5 +546,24 @@ class ManageDownloadsViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    companion object {
+
+        internal fun fileKeyOf(local: LocalManga): String =
+            runCatching { local.file.canonicalPath }.getOrDefault(local.file.absolutePath)
+
+        internal fun deduplicateByFile(raw: List<LocalManga>): List<Pair<String, LocalManga>> {
+            val seen = HashSet<String>(raw.size)
+            return buildList(raw.size) {
+                for (local in raw) {
+                    val key = fileKeyOf(local)
+                    if (seen.add(key)) {
+                        add(key to local)
+                    }
+                }
+            }
+        }
+
     }
 }

@@ -123,7 +123,7 @@ class MangaPrefetchService : CoroutineIntentService() {
                 context,
                 PrefetchCompanionEntryPoint::class.java,
             )
-            return entryPoint.settings.isContentPrefetchEnabled
+            return entryPoint.networkState.isOnline() && entryPoint.settings.isContentPrefetchEnabled
         }
 
         private fun tryStart(context: Context, intent: Intent) {

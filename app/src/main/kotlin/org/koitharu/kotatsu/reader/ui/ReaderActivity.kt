@@ -131,6 +131,8 @@ class ReaderActivity :
         get() = readerManager.currentMode
 
     private lateinit var scrollTimer: ScrollTimer
+    var refreshRateController: ReaderRefreshRateController? = null
+        private set
     private lateinit var pageSaveHelper: PageSaveHelper
     private lateinit var touchHelper: TapGridDispatcher
     private var isTouchSuppressed = false
@@ -158,6 +160,7 @@ class ReaderActivity :
         einkFlashView = createEInkFlashView()
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
         touchHelper = TapGridDispatcher(viewBinding.root, this)
+        refreshRateController = ReaderRefreshRateController(this, viewBinding.root).also(lifecycle::addObserver)
         scrollTimer = scrollTimerFactory.create(resources, this, this)
         pageSaveHelper = pageSaveHelperFactory.create(this)
         controlDelegate = ReaderControlDelegate(resources, settings, tapGridSettings, this)
@@ -216,6 +219,8 @@ class ReaderActivity :
         viewModel.isBookmarkAdded.observe(this) { viewBinding.actionsView.isBookmarkAdded = it }
         viewModel.isColorFilterDisabled.observe(this) { viewBinding.actionsView.isColorFilterEnabled = !it }
         scrollTimer.isActive.observe(this) {
+            // Velocity 0 keeps peak rate while autoscroll runs; only static reading drops it
+            refreshRateController?.onAutoscrollChanged(it, 0f)
             updateScrollTimerButton()
             viewBinding.actionsView.setTimerActive(it)
         }
@@ -429,6 +434,7 @@ class ReaderActivity :
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        refreshRateController?.onTouchEvent(ev)
         if (isTouchSuppressed) {
             val action = ev.actionMasked
             if (action == MotionEvent.ACTION_DOWN) {

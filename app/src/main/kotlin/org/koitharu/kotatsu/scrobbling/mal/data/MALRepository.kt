@@ -27,6 +27,7 @@ import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblingStatus
 import java.security.SecureRandom
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.roundToInt
 
 private const val REDIRECT_URI = "kotatsu://mal-auth"
 private const val BASE_WEB_URL = "https://myanimelist.net"
@@ -62,18 +63,16 @@ class MALRepository @Inject constructor(
 
     override suspend fun authorize(code: String?) {
         val body = FormBody.Builder()
+        body.add("client_id", clientId)
         if (code != null) {
-            body.add("client_id", clientId)
             body.add("grant_type", "authorization_code")
             body.add("code", code)
             body.add("redirect_uri", REDIRECT_URI)
             body.add("code_verifier", codeVerifier)
         } else {
             // Token refresh: MAL rejects an empty body, and the access token only lives about an hour.
-            val refreshToken = checkNotNull(storage.refreshToken) { "No MAL refresh token" }
-            body.add("client_id", clientId)
             body.add("grant_type", "refresh_token")
-            body.add("refresh_token", refreshToken)
+            body.add("refresh_token", checkNotNull(storage.refreshToken) { "No MAL refresh token" })
         }
         val request = Request.Builder()
             .post(body.build())
@@ -121,7 +120,7 @@ class MALRepository @Inject constructor(
     }
 
     override suspend fun createRate(mangaId: Long, scrobblerMangaId: Long) {
-        // an entry already on the list keeps its status and score: the PUT below would reset both
+        // an entry already on the list keeps its status and score: the PATCH below would reset both
         val existing = findExistingRate(scrobblerMangaId)
         if (existing != null) {
             saveRate(existing, mangaId, scrobblerMangaId)
@@ -134,11 +133,10 @@ class MALRepository @Inject constructor(
             .addPathSegment("manga")
             .addPathSegment(scrobblerMangaId.toString())
             .addPathSegment("my_list_status")
-            .addQueryParameter("fields", "synopsis")
             .build()
         val request = Request.Builder()
             .url(url)
-            .put(body.build())
+            .patch(body.build())
             .build()
         val response = okHttp.newCall(request).await().parseJson()
         saveRate(response, mangaId, scrobblerMangaId)
@@ -165,26 +163,14 @@ class MALRepository @Inject constructor(
             .build()
         val request = Request.Builder()
             .url(url)
-            .put(body.build())
+            .patch(body.build())
             .build()
         val response = okHttp.newCall(request).await().parseJson()
         saveRate(response, mangaId, rateId.toLong())
     }
 
     override suspend fun updateRate(rateId: Int, mangaId: Long, rating: Float, status: String?, comment: String?) {
-        val body = FormBody.Builder()
-            .add("status", status.toString())
-            .add("score", rating.toInt().toString())
-            .add("comments", comment.orEmpty())
-        val url = BASE_API_URL.toHttpUrl().newBuilder()
-            .addPathSegment("manga")
-            .addPathSegment(rateId.toString())
-            .addPathSegment("my_list_status")
-            .build()
-        val request = Request.Builder()
-            .url(url)
-            .put(body.build())
-            .build()
+        val request = buildUpdateRateRequest(rateId, rating, status, comment)
         val response = okHttp.newCall(request).await().parseJson()
         saveRate(response, mangaId, rateId.toLong())
     }
@@ -195,10 +181,14 @@ class MALRepository @Inject constructor(
             id = scrobblerMangaId.toInt(),
             mangaId = mangaId,
             targetId = scrobblerMangaId,
-            status = json.getString("status"),
-            chapter = json.getInt("num_chapters_read"),
+            status = if (json.getString("status") == "reading" && json.optBoolean("is_rereading", false)) {
+                STATUS_REREADING
+            } else {
+                json.getString("status")
+            },
+            chapter = json.optInt("num_chapters_read", 0),
             comment = json.getStringOrNull("comments"),
-            rating = (json.getDouble("score").toFloat() / 10f).coerceIn(0f, 1f),
+            rating = (json.optDouble("score", 0.0).toFloat() / 10f).coerceIn(0f, 1f),
         )
         db.getScrobblingDao().upsert(entity)
     }
@@ -309,5 +299,36 @@ class MALRepository @Inject constructor(
             )
         }
         return out
+    }
+
+    companion object {
+
+        const val STATUS_REREADING = "rereading"
+
+        internal fun buildUpdateRateRequest(rateId: Int, rating: Float, status: String?, comment: String?): Request {
+            val body = FormBody.Builder()
+            when (status) {
+                STATUS_REREADING -> {
+                    body.add("status", "reading")
+                    body.add("is_rereading", "true")
+                }
+
+                null -> Unit
+                else -> {
+                    body.add("status", status)
+                    body.add("is_rereading", "false")
+                }
+            }
+            body.add("score", rating.roundToInt().coerceIn(0, 10).toString())
+            if (comment != null) {
+                body.add("comments", comment)
+            }
+            val url = BASE_API_URL.toHttpUrl().newBuilder()
+                .addPathSegment("manga")
+                .addPathSegment(rateId.toString())
+                .addPathSegment("my_list_status")
+                .build()
+            return Request.Builder().url(url).patch(body.build()).build()
+        }
     }
 }

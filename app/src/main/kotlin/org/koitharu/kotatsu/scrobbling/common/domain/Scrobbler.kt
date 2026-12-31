@@ -156,6 +156,10 @@ abstract class Scrobbler(
 
     protected suspend fun getMangaInfo(id: Long): ScrobblerMangaInfo = repository.getMangaInfo(id)
 
+    fun resolveStatus(rawStatus: String?): ScrobblingStatus? {
+        return statuses.findKeyByValue(rawStatus)
+    }
+
     private suspend fun ScrobblingEntity.toScrobblingInfo(): ScrobblingInfo? {
         val mangaInfo = infoCache[targetId] ?: run {
             // A title the service could not give a moment ago is not asked for again on every list refresh.

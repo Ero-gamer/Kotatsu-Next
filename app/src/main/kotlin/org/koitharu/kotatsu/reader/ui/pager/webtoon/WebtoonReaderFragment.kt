@@ -26,6 +26,7 @@ import org.koitharu.kotatsu.core.util.ext.removeItemDecoration
 import org.koitharu.kotatsu.databinding.FragmentReaderWebtoonBinding
 import org.koitharu.kotatsu.reader.domain.PageLoader
 import org.koitharu.kotatsu.reader.domain.indexOfPosition
+import org.koitharu.kotatsu.reader.ui.ReaderActivity
 import org.koitharu.kotatsu.reader.ui.ReaderControlDelegate
 import org.koitharu.kotatsu.reader.ui.ReaderState
 import org.koitharu.kotatsu.reader.ui.pager.BasePageHolder
@@ -74,6 +75,11 @@ class WebtoonReaderFragment :
             }
             addOnScrollListener(
                 object : RecyclerView.OnScrollListener() {
+                    override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                        (activity as? ReaderActivity)?.refreshRateController
+                            ?.onScrollStateChanged(newState != RecyclerView.SCROLL_STATE_IDLE)
+                    }
+
                     override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                         growViewCache(recyclerView)
                         for (i in 0 until recyclerView.childCount) {

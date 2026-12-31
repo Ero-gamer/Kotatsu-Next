@@ -19,7 +19,8 @@ data class ScrobblingInfo(
     val externalUrl: String,
 ) : ListModel {
 
-    override fun areItemsTheSame(other: ListModel): Boolean = other is ScrobblingInfo && other.scrobbler == scrobbler
+    override fun areItemsTheSame(other: ListModel): Boolean = other is ScrobblingInfo && other.scrobbler == scrobbler &&
+        other.mangaId == mangaId && other.targetId == targetId
 
     override fun getChangePayload(previousState: ListModel): Any? = when {
         previousState !is ScrobblingInfo -> null
