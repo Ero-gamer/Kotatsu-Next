@@ -76,6 +76,30 @@
 					android:title="@string/state_upcoming" />
 
 			</group>
+
+			<group android:id="@+id/group_search_types">
+
+				<item
+					android:id="@+id/action_type_manga"
+					android:checkable="true"
+					android:title="@string/content_type_manga" />
+
+				<item
+					android:id="@+id/action_type_manhwa"
+					android:checkable="true"
+					android:title="@string/content_type_manhwa" />
+
+				<item
+					android:id="@+id/action_type_manhua"
+					android:checkable="true"
+					android:title="@string/content_type_manhua" />
+
+				<item
+					android:id="@+id/action_type_comics"
+					android:checkable="true"
+					android:title="@string/content_type_comics" />
+
+			</group>
 		</menu>
 
 	</item>
