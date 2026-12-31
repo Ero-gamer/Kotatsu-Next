@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.details.domain
 
+import org.koitharu.kotatsu.core.os.NetworkState
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import org.koitharu.kotatsu.core.model.isNsfw
@@ -32,13 +33,16 @@ class RelatedMangaUseCase @Inject constructor(
     private val tagStatistics: TagStatistics,
     private val settings: AppSettings,
     private val dismissals: DiscoverDismissals,
+    private val networkState: NetworkState,
 ) {
 
     suspend operator fun invoke(seed: Manga): List<Manga>? = coroutineScope {
         val excludeNsfw = settings.isNsfwContentDisabled
         // What the reader passed on is not offered here either
         val dismissed = runCatchingCancellable { dismissals.get() }.getOrDefault(DismissedIndex.EMPTY)
-        val sourceJob = async { sourceRelated(seed) }
+        // Offline, only what is already stored can be offered
+        val isOnline = networkState.isOnline()
+        val sourceJob = async { if (isOnline) sourceRelated(seed) else null }
         val picked = LinkedHashMap<Long, Manga>()
         fun add(list: List<Manga>) = list.forEach {
             if (it.id != seed.id && !(excludeNsfw && it.isNsfw()) && !dismissed.matches(it)) {
@@ -68,7 +72,7 @@ class RelatedMangaUseCase @Inject constructor(
             .getOrDefault(emptyList())
         add(likeByTags(tagged, stored, rarity))
         // A search of the source costs a request to the site the reader is on: only when the row would look empty
-        if (picked.size < MIN_RESULTS) {
+        if (picked.size < MIN_RESULTS && isOnline) {
             add(sourceByTags(tagged, rarity))
         }
         picked.values.take(LIMIT).toList().ifEmpty { null }

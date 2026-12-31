@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.reader.ui
 
+import androidx.lifecycle.repeatOnLifecycle
 import android.app.assist.AssistContent
 import android.content.DialogInterface
 import android.content.Intent
@@ -42,9 +43,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.R
@@ -219,10 +218,14 @@ class ReaderActivity :
         viewModel.isBookmarkAdded.observe(this) { viewBinding.actionsView.isBookmarkAdded = it }
         viewModel.isColorFilterDisabled.observe(this) { viewBinding.actionsView.isColorFilterEnabled = !it }
         scrollTimer.isActive.observe(this) {
-            // Velocity 0 keeps peak rate while autoscroll runs; only static reading drops it
-            refreshRateController?.onAutoscrollChanged(it, 0f)
             updateScrollTimerButton()
             viewBinding.actionsView.setTimerActive(it)
+        }
+        combine(scrollTimer.isActive, scrollTimer.pixelsPerSecond, viewModel.readerMode) { isActive, velocity, mode ->
+            // Velocity 0 keeps the peak rate: paged modes turn pages with an animation
+            isActive to if (mode == ReaderMode.WEBTOON) velocity else 0f
+        }.observe(this) { (isActive, velocity) ->
+            refreshRateController?.onAutoscrollChanged(isActive, velocity)
         }
         viewBinding.timerControl.onVisibilityChangeListener = this
         viewBinding.timerControl.attach(scrollTimer, this)
@@ -952,9 +955,11 @@ class ReaderActivity :
 
     // Observe foldable window layout to auto-enable double-page if configured
     private fun observeWindowLayout() {
-        WindowInfoTracker.getOrCreate(this)
-            .windowLayoutInfo(this)
-            .onEach { info ->
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                WindowInfoTracker.getOrCreate(this@ReaderActivity)
+                    .windowLayoutInfo(this@ReaderActivity)
+                    .collect { info ->
                 val fold = info.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull()
                 val unfolded = when (fold?.state) {
                     FoldingFeature.State.HALF_OPENED, FoldingFeature.State.FLAT -> true
@@ -964,8 +969,9 @@ class ReaderActivity :
                     isFoldUnfolded = unfolded
                     applyDoubleModeAuto()
                 }
+                    }
             }
-            .launchIn(lifecycleScope)
+        }
     }
 
     private fun askForIncognitoMode() {

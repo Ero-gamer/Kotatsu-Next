@@ -195,12 +195,6 @@ abstract class BasePageHolder<B : ViewBinding>(
         private set
 
     init {
-        lifecycleScope.launch(Dispatchers.Main) {
-            ssiv.bindToLifecycle(this@BasePageHolder)
-            applyMemoryProfile()
-            ssiv.addOnImageEventListener(viewModel)
-            ssiv.addOnImageEventListener(this@BasePageHolder)
-        }
         val clickListener = View.OnClickListener { v ->
             when (v.id) {
                 R.id.button_retry -> viewModel.retry(
@@ -405,9 +399,19 @@ abstract class BasePageHolder<B : ViewBinding>(
     }
 
     fun reloadImage() {
-        val state = viewModel.state.value as? PageState.Shown ?: return
-        applyMask(state.mask)
-        ssiv.setImage(state.source)
+        when (val state = viewModel.state.value) {
+            is PageState.Shown -> {
+                applyMask(state.mask)
+                ssiv.setImage(state.source)
+            }
+
+            is PageState.Loaded -> {
+                applyMask(state.mask)
+                ssiv.setImage(state.source)
+            }
+
+            else -> Unit
+        }
     }
 
     fun bind(data: ReaderPage) {
@@ -432,6 +436,11 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     override fun onCreate() {
         super.onCreate()
+        // Listeners first: an image set by the state observer below must not load unheard
+        ssiv.bindToLifecycle(this)
+        applyMemoryProfile()
+        ssiv.addOnImageEventListener(viewModel)
+        ssiv.addOnImageEventListener(this)
         context.registerComponentCallbacks(this)
         viewModel.state.observe(this, ::onStateChanged)
         viewModel.settingsProducer.observe(this, ::onConfigChanged)

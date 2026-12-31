@@ -140,7 +140,9 @@ constructor(
             consumed[1] = consumedY
         }
         trackScroll(dy)
-        notifyScrollChanged(dy)
+        if (dy != 0) {
+            notifyScrollChanged(dy)
+        }
         return consumedY != 0 || dy == 0
     }
 

@@ -60,6 +60,12 @@ class ScrollTimer @AssistedInject constructor(
     val isActive: StateFlow<Boolean>
         get() = isRunning
 
+    private val velocity = MutableStateFlow(0f)
+
+    /** Speed of pixel scrolling, for matching the display refresh rate to it. 0 when stopped. */
+    val pixelsPerSecond: StateFlow<Float>
+        get() = velocity
+
     init {
         settings.observeAsFlow(AppSettings.KEY_READER_AUTOSCROLL_SPEED) {
             readerAutoscrollSpeed
@@ -103,6 +109,7 @@ class ScrollTimer @AssistedInject constructor(
             delayMs = (MAX_DELAY * speedFactor).roundToLong()
             pageSwitchDelay = (MAX_SWITCH_DELAY * speedFactor).roundToLong()
         }
+        velocity.value = if (delayMs == 0L) 0f else scrollDelta * 1000f / delayMs
         if ((job == null) != (delayMs == 0L)) {
             restartJob()
         }
