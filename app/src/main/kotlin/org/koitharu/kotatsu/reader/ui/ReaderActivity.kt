@@ -1,6 +1,5 @@
 package org.koitharu.kotatsu.reader.ui
 
-import androidx.lifecycle.repeatOnLifecycle
 import android.app.assist.AssistContent
 import android.content.DialogInterface
 import android.content.Intent
@@ -26,6 +25,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withResumed
 import androidx.transition.Fade
 import androidx.transition.Slide
@@ -960,15 +960,15 @@ class ReaderActivity :
                 WindowInfoTracker.getOrCreate(this@ReaderActivity)
                     .windowLayoutInfo(this@ReaderActivity)
                     .collect { info ->
-                val fold = info.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull()
-                val unfolded = when (fold?.state) {
-                    FoldingFeature.State.HALF_OPENED, FoldingFeature.State.FLAT -> true
-                    else -> false
-                }
-                if (unfolded != isFoldUnfolded) {
-                    isFoldUnfolded = unfolded
-                    applyDoubleModeAuto()
-                }
+                        val fold = info.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull()
+                        val unfolded = when (fold?.state) {
+                            FoldingFeature.State.HALF_OPENED, FoldingFeature.State.FLAT -> true
+                            else -> false
+                        }
+                        if (unfolded != isFoldUnfolded) {
+                            isFoldUnfolded = unfolded
+                            applyDoubleModeAuto()
+                        }
                     }
             }
         }

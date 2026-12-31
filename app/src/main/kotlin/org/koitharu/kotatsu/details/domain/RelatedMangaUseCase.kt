@@ -1,9 +1,9 @@
 package org.koitharu.kotatsu.details.domain
 
-import org.koitharu.kotatsu.core.os.NetworkState
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import org.koitharu.kotatsu.core.model.isNsfw
+import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.core.prefs.AppSettings

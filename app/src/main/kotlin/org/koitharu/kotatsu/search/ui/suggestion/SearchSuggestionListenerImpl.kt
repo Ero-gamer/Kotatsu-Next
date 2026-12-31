@@ -1,6 +1,5 @@
 package org.koitharu.kotatsu.search.ui.suggestion
 
-import org.koitharu.kotatsu.parsers.model.ContentType
 import android.text.Editable
 import android.util.Log
 import android.view.KeyEvent
@@ -11,6 +10,7 @@ import org.koitharu.kotatsu.core.model.FavouriteCategory
 import org.koitharu.kotatsu.core.model.getTitle
 import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.parser.MangaLinkResolver
+import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.model.MangaTag
