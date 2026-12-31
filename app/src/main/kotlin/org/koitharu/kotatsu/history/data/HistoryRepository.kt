@@ -1,16 +1,20 @@
 package org.koitharu.kotatsu.history.data
 
+import android.content.Context
 import androidx.room.withTransaction
 import dagger.Reusable
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import org.koitharu.kotatsu.core.db.LibraryKeywords
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.db.entity.toEntity
 import org.koitharu.kotatsu.core.db.entity.toManga
 import org.koitharu.kotatsu.core.db.entity.toMangaList
 import org.koitharu.kotatsu.core.db.entity.toMangaTags
 import org.koitharu.kotatsu.core.db.entity.toMangaTagsList
+import org.koitharu.kotatsu.core.db.matchesLibraryQuery
 import org.koitharu.kotatsu.core.model.MangaHistory
 import org.koitharu.kotatsu.core.model.findSameChapter
 import org.koitharu.kotatsu.core.model.getPreferredBranch
@@ -46,6 +50,7 @@ import kotlin.math.ceil
 
 @Reusable
 class HistoryRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val db: MangaDatabase,
     private val settings: AppSettings,
     private val scrobblers: Set<@JvmSuppressWildcards Scrobbler>,
@@ -108,12 +113,13 @@ class HistoryRepository @Inject constructor(
             return if (searchQuery.isEmpty()) {
                 downloaded
             } else {
+                val keywords = LibraryKeywords.from(context)
                 downloaded.map { list ->
-                    list.filter { it.manga.title.contains(searchQuery, ignoreCase = true) }
+                    list.filter { it.manga.matchesLibraryQuery(searchQuery, keywords) }
                 }
             }
         }
-        return db.getHistoryDao().observeAll(order, filterOptions, limit, searchQuery).mapItems {
+        return db.getHistoryDao().observeAll(order, filterOptions, limit, searchQuery, LibraryKeywords.from(context)).mapItems {
             MangaWithHistory(
                 it.toManga(),
                 it.history.toMangaHistory(),

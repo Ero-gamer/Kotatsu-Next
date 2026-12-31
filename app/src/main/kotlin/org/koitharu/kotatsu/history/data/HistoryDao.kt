@@ -14,12 +14,13 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 import org.koitharu.kotatsu.core.db.MangaQueryBuilder
 import org.koitharu.kotatsu.core.db.TABLE_HISTORY
+import org.koitharu.kotatsu.core.db.LibraryKeywords
 import org.koitharu.kotatsu.core.db.contentTypeCondition
 import org.koitharu.kotatsu.core.db.entity.MangaEntity
 import org.koitharu.kotatsu.core.db.entity.MangaTagsEntity
 import org.koitharu.kotatsu.core.db.entity.MangaWithTags
 import org.koitharu.kotatsu.core.db.entity.TagEntity
-import org.koitharu.kotatsu.core.db.sourceCondition
+import org.koitharu.kotatsu.core.db.librarySearchCondition
 import org.koitharu.kotatsu.favourites.data.FavouriteCategoryEntity
 import org.koitharu.kotatsu.favourites.data.FavouriteEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
@@ -110,11 +111,12 @@ abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
         filterOptions: Set<ListFilterOption>,
         limit: Int,
         searchQuery: String = "",
+        keywords: LibraryKeywords = LibraryKeywords(),
     ): Flow<List<HistoryWithManga>> = observeAllImpl(
         MangaQueryBuilder(TABLE_HISTORY, this)
             .join("LEFT JOIN manga ON history.manga_id = manga.manga_id")
             .where("history.deleted_at = 0")
-            .let { if (searchQuery.isEmpty()) it else it.where(searchCondition(searchQuery)) }
+            .let { if (searchQuery.isEmpty()) it else it.where(searchCondition(searchQuery, keywords)) }
             .filters(filterOptions)
             .orderBy(
                 orderBy =
@@ -275,19 +277,12 @@ abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
         else -> null
     }
 
-    /**
-     * Matches anything that identifies an entry on this screen - title, source, or the favourites list
-     * it is in - so one box narrows the list however the user thinks of it.
-     *
-     * The source part is resolved by [sourceCondition] rather than matched as text: `manga.source`
-     * stores enum names, which display titles cannot be reshaped into.
-     */
-    private fun searchCondition(query: String): String {
-        val pattern = sqlEscapeString("%$query%")
-        val sourceClause = sourceCondition(query)
-        ScreenFilterLog.condition("history", "LIKE $pattern $sourceClause")
-        return "(manga.title LIKE $pattern OR manga.alt_title LIKE $pattern $sourceClause" +
-            "OR EXISTS(SELECT 1 FROM favourites f LEFT JOIN favourite_categories c ON c.category_id = f.category_id " +
-            "WHERE f.manga_id = history.manga_id AND f.deleted_at = 0 AND c.title LIKE $pattern))"
+    private fun searchCondition(query: String, keywords: LibraryKeywords): String {
+        val condition = librarySearchCondition(query, keywords) { pattern ->
+            "EXISTS(SELECT 1 FROM favourites f LEFT JOIN favourite_categories c ON c.category_id = f.category_id " +
+                "WHERE f.manga_id = history.manga_id AND f.deleted_at = 0 AND c.title LIKE $pattern)"
+        }
+        ScreenFilterLog.condition("history", condition)
+        return condition
     }
 }

@@ -1,7 +1,9 @@
 package org.koitharu.kotatsu.favourites.domain
 
+import android.content.Context
 import androidx.room.withTransaction
 import dagger.Reusable
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -10,12 +12,14 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
+import org.koitharu.kotatsu.core.db.LibraryKeywords
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.db.TABLE_FAVOURITES
 import org.koitharu.kotatsu.core.db.TABLE_FAVOURITE_CATEGORIES
 import org.koitharu.kotatsu.core.db.entity.toEntities
 import org.koitharu.kotatsu.core.db.entity.toEntity
 import org.koitharu.kotatsu.core.db.entity.toMangaList
+import org.koitharu.kotatsu.core.db.matchesLibraryQuery
 import org.koitharu.kotatsu.core.model.FavouriteCategory
 import org.koitharu.kotatsu.core.model.toMangaSources
 import org.koitharu.kotatsu.core.ui.util.ReversibleHandle
@@ -38,6 +42,7 @@ import javax.inject.Inject
 class FavouritesRepository
 @Inject
 constructor(
+    @ApplicationContext private val context: Context,
     private val db: MangaDatabase,
     private val localObserver: LocalFavoritesObserver,
     private val syncController: SyncController,
@@ -79,11 +84,11 @@ constructor(
         searchQuery: String = "",
     ): Flow<List<Manga>> {
         if (ListFilterOption.Downloaded in filterOptions) {
-            return localObserver.observeAll(order, filterOptions, limit).filterByTitle(searchQuery)
+            return localObserver.observeAll(order, filterOptions, limit).filterByQuery(searchQuery)
         }
         return db
             .getFavouritesDao()
-            .observeAll(order, filterOptions, limit, searchQuery)
+            .observeAll(order, filterOptions, limit, searchQuery, LibraryKeywords.from(context))
             .map { it.toMangaList() }
     }
 
@@ -91,10 +96,11 @@ constructor(
      * The on-device observer reads the filesystem index rather than the favourites table, so it cannot
      * take a SQL predicate; narrow it in memory instead.
      */
-    private fun Flow<List<Manga>>.filterByTitle(query: String): Flow<List<Manga>> = if (query.isEmpty()) {
+    private fun Flow<List<Manga>>.filterByQuery(query: String): Flow<List<Manga>> = if (query.isEmpty()) {
         this
     } else {
-        map { list -> list.filter { it.title.contains(query, ignoreCase = true) } }
+        val keywords = LibraryKeywords.from(context)
+        map { list -> list.filter { it.matchesLibraryQuery(query, keywords) } }
     }
 
     suspend fun getManga(categoryId: Long): List<Manga> {
@@ -110,11 +116,11 @@ constructor(
         searchQuery: String = "",
     ): Flow<List<Manga>> {
         if (ListFilterOption.Downloaded in filterOptions) {
-            return localObserver.observeAll(categoryId, order, filterOptions, limit).filterByTitle(searchQuery)
+            return localObserver.observeAll(categoryId, order, filterOptions, limit).filterByQuery(searchQuery)
         }
         return db
             .getFavouritesDao()
-            .observeAll(categoryId, order, filterOptions, limit, searchQuery)
+            .observeAll(categoryId, order, filterOptions, limit, searchQuery, LibraryKeywords.from(context))
             .map { it.toMangaList() }
     }
 
