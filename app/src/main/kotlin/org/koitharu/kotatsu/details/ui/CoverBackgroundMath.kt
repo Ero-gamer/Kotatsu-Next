@@ -119,7 +119,7 @@ internal object CoverBackgroundMath {
     ): Float {
         if (viewHeight <= 0f) return desiredFadeEndRatio
         val bmpBottomRatio = ((-topOffsetPx + scaledBitmapHeight - blurPx * 1.5f) / viewHeight)
-            .coerceIn(0.42f, 0.80f)
+            .coerceIn(0f, 0.80f)
         return min(desiredFadeEndRatio, bmpBottomRatio)
     }
 

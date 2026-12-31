@@ -12,7 +12,6 @@ import java.io.IOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
-import java.net.UnknownHostException
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -50,7 +49,8 @@ class OfflineInterceptor(
         val online = isOnline()
         setBlocking(!online)
         // isVpn() asks the system, so only once the tunnel tracker has tripped.
-        val isStalled = online && tunnel.isStalled() && !request.cacheControl.noCache && isVpn()
+        val isStalled = online && tunnel.isStalled() && !request.cacheControl.noCache &&
+            !request.cacheControl.noStore && isVpn()
         if (!online || isStalled || isCoolingDown(host)) {
             return fromCacheOrFail(chain, request, host)
         }
@@ -121,7 +121,7 @@ class OfflineInterceptor(
         private val LINK_LOCAL_V6 = Regex("^fe[89ab][0-9a-f]:")
         private val IPV4 = Regex("""(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})""")
 
-        private val LOCAL_SUFFIXES = listOf(".localhost", ".local", ".lan", ".home.arpa", ".internal")
+        private val LOCAL_SUFFIXES = listOf(".localhost", ".local", ".lan", ".home.arpa", ".internal", ".ts.net")
 
         /** localhost, a bare or LAN-only name, a private / loopback / link-local IPv4 or IPv6 literal. */
         fun String.isLocalHost(): Boolean {
@@ -183,7 +183,8 @@ internal class VpnTunnelHealth(private val clock: () -> Long) {
     private companion object {
 
         const val MIN_FAILED_HOSTS = 2
-        const val WINDOW_MS = 30_000L
+        // Long enough for two hosts in a row to go through their connect timeouts and retries
+        const val WINDOW_MS = 90_000L
         const val STALL_MS = 15_000L
     }
 }
@@ -206,12 +207,17 @@ internal fun Throwable.isNetworkUnreachable(): Boolean {
     return false
 }
 
-/** The request never reached the server: DNS, routing or connecting failed. A read timeout does not count. */
+/**
+ * The request never reached the server: routing or connecting failed. A read timeout does not count, nor does a
+ * refused connection (something answered) or an unknown host (one dead domain looks the same).
+ */
 internal fun Throwable.isConnectionFailure(): Boolean {
+    if (isNetworkUnreachable()) return true
     var e: Throwable? = this
     var depth = 0
     while (e != null && depth++ < MAX_CAUSE_CHAIN) {
-        if (e is UnknownHostException || e is ConnectException || e is NoRouteToHostException) return true
+        if (e is ConnectException) return e.message?.contains("refused", ignoreCase = true) != true
+        if (e is NoRouteToHostException) return true
         if (e is SocketTimeoutException && e.message?.contains("connect", ignoreCase = true) == true) return true
         val next = e.cause
         e = if (next === e) null else next

@@ -10,6 +10,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.asResponseBody
 import okio.Buffer
+import org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException
 import org.koitharu.kotatsu.core.exceptions.InteractiveActionRequiredException
 import org.koitharu.kotatsu.core.image.BitmapDecoderCompat
 import org.koitharu.kotatsu.core.network.MangaHttpClient
@@ -70,7 +71,12 @@ class MangaLoaderContextImpl @Inject constructor(
     override fun requestBrowserAction(
         parser: MangaParser,
         url: String,
-    ): Nothing = throw InteractiveActionRequiredException(parser.source, url)
+    ): Nothing {
+        if (parser.source.name == SOURCE_COMIX) {
+            throw CloudFlareProtectedException(url, parser.source, parser.getRequestHeaders())
+        }
+        throw InteractiveActionRequiredException(parser.source, url)
+    }
 
     override fun redrawImageResponse(response: Response, redraw: (image: Bitmap) -> Bitmap): Response = response.map { body ->
         BitmapDecoderCompat.decode(body.byteStream(), body.contentType()?.toMimeType(), isMutable = true)
@@ -183,4 +189,10 @@ class MangaLoaderContextImpl @Inject constructor(
     ): List<String> = webViewRequestInterceptorExecutor.captureWebViewUrls(pageUrl, urlPattern, timeout)
 
     private fun obtainWebViewUserAgent(): String = webViewExecutor.getDefaultUserAgentSync() ?: UserAgents.FIREFOX_MOBILE
+
+    private companion object {
+
+        /** By its name: which sources there are is no longer something the app is compiled with. */
+        const val SOURCE_COMIX = "COMIX"
+    }
 }

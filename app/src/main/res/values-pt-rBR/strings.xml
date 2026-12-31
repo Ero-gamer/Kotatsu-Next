@@ -1035,4 +1035,20 @@
     <string name="cover_background_bottom_bleed_summary">Permitir que uma tonalidade sutil da capa suba por trás do painel inferior</string>
     <string name="tracked_series">Todas as séries acompanhadas</string>
     <string name="tracked_series_summary">Veja todas as entradas sincronizadas nos seus rastreadores</string>
+    <string name="manga_stats_reading_time">Tempo de leitura</string>
+    <string name="manga_stats_activity">Atividade de leitura</string>
+    <string name="manga_stats_chapters">%1$s / %2$s cap.</string>
+    <string name="manga_stats_per_session_value">≈ %s / sessão</string>
+    <string name="manga_stats_per_day_value">≈ %s / dia</string>
+    <string name="manga_stats_sessions">sessões</string>
+    <string name="manga_stats_active_days">dias ativos</string>
+    <string name="manga_stats_per_session">por sessão</string>
+    <string name="manga_stats_pages_per_session">págs. / sessão</string>
+    <string name="manga_stats_tap_hint">Dias ativos: %d · Toque numa barra</string>
+    <string name="manga_stats_tap_hint_recent">Últimos %1$d de %2$d dias ativos · Toque numa barra</string>
+    <string name="manga_stats_across_days">Em %d dias</string>
+    <string name="manga_stats_peak">Pico · %s</string>
+    <string name="manga_stats_peak_pages">Pico · %s págs.</string>
+    <string name="manga_stats_pages_footer">páginas lidas por dia ativo</string>
+    <string name="manga_stats_minutes_footer">minutos lidos por dia ativo</string>
 </resources>

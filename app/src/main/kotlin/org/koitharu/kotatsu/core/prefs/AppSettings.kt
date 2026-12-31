@@ -1231,6 +1231,10 @@ constructor(
                 result[KEY_ACTIVE_SOURCE_PRESET] = fixedValue
             }
         }
+        // A restored JSON number can come back as Long, which getInt() rejects
+        for (key in listOf(KEY_COVER_BG_BLUR, KEY_COVER_BG_BRIGHTNESS)) {
+            (result[key] as? Number)?.let { result[key] = it.toInt() }
+        }
         for (key in FLOAT_PREFERENCE_KEYS) {
             result[key]?.let { rawValue ->
                 val fixedValue =

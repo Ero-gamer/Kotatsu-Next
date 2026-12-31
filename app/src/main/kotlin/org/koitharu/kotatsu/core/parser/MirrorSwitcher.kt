@@ -63,8 +63,11 @@ class MirrorSwitcher @Inject constructor(
                 }
             }
             repository.domain = currentHost // rollback
-            blacklist[source] = SystemClock.elapsedRealtime() + BLACKLIST_TTL_MS
-            logd { "$source blacklisted" }
+            // Losing the connection half way says nothing about the mirrors
+            if (networkState.isOnline()) {
+                blacklist[source] = SystemClock.elapsedRealtime() + BLACKLIST_TTL_MS
+                logd { "$source blacklisted" }
+            }
             return null
         }
     }

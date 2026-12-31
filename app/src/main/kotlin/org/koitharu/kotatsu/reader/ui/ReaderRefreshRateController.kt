@@ -58,13 +58,6 @@ class ReaderRefreshRateController(
         seamlessLowerHz = info.seamlessLowerHz
     }
 
-    /**
-     * Returns the exact target frame rate (Hz) for autoscroll at [velocityPxPerSec] on this
-     * display, or `0f` when peak display refresh rate should be used. Used by [ScrollTimer] to
-     * pace frames identically even on displays that ignore `setRequestedFrameRate`.
-     */
-    fun targetAutoscrollHz(velocityPxPerSec: Float): Float = selectAutoscrollHz(velocityPxPerSec, peakHz)
-
     override fun onResume(owner: LifecycleOwner) {
         applyDesiredTarget()
     }
@@ -94,6 +87,13 @@ class ReaderRefreshRateController(
                 scheduleIdleDrop()
             }
         }
+    }
+
+    /** Navigation that is no touch: keys, mouse wheel, trackpad. */
+    fun onUserInteraction() {
+        if (isTouchDown || isScrollActive) return
+        applyTarget(Target.Interactive)
+        scheduleIdleDrop()
     }
 
     fun onScrollStateChanged(isScrolling: Boolean) {
@@ -187,7 +187,8 @@ class ReaderRefreshRateController(
         val seamlessRates = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             activeMode.alternativeRefreshRates.toList() + activeMode.refreshRate
         } else {
-            sameResModes.map { it.refreshRate }
+            // The platform only tells which rates switch seamlessly since API 31
+            listOf(activeMode.refreshRate)
         }
         val lower = seamlessRates
             .filter { it >= MIN_SEAMLESS_HZ && it <= SMOOTH_AUTOSCROLL_HZ + 2f }

@@ -5,6 +5,7 @@ import okhttp3.Response
 import okio.IOException
 import org.json.JSONObject
 import org.koitharu.kotatsu.core.network.CommonHeaders
+import org.koitharu.kotatsu.core.network.parseRetryAfter
 import org.koitharu.kotatsu.parsers.exception.TooManyRequestExceptions
 import org.koitharu.kotatsu.parsers.util.mimeType
 import org.koitharu.kotatsu.parsers.util.parseHtml
@@ -12,9 +13,6 @@ import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerStorage
 import org.koitharu.kotatsu.scrobbling.common.domain.ScrobblerAuthRequiredException
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import java.net.HttpURLConnection
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.util.concurrent.TimeUnit
 
 private const val JSON = "application/json"
 private const val HTML = "text/html"
@@ -38,8 +36,9 @@ class MALInterceptor(private val storage: ScrobblerStorage) : Interceptor {
             response.close()
             throw ScrobblerAuthRequiredException(ScrobblerService.MAL)
         }
-        if (response.code == HTTP_TOO_MANY_REQUESTS || response.code == HttpURLConnection.HTTP_UNAVAILABLE) {
-            val retryAfter = response.header(CommonHeaders.RETRY_AFTER)?.let(::parseRetryAfter) ?: 0L
+        // Not 503: that is also how a Cloudflare challenge arrives, which the outer interceptor handles
+        if (response.code == HTTP_TOO_MANY_REQUESTS) {
+            val retryAfter = response.header(CommonHeaders.RETRY_AFTER)?.parseRetryAfter() ?: 0L
             val url = response.request.url.toString()
             response.close()
             throw TooManyRequestExceptions(url = url, retryAfter = retryAfter)
@@ -64,13 +63,4 @@ class MALInterceptor(private val storage: ScrobblerStorage) : Interceptor {
         }.getOrDefault("")
         return if (parsed.isNotBlank()) "MAL API error ($code): $parsed" else "$code $message".trim()
     }
-
-    // Delay in milliseconds; the header is either seconds or an HTTP date
-    private fun parseRetryAfter(value: String): Long = runCatching {
-        value.toLongOrNull()?.let { TimeUnit.SECONDS.toMillis(it) }
-            ?: (
-                ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() -
-                    System.currentTimeMillis()
-                ).coerceAtLeast(0L)
-    }.getOrDefault(0L)
 }

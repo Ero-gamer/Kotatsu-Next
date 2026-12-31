@@ -1694,4 +1694,20 @@
     <string name="cover_background_bottom_bleed_summary">Let a subtle tint from the cover rise behind the bottom sheet</string>
     <string name="tracked_series">All tracked series</string>
     <string name="tracked_series_summary">View all synced entries across your trackers</string>
+    <string name="manga_stats_reading_time">Reading time</string>
+    <string name="manga_stats_activity">Reading activity</string>
+    <string name="manga_stats_chapters">%1$s / %2$s ch</string>
+    <string name="manga_stats_per_session_value">≈ %s / session</string>
+    <string name="manga_stats_per_day_value">≈ %s / day</string>
+    <string name="manga_stats_sessions">sessions</string>
+    <string name="manga_stats_active_days">active days</string>
+    <string name="manga_stats_per_session">per session</string>
+    <string name="manga_stats_pages_per_session">pages / sess.</string>
+    <string name="manga_stats_tap_hint">%d active days · Tap a bar</string>
+    <string name="manga_stats_tap_hint_recent">Last %1$d of %2$d active days · Tap a bar</string>
+    <string name="manga_stats_across_days">Across %d days</string>
+    <string name="manga_stats_peak">Peak · %s</string>
+    <string name="manga_stats_peak_pages">Peak · %s p</string>
+    <string name="manga_stats_pages_footer">pages read per active day</string>
+    <string name="manga_stats_minutes_footer">minutes read per active day</string>
 </resources>

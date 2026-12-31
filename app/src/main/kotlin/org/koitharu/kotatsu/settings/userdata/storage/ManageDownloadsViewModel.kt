@@ -20,6 +20,7 @@ import kotlinx.coroutines.sync.withPermit
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.util.ext.computeSize
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
+import org.koitharu.kotatsu.local.data.index.LocalMangaIndex
 import org.koitharu.kotatsu.local.data.LocalMangaRepository
 import org.koitharu.kotatsu.local.domain.DeleteReadChaptersUseCase
 import org.koitharu.kotatsu.local.domain.model.LocalManga
@@ -31,6 +32,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ManageDownloadsViewModel @Inject constructor(
     private val localMangaRepository: LocalMangaRepository,
+    private val localMangaIndex: LocalMangaIndex,
     private val deleteReadChaptersUseCase: DeleteReadChaptersUseCase,
     private val db: MangaDatabase,
 ) : ViewModel() {
@@ -303,6 +305,11 @@ class ManageDownloadsViewModel @Inject constructor(
                 }
             }
             val deletedKeys = deleted.mapTo(HashSet()) { it.key }
+            // Deleting drops the index entry of the title, which another copy of it may still need
+            val deletedIds = deleted.mapTo(HashSet()) { it.localManga.manga.id }
+            _uiState.value.items
+                .filter { it.key !in deletedKeys && it.localManga.manga.id in deletedIds }
+                .forEach { localMangaIndex.put(it.localManga) }
             val freed = deleted.sumOf { it.sizeBytes }
             val message = when {
                 deleted.isEmpty() -> StatusMessage.ItemsDeleteFailed

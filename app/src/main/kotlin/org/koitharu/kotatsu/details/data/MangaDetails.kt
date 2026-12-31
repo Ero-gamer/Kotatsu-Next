@@ -129,5 +129,7 @@ internal fun isLocalFileUrl(url: String): Boolean {
         return false
     }
     val pathPart = url.substring(5)
-    return pathPart.startsWith("/") && pathPart.trimStart('/').isNotEmpty()
+    // "//name/path" names a host, which the file path would silently lose
+    val hasHost = pathPart.startsWith("//") && !pathPart.startsWith("///")
+    return pathPart.startsWith("/") && !hasHost && pathPart.trimStart('/').isNotEmpty()
 }

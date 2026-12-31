@@ -933,4 +933,20 @@
     <string name="cover_background_bottom_bleed_summary">اسمح بظهور تدرج لوني خفيف من الغلاف خلف اللوحة السفلية</string>
     <string name="tracked_series">كل الأعمال المتابعة</string>
     <string name="tracked_series_summary">عرض كل العناصر المتزامنة عبر خدمات التتبع</string>
+    <string name="manga_stats_reading_time">وقت القراءة</string>
+    <string name="manga_stats_activity">نشاط القراءة</string>
+    <string name="manga_stats_chapters">%1$s / %2$s فصل</string>
+    <string name="manga_stats_per_session_value">≈ %s / جلسة</string>
+    <string name="manga_stats_per_day_value">≈ %s / يوم</string>
+    <string name="manga_stats_sessions">الجلسات</string>
+    <string name="manga_stats_active_days">أيام نشطة</string>
+    <string name="manga_stats_per_session">لكل جلسة</string>
+    <string name="manga_stats_pages_per_session">صفحات / جلسة</string>
+    <string name="manga_stats_tap_hint">أيام نشطة: %d · اضغط على عمود</string>
+    <string name="manga_stats_tap_hint_recent">آخر %1$d من %2$d من الأيام النشطة · اضغط على عمود</string>
+    <string name="manga_stats_across_days">على مدى %d من الأيام</string>
+    <string name="manga_stats_peak">الذروة · %s</string>
+    <string name="manga_stats_peak_pages">الذروة · %s ص</string>
+    <string name="manga_stats_pages_footer">الصفحات المقروءة في كل يوم نشط</string>
+    <string name="manga_stats_minutes_footer">دقائق القراءة في كل يوم نشط</string>
 </resources>

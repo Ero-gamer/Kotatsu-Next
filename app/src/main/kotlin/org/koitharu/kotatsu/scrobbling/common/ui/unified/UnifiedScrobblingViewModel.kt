@@ -96,7 +96,9 @@ class UnifiedScrobblingViewModel @Inject constructor(
             if (filtered.isEmpty()) {
                 return emptyList()
             }
-            val items = filtered.groupBy { it.mangaId }.map { (mangaId, group) ->
+            val items = filtered.groupBy { it.mangaId }.map { (mangaId, rows) ->
+                // One row per tracker: a leftover of an earlier link must not skew status and rating
+                val group = rows.distinctBy { it.scrobbler }
                 val first = group.first()
                 val services = group.mapNotNull { serviceById[it.scrobbler] }
                     .distinct()

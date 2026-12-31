@@ -503,7 +503,11 @@ abstract class BasePageHolder<B : ViewBinding>(
 
     override fun onTileLoadError(e: Throwable) {
         tileLoadErrorCount++
-        if (viewModel.state.value !is PageState.Shown) return
+        if (viewModel.state.value !is PageState.Shown) {
+            // Still preparing: only the base layer is decoding and nothing else would retry it
+            if (viewModel.state.value is PageState.Loaded) viewModel.onTileLoadError(e)
+            return
+        }
         // Each escalation fires once per bind (== not >=): a tile that can never decode must not turn
         // into an endless reload / forced re-download loop.
         when (tileLoadErrorCount) {

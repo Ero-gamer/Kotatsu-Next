@@ -309,7 +309,8 @@ class DownloadDialogFragment :
             }
             seed += step
         }
-        if (seed < max) {
+        if (max > 1) {
+            if (seed < max) yield(seed)
             yield(max)
         }
     }

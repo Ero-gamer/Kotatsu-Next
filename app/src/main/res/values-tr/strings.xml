@@ -1035,7 +1035,23 @@
     <string name="cover_background_blur">Kapak arka planı bulanıklığı</string>
     <string name="cover_background_brightness">Kapak arka planı parlaklığı</string>
     <string name="cover_background_bottom_bleed">Alt bölüm renk geçişi</string>
-    <string name="cover_background_bottom_bleed_summary">Kapaktan gelen hafif bir tonun alt sayfanın arkasında yükselmesine izin ver</string>
+    <string name="cover_background_bottom_bleed_summary">Kapaktan gelen hafif bir tonun alt panelin arkasında yükselmesine izin ver</string>
     <string name="tracked_series">Tüm takip edilen seriler</string>
-    <string name="tracked_series_summary">Takipçilerinizdeki tüm eşitlenmiş girişleri görüntüleyin</string>
+    <string name="tracked_series_summary">Takip hizmetlerinizdeki tüm eşitlenmiş kayıtları görüntüleyin</string>
+    <string name="manga_stats_reading_time">Okuma süresi</string>
+    <string name="manga_stats_activity">Okuma etkinliği</string>
+    <string name="manga_stats_chapters">%1$s / %2$s bölüm</string>
+    <string name="manga_stats_per_session_value">≈ %s / oturum</string>
+    <string name="manga_stats_per_day_value">≈ %s / gün</string>
+    <string name="manga_stats_sessions">oturum</string>
+    <string name="manga_stats_active_days">aktif gün</string>
+    <string name="manga_stats_per_session">oturum başına</string>
+    <string name="manga_stats_pages_per_session">sayfa / otur.</string>
+    <string name="manga_stats_tap_hint">Aktif gün: %d · Bir çubuğa dokunun</string>
+    <string name="manga_stats_tap_hint_recent">%2$d aktif günün son %1$d günü · Bir çubuğa dokunun</string>
+    <string name="manga_stats_across_days">%d güne yayılmış</string>
+    <string name="manga_stats_peak">Zirve · %s</string>
+    <string name="manga_stats_peak_pages">Zirve · %s sf.</string>
+    <string name="manga_stats_pages_footer">aktif gün başına okunan sayfa</string>
+    <string name="manga_stats_minutes_footer">aktif gün başına okuma dakikası</string>
 </resources>

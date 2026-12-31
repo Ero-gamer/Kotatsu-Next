@@ -967,4 +967,20 @@
     <string name="cover_background_bottom_bleed_summary">ボトムシートの背後に表紙の色味をほんのり広げます</string>
     <string name="tracked_series">トラッキング中の全作品</string>
     <string name="tracked_series_summary">トラッカー間で同期されたすべての作品を表示</string>
+    <string name="manga_stats_reading_time">読書時間</string>
+    <string name="manga_stats_activity">読書アクティビティ</string>
+    <string name="manga_stats_chapters">%1$s / %2$s 話</string>
+    <string name="manga_stats_per_session_value">≈ %s / 回</string>
+    <string name="manga_stats_per_day_value">≈ %s / 日</string>
+    <string name="manga_stats_sessions">セッション</string>
+    <string name="manga_stats_active_days">読んだ日数</string>
+    <string name="manga_stats_per_session">1回あたり</string>
+    <string name="manga_stats_pages_per_session">ページ / 回</string>
+    <string name="manga_stats_tap_hint">読んだ日数: %d · バーをタップ</string>
+    <string name="manga_stats_tap_hint_recent">読んだ %2$d 日のうち直近 %1$d 日 · バーをタップ</string>
+    <string name="manga_stats_across_days">%d 日間</string>
+    <string name="manga_stats_peak">最高 · %s</string>
+    <string name="manga_stats_peak_pages">最高 · %s ページ</string>
+    <string name="manga_stats_pages_footer">読んだ日ごとのページ数</string>
+    <string name="manga_stats_minutes_footer">読んだ日ごとの分数</string>
 </resources>

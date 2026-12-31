@@ -827,4 +827,20 @@
     <string name="cover_background_bottom_bleed_summary">Einen dezenten Farbton des Covers hinter dem unteren Bereich durchscheinen lassen</string>
     <string name="tracked_series">Alle verfolgten Serien</string>
     <string name="tracked_series_summary">Alle synchronisierten Einträge deiner Tracker ansehen</string>
+    <string name="manga_stats_reading_time">Lesezeit</string>
+    <string name="manga_stats_activity">Leseaktivität</string>
+    <string name="manga_stats_chapters">%1$s / %2$s Kap.</string>
+    <string name="manga_stats_per_session_value">≈ %s / Sitzung</string>
+    <string name="manga_stats_per_day_value">≈ %s / Tag</string>
+    <string name="manga_stats_sessions">Sitzungen</string>
+    <string name="manga_stats_active_days">aktive Tage</string>
+    <string name="manga_stats_per_session">pro Sitzung</string>
+    <string name="manga_stats_pages_per_session">Seiten / Sitz.</string>
+    <string name="manga_stats_tap_hint">Aktive Tage: %d · Balken antippen</string>
+    <string name="manga_stats_tap_hint_recent">Letzte %1$d von %2$d aktiven Tagen · Balken antippen</string>
+    <string name="manga_stats_across_days">Über %d Tage</string>
+    <string name="manga_stats_peak">Höchstwert · %s</string>
+    <string name="manga_stats_peak_pages">Höchstwert · %s S.</string>
+    <string name="manga_stats_pages_footer">gelesene Seiten pro aktivem Tag</string>
+    <string name="manga_stats_minutes_footer">Leseminuten pro aktivem Tag</string>
 </resources>

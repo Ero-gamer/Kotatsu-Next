@@ -17,11 +17,13 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.ImageView
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import coil3.ImageLoader
+import coil3.request.Disposable
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.request.allowRgb565
@@ -67,6 +69,13 @@ internal class CoverBackgroundController(
     private var palette: CoverBackgroundMath.CoverPalette? = null
     private var processingJob: Job? = null
     private var legacyBlurJob: Job? = null
+    private var request: Disposable? = null
+    private var onScroll: ((Int) -> Unit)? = null
+
+    // Observed rather than set on the view: its only scroll listener belongs to TitleScrollCoordinator
+    private val scrollObserver = ViewTreeObserver.OnScrollChangedListener {
+        onScroll?.invoke(viewBinding.scrollView.scrollY)
+    }
 
     private val defaultCardColor: ColorStateList = infoBinding.cardDetails.cardBackgroundColor
     private val defaultCardStrokeWidth: Int = infoBinding.cardDetails.strokeWidth
@@ -75,12 +84,15 @@ internal class CoverBackgroundController(
     fun attach() {
         settings.subscribe(this)
         viewBinding.imageViewCoverBg.addOnLayoutChangeListener(this)
+        viewBinding.scrollView.viewTreeObserver.addOnScrollChangedListener(scrollObserver)
     }
 
     fun detach() {
+        request?.dispose()
         processingJob?.cancel()
         legacyBlurJob?.cancel()
         legacyBlurJob = null
+        viewBinding.scrollView.viewTreeObserver.removeOnScrollChangedListener(scrollObserver)
         settings.unsubscribe(this)
         viewBinding.imageViewCoverBg.removeOnLayoutChangeListener(this)
         viewBinding.imageViewCoverBg.setImageDrawable(null)
@@ -91,6 +103,18 @@ internal class CoverBackgroundController(
         val urlChanged = currentImageUrl != imageUrl
         currentImageUrl = imageUrl
         currentSource = source
+        if (urlChanged) {
+            // Nothing of the previous cover may be shown or arrive later
+            request?.dispose()
+            request = null
+            processingJob?.cancel()
+            sourceBitmap = null
+            palette = null
+            legacyBlurJob?.cancel()
+            legacyBlurJob = null
+            clearLegacyBlur()
+            hideBackground()
+        }
 
         if (imageUrl == null || settings.coverBackgroundStyle == CoverBackgroundStyle.OFF) {
             hideBackground()
@@ -100,10 +124,16 @@ internal class CoverBackgroundController(
             applyCurrentStyle()
             return
         }
+        if (request?.job?.isActive == true) {
+            return
+        }
 
         val primaryFallback = activity.getThemeColor(appcompatR.attr.colorPrimary)
-        ImageRequest.Builder(activity)
+        val metrics = activity.resources.displayMetrics
+        request = ImageRequest.Builder(activity)
             .data(imageUrl)
+            // Without a bound a callback target decodes the cover at its original size
+            .size(metrics.widthPixels, metrics.heightPixels)
             .lifecycle(activity)
             .crossfade(true)
             .allowHardware(false)
@@ -196,7 +226,7 @@ internal class CoverBackgroundController(
         overlay.isVisible = false
         overlay.background = null
         restoreCardDefaults()
-        viewBinding.scrollView.setOnScrollChangeListener(null as androidx.core.widget.NestedScrollView.OnScrollChangeListener?)
+        onScroll = null
     }
 
     private fun applyCurrentStyle() {
@@ -306,9 +336,7 @@ internal class CoverBackgroundController(
         }
 
         applyScroll(viewBinding.scrollView.scrollY)
-        viewBinding.scrollView.setOnScrollChangeListener { _, _, scrollY, _, _ ->
-            applyScroll(scrollY)
-        }
+        onScroll = ::applyScroll
 
         overlay.background = CoverOverlayDrawable(
             surfaceColor = surfaceColor,

@@ -433,6 +433,16 @@ class ReaderActivity :
         }
     }
 
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        refreshRateController?.onUserInteraction()
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        refreshRateController?.onUserInteraction()
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         refreshRateController?.onTouchEvent(ev)
         if (isTouchSuppressed) {

@@ -610,6 +610,9 @@ class DetailsActivity :
     }
 
     override fun onDestroy() {
+        if (::coverBackgroundController.isInitialized) {
+            coverBackgroundController.detach()
+        }
         if (hasViewBinding()) viewBinding.imageViewCover.disposeImage()
         super.onDestroy()
     }
@@ -623,13 +626,6 @@ class DetailsActivity :
             setImageAsync(imageUrl, viewModel.getMangaOrNull())
         }
         loadCoverBackground(imageUrl)
-    }
-
-    override fun onDestroy() {
-        if (::coverBackgroundController.isInitialized) {
-            coverBackgroundController.detach()
-        }
-        super.onDestroy()
     }
 
     private fun loadCoverBackground(imageUrl: String?) {

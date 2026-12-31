@@ -18,6 +18,7 @@ import org.koitharu.kotatsu.core.util.ext.firstVisibleItemPosition
 import org.koitharu.kotatsu.databinding.FragmentReaderDoubleBinding
 import org.koitharu.kotatsu.reader.domain.PageLoader
 import org.koitharu.kotatsu.reader.domain.indexOfPosition
+import org.koitharu.kotatsu.reader.ui.ReaderActivity
 import org.koitharu.kotatsu.reader.ui.ReaderState
 import org.koitharu.kotatsu.reader.ui.pager.BasePageHolder
 import org.koitharu.kotatsu.reader.ui.pager.BaseReaderAdapter
@@ -70,11 +71,20 @@ open class DoubleReaderFragment : BaseReaderFragment<FragmentReaderDoubleBinding
                 addOnScrollListener(it)
             }
             addOnScrollListener(PageScrollListener())
+            addOnScrollListener(
+                object : RecyclerView.OnScrollListener() {
+                    override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                        (activity as? ReaderActivity)?.refreshRateController
+                            ?.onScrollStateChanged(newState != RecyclerView.SCROLL_STATE_IDLE)
+                    }
+                },
+            )
             DoublePageSnapHelper(settings).attachToRecyclerView(this)
         }
     }
 
     override fun onDestroyView() {
+        (activity as? ReaderActivity)?.refreshRateController?.onScrollStateChanged(false)
         recyclerLifecycleDispatcher = null
         requireViewBinding().recyclerView.adapter = null
         super.onDestroyView()

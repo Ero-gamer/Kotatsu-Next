@@ -1033,4 +1033,20 @@
     <string name="cover_background_bottom_bleed_summary">Лёгкий оттенок обложки будет подниматься за нижней панелью</string>
     <string name="tracked_series">Все отслеживаемые серии</string>
     <string name="tracked_series_summary">Просмотр всех синхронизированных записей из ваших трекеров</string>
+    <string name="manga_stats_reading_time">Время чтения</string>
+    <string name="manga_stats_activity">Активность чтения</string>
+    <string name="manga_stats_chapters">%1$s / %2$s гл.</string>
+    <string name="manga_stats_per_session_value">≈ %s / сеанс</string>
+    <string name="manga_stats_per_day_value">≈ %s / день</string>
+    <string name="manga_stats_sessions">сеансы</string>
+    <string name="manga_stats_active_days">активные дни</string>
+    <string name="manga_stats_per_session">за сеанс</string>
+    <string name="manga_stats_pages_per_session">стр. / сеанс</string>
+    <string name="manga_stats_tap_hint">Активных дней: %d · Нажмите на столбец</string>
+    <string name="manga_stats_tap_hint_recent">Последние %1$d из %2$d активных дней · Нажмите на столбец</string>
+    <string name="manga_stats_across_days">За %d дн.</string>
+    <string name="manga_stats_peak">Пик · %s</string>
+    <string name="manga_stats_peak_pages">Пик · %s стр.</string>
+    <string name="manga_stats_pages_footer">страниц за активный день</string>
+    <string name="manga_stats_minutes_footer">минут за активный день</string>
 </resources>

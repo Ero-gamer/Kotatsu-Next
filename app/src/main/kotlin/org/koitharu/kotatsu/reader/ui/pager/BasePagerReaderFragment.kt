@@ -108,6 +108,7 @@ abstract class BasePagerReaderFragment :
 
     override fun onDestroyView() {
         pagerLifecycleDispatcher = null
+        (activity as? ReaderActivity)?.refreshRateController?.onScrollStateChanged(false)
         requireViewBinding().pager.adapter = null
         super.onDestroyView()
     }

@@ -311,66 +311,6 @@ class StatsRepository @Inject constructor(
         )
     }
 
-    /**
-     * Debug helper: populates realistic reading sessions over the last 45 days attached to real
-     * manga/books already in the local database so covers, streaks, 7-day bars, and trends can be
-     * verified immediately.
-     */
-    suspend fun seedDebugStats() = db.withTransaction {
-        val dao = db.getStatsDao()
-        val mangaIds = dao.findSampleMangaIds(6)
-        if (mangaIds.isEmpty()) return@withTransaction
-        val now = System.currentTimeMillis()
-        val dayMs = TimeUnit.DAYS.toMillis(1)
-        val hourMs = TimeUnit.HOURS.toMillis(1)
-        val minMs = TimeUnit.MINUTES.toMillis(1)
-        // Last 7 days (guaranteed active streak + clear peak day)
-        val last7Minutes = intArrayOf(48, 92, 134, 65, 54, 82, 38)
-        for (i in last7Minutes.indices) {
-            val daysAgo = (6 - i).toLong()
-            val mangaId = mangaIds[i % mangaIds.size]
-            val minutes = last7Minutes[i]
-            dao.upsert(
-                StatsEntity(
-                    mangaId = mangaId,
-                    startedAt = now - daysAgo * dayMs - 2 * hourMs,
-                    duration = minutes * minMs,
-                    pages = (minutes * 2.4f).roundToInt(),
-                ),
-            )
-        }
-        // Earlier this month (days 8..27)
-        for (day in 8..26 step 2) {
-            val mangaId = mangaIds[day % mangaIds.size]
-            val minutes = 35 + (day * 7) % 65
-            dao.upsert(
-                StatsEntity(
-                    mangaId = mangaId,
-                    startedAt = now - day.toLong() * dayMs - 3 * hourMs,
-                    duration = minutes * minMs,
-                    pages = (minutes * 2.2f).roundToInt(),
-                ),
-            )
-        }
-        // Prior month window (days 32..52) so the trend pill shows a real % delta
-        for (day in 32..52 step 3) {
-            val mangaId = mangaIds[day % mangaIds.size]
-            val minutes = 30 + (day * 5) % 45
-            dao.upsert(
-                StatsEntity(
-                    mangaId = mangaId,
-                    startedAt = now - day.toLong() * dayMs - 4 * hourMs,
-                    duration = minutes * minMs,
-                    pages = (minutes * 2.0f).roundToInt(),
-                ),
-            )
-        }
-    }
-
-    suspend fun clearStats() {
-        db.getStatsDao().clear()
-    }
-
     fun observeHasStats(mangaId: Long): Flow<Boolean> = settings.observeAsFlow(AppSettings.KEY_STATS_ENABLED) {
         isStatsEnabled
     }.flatMapLatest { isEnabled ->

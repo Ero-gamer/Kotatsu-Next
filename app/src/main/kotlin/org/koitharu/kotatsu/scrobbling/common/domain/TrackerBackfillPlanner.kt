@@ -62,12 +62,12 @@ class TrackerBackfillPlanner @Inject constructor(
     }
 
     /** Fast DB-only count used to decide whether to show the one-time post-update backfill dialog. */
-    suspend fun countUnlinkedLibraryItems(service: ScrobblerService): Int = loadUnlinkedLibraryItems(service, includeDismissed = false).size
+    suspend fun countUnlinkedLibraryItems(service: ScrobblerService): Int = countUnlinkedLibraryItems(listOf(service))
 
     /** Counts distinct library titles that are unlinked on at least one of [services]. */
     suspend fun countUnlinkedLibraryItems(services: List<ScrobblerService>): Int {
         if (services.isEmpty()) return 0
-        val byService = loadUnlinkedLibraryItemsByService(services, includeDismissed = false)
+        val byService = loadUnlinkedLibraryItemsByService(services, includeDismissed = false, estimateChapters = false)
         return byService.values.asSequence().flatten().map { it.manga.id }.distinct().count()
     }
 
@@ -92,6 +92,7 @@ class TrackerBackfillPlanner @Inject constructor(
         services: List<ScrobblerService>,
         includeDismissed: Boolean = false,
         limitPerService: Int = Int.MAX_VALUE,
+        estimateChapters: Boolean = true,
     ): Map<ScrobblerService, List<LibraryBackfillTarget>> {
         if (services.isEmpty()) return emptyMap()
         val scrobblingDao = db.getScrobblingDao()
@@ -123,7 +124,7 @@ class TrackerBackfillPlanner @Inject constructor(
                 if (eligibleServices.isEmpty()) continue
                 val order = globalOrder++
                 val chapterNum = chapterCache.getOrPut(mangaId) {
-                    estimateLocalChapter(mangaId, row.history.chapterId, row.history.chaptersCount, row.history.percent)
+                    if (!estimateChapters) 0 else estimateLocalChapter(mangaId, row.history.chapterId, row.history.chaptersCount, row.history.percent)
                 }
                 val target = LibraryBackfillTarget(manga, chapterNum, orderIndex = order)
                 for (svc in eligibleServices) {

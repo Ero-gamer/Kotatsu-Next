@@ -110,7 +110,11 @@ class MangaStatsViewModel @Inject constructor(
 
     init {
         launchLoadingJob(Dispatchers.Default) {
-            uiState.value = repository.getMangaStats(manga)
+            try {
+                uiState.value = repository.getMangaStats(manga)
+            } finally {
+                uiState.value = uiState.value.copy(isLoading = false)
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.stats.ui.sheet
 
+import android.content.res.Resources
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -41,8 +42,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +59,10 @@ import coil3.ImageLoader
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import dagger.hilt.android.AndroidEntryPoint
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import javax.inject.Inject
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.ui.sheet.BaseAdaptiveSheet
@@ -74,10 +84,6 @@ import org.koitharu.kotatsu.stats.ui.compose.formatShortCount
 import org.koitharu.kotatsu.stats.ui.compose.isDarkSurface
 import org.koitharu.kotatsu.stats.ui.compose.seriesHue
 import org.koitharu.kotatsu.stats.ui.compose.tones
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class MangaStatsSheet : BaseAdaptiveSheet<SheetStatsMangaBinding>() {
@@ -253,13 +259,13 @@ private fun MangaHeroHeader(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = if (state.isFinished) "Finished" else formatPercent(state.progress),
+                            text = if (state.isFinished) stringResource(R.string.state_finished) else formatPercent(state.progress),
                             style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                             color = tones.mark,
                         )
                         if (state.totalChapters > 0) {
                             Text(
-                                text = "${formatCount(state.chaptersRead)} / ${formatCount(state.totalChapters)} ch",
+                                text = stringResource(R.string.manga_stats_chapters, formatCount(state.chaptersRead), formatCount(state.totalChapters)),
                                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                                 color = cs.onSurfaceVariant,
                             )
@@ -304,12 +310,12 @@ private fun PrimaryMetricRow(state: MangaStatsUiState, dark: Boolean) {
             else -> formatDuration(state.totalMinutes)
         }
         val timeSub = when {
-            state.avgMinutesPerSession > 0 -> "≈ ${formatDuration(state.avgMinutesPerSession)} / session"
-            state.activeDays > 0 -> "Across ${state.activeDays} ${if (state.activeDays == 1) "day" else "days"}"
+            state.avgMinutesPerSession > 0 -> stringResource(R.string.manga_stats_per_session_value, formatDuration(state.avgMinutesPerSession))
+            state.activeDays > 0 -> stringResource(R.string.manga_stats_across_days, state.activeDays)
             else -> null
         }
         MetricBentoTile(
-            label = "Reading time",
+            label = stringResource(R.string.manga_stats_reading_time),
             value = timeText,
             badge = timeSub,
             tones = cobalt,
@@ -319,7 +325,7 @@ private fun PrimaryMetricRow(state: MangaStatsUiState, dark: Boolean) {
                 .fillMaxHeight(),
         )
         val pagesSub = if (state.avgPagesPerDay > 0) {
-            "≈ ${formatShortCount(state.avgPagesPerDay)} / day"
+            stringResource(R.string.manga_stats_per_day_value, formatShortCount(state.avgPagesPerDay))
         } else {
             null
         }
@@ -386,7 +392,11 @@ private fun SecondaryFactsRow(state: MangaStatsUiState, dark: Boolean) {
     } else {
         "—"
     }
-    val thirdLabel = if (state.avgMinutesPerSession > 0) "per session" else "pages / sess."
+    val thirdLabel = if (state.avgMinutesPerSession > 0) {
+        stringResource(R.string.manga_stats_per_session)
+    } else {
+        stringResource(R.string.manga_stats_pages_per_session)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -396,14 +406,14 @@ private fun SecondaryFactsRow(state: MangaStatsUiState, dark: Boolean) {
     ) {
         SmallFactTile(
             value = formatShortCount(state.sessionsCount),
-            label = "sessions",
+            label = stringResource(R.string.manga_stats_sessions),
             tones = StatsHue.MARIGOLD.tones(dark),
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 12.dp, bottomEnd = 12.dp, bottomStart = 24.dp),
             modifier = Modifier.weight(1f),
         )
         SmallFactTile(
             value = formatShortCount(state.activeDays),
-            label = "active days",
+            label = stringResource(R.string.manga_stats_active_days),
             tones = StatsHue.VIOLET.tones(dark),
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.weight(1f),
@@ -454,7 +464,7 @@ private fun SmallFactTile(
 private fun ReadingActivityCard(state: MangaStatsUiState, dark: Boolean) {
     val cs = MaterialTheme.colorScheme
     val days = state.recentDays
-    val usePagesMetric = remember(days) { days.any { it.pages > 0 } }
+    val usePagesMetric = remember(days) { days.all { it.pages > 0 || it.minutes == 0 } }
     val values = remember(days, usePagesMetric) {
         days.map { if (usePagesMetric) it.pages else it.minutes }
     }
@@ -465,6 +475,7 @@ private fun ReadingActivityCard(state: MangaStatsUiState, dark: Boolean) {
     val normal = StatsHue.COBALT.tones(dark)
     val peak = StatsHue.CORAL.tones(dark)
     val today = remember { LocalDate.now() }
+    val resources = LocalContext.current.resources
 
     Column(
         modifier = Modifier
@@ -475,17 +486,17 @@ private fun ReadingActivityCard(state: MangaStatsUiState, dark: Boolean) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "Reading activity",
+                    text = stringResource(R.string.manga_stats_activity),
                     style = MaterialTheme.typography.titleMedium,
                     color = cs.onSurface,
                 )
                 val selectedDay = days.getOrNull(selectedIndex)
                 val subtitle = if (selectedDay != null) {
-                    buildDayBreakdown(selectedDay, today)
+                    buildDayBreakdown(resources, selectedDay, today)
                 } else if (state.activeDays > days.size) {
-                    "Last ${days.size} of ${state.activeDays} active days · Tap a bar"
+                    stringResource(R.string.manga_stats_tap_hint_recent, days.size, state.activeDays)
                 } else {
-                    "${state.activeDays} active ${if (state.activeDays == 1) "day" else "days"} · Tap a bar"
+                    stringResource(R.string.manga_stats_tap_hint, state.activeDays)
                 }
                 Text(
                     text = subtitle,
@@ -498,9 +509,9 @@ private fun ReadingActivityCard(state: MangaStatsUiState, dark: Boolean) {
             if (peakIndex >= 0 && values[peakIndex] > 0) {
                 Spacer(Modifier.width(8.dp))
                 val peakText = if (usePagesMetric) {
-                    "Peak · ${formatCompactCount(values[peakIndex])} p"
+                    stringResource(R.string.manga_stats_peak_pages, formatCompactCount(values[peakIndex]))
                 } else {
-                    "Peak · ${formatDuration(values[peakIndex])}"
+                    stringResource(R.string.manga_stats_peak, formatDuration(values[peakIndex]))
                 }
                 Text(
                     text = peakText,
@@ -554,7 +565,11 @@ private fun ReadingActivityCard(state: MangaStatsUiState, dark: Boolean) {
                     modifier = barColumnModifier
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(14.dp))
-                        .clickable {
+                        .semantics {
+                            selected = isSelected
+                            contentDescription = buildDayBreakdown(resources, day, today)
+                        }
+                        .clickable(role = Role.Button) {
                             selectedIndex = if (selectedIndex == index) -1 else index
                         },
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -596,7 +611,7 @@ private fun ReadingActivityCard(state: MangaStatsUiState, dark: Boolean) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = formatShortBarDate(day.date, today),
+                        text = if (day.date == today) stringResource(R.string.today) else formatShortBarDate(day.date),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = if (denseBars) 10.sp else 11.sp,
                             letterSpacing = if (denseBars) (-0.3).sp else 0.sp,
@@ -615,7 +630,9 @@ private fun ReadingActivityCard(state: MangaStatsUiState, dark: Boolean) {
 
         Spacer(Modifier.height(8.dp))
         Text(
-            text = if (usePagesMetric) "pages read per active day" else "minutes read per active day",
+            text = stringResource(
+                if (usePagesMetric) R.string.manga_stats_pages_footer else R.string.manga_stats_minutes_footer,
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = cs.onSurfaceVariant,
         )
@@ -638,10 +655,8 @@ internal fun formatCompactCount(value: Int): String = when {
     else -> value.toString()
 }
 
-private fun formatShortBarDate(date: LocalDate, today: LocalDate): String = when (date) {
-    today -> "Today"
-    else -> date.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
-}
+private fun formatShortBarDate(date: LocalDate): String =
+    date.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
 
 private fun formatDateRange(first: LocalDate?, last: LocalDate?): String? {
     if (first == null) return null
@@ -658,12 +673,10 @@ private fun formatDateRange(first: LocalDate?, last: LocalDate?): String? {
     }
 }
 
-private fun buildDayBreakdown(day: MangaDayStat, today: LocalDate): String {
+private fun buildDayBreakdown(resources: Resources, day: MangaDayStat, today: LocalDate): String {
     val dateText = when (day.date) {
-        today -> "Today"
-
-        today.minusDays(1) -> "Yesterday"
-
+        today -> resources.getString(R.string.today)
+        today.minusDays(1) -> resources.getString(R.string.yesterday)
         else -> {
             val pattern = if (day.date.year == today.year) "d MMM" else "d MMM yyyy"
             day.date.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
@@ -672,7 +685,7 @@ private fun buildDayBreakdown(day: MangaDayStat, today: LocalDate): String {
     val parts = buildList {
         add(dateText)
         if (day.pages > 0) {
-            add("${formatCount(day.pages)} pages")
+            add(resources.getQuantityString(R.plurals.pages, day.pages, day.pages))
         }
         if (day.durationMs > 0L) {
             val time = if (day.durationMs < 60_000L) "< 1m" else formatDuration(day.minutes)

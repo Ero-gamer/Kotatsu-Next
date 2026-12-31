@@ -8,6 +8,7 @@ import org.koitharu.kotatsu.core.model.LocalMangaSource
 import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.model.parcelable.ParcelableChapter
 import org.koitharu.kotatsu.core.model.parcelable.ParcelableManga
+import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.core.ui.CoroutineIntentService
 import org.koitharu.kotatsu.core.util.ext.getParcelableExtraCompat
@@ -27,6 +28,9 @@ class MangaPrefetchService : CoroutineIntentService() {
     // Lazy: the service is re-created on the main thread after process death; building the repository
     // factory (HTTP client, DB) eagerly there blocks the UI and could crash a background start.
     @Inject
+    lateinit var networkState: NetworkState
+
+    @Inject
     lateinit var mangaRepositoryFactoryLazy: dagger.Lazy<MangaRepository.Factory>
 
     @Inject
@@ -39,6 +43,8 @@ class MangaPrefetchService : CoroutineIntentService() {
         get() = historyRepositoryLazy.get()
 
     override suspend fun IntentJobContext.processIntent(intent: Intent) {
+        // Intents wait their turn, and the connection may be gone by then
+        if (!networkState.isOnline()) return
         when (intent.action) {
             ACTION_PREFETCH_DETAILS -> prefetchDetails(
                 manga = intent.getParcelableExtraCompat<ParcelableManga>(EXTRA_MANGA)?.manga

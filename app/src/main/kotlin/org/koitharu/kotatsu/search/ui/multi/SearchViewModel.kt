@@ -126,7 +126,7 @@ class SearchViewModel @Inject constructor(
                         actionStringRes = 0,
                     )
                 },
-            ) + if (!loading && !includeDisabled && !isCustomSimilar) {
+            ) + if (!loading && !includeDisabled && !isCustomSimilar && !pinnedOnly.value) {
                 // a disabled source may still have a match
                 listOf(ButtonFooter(R.string.search_disabled_sources))
             } else {

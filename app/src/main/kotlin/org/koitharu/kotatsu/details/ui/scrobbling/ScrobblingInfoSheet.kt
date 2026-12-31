@@ -75,6 +75,7 @@ class ScrobblingInfoSheet :
         super.onDestroyView()
         menu = null
         hasBoundInitialState = false
+        isBindingSpinner = false
     }
 
     override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
@@ -141,9 +142,9 @@ class ScrobblingInfoSheet :
         binding.ratingBar.rating = scrobbling.rating * binding.ratingBar.numStars
         binding.textViewDescription.text = scrobbling.description?.sanitize()
         val targetPos = scrobbling.status?.ordinal ?: -1
-        if (targetPos >= 0 && binding.spinnerStatus.selectedItemPosition != targetPos) {
+        if (binding.spinnerStatus.selectedItemPosition != targetPos) {
             isBindingSpinner = true
-            binding.spinnerStatus.setSelection(targetPos, false)
+            binding.spinnerStatus.setSelection(targetPos)
             binding.spinnerStatus.post {
                 isBindingSpinner = false
             }

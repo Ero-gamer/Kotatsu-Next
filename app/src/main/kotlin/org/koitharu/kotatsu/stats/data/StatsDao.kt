@@ -109,7 +109,8 @@ abstract class StatsDao {
                 stats.pages AS pages,
                 IFNULL(NULLIF(preferences.title_override, ''), IFNULL(manga.title, '')) AS title,
                 IFNULL(NULLIF(preferences.cover_override, ''), IFNULL(NULLIF(manga.cover_url, ''), IFNULL(manga.large_cover_url, ''))) AS coverUrl,
-                IFNULL(NULLIF(manga.large_cover_url, ''), IFNULL(manga.cover_url, '')) AS fallbackCoverUrl,
+                CASE WHEN IFNULL(preferences.cover_override, '') != '' THEN IFNULL(NULLIF(manga.cover_url, ''), IFNULL(manga.large_cover_url, ''))
+                    ELSE IFNULL(NULLIF(manga.large_cover_url, ''), IFNULL(manga.cover_url, '')) END AS fallbackCoverUrl,
                 IFNULL(manga.source, '') AS source,
                 IFNULL(history.chapters, 0) AS chapters,
                 IFNULL(history.percent, 0.0) AS historyPercent

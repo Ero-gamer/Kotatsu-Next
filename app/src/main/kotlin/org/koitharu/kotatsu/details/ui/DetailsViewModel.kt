@@ -279,8 +279,10 @@ class DetailsViewModel @Inject constructor(
 
     fun updateScrobbling(index: Int, rating: Float, status: ScrobblingStatus?) {
         val scrobbler = getScrobbler(index) ?: return
-        scrobbleUpdateJobs[scrobbler.scrobblerService]?.cancel()
+        // Not cancelled: a request already sent would still be applied, possibly after the newer one
+        val previous = scrobbleUpdateJobs[scrobbler.scrobblerService]
         scrobbleUpdateJobs[scrobbler.scrobblerService] = launchJob(Dispatchers.Default) {
+            previous?.join()
             scrobbler.updateScrobblingInfo(
                 mangaId = mangaId,
                 rating = rating,
