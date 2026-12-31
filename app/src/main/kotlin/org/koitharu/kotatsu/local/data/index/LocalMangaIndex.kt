@@ -81,6 +81,11 @@ class LocalMangaIndex @Inject constructor(
         }
     }
 
+    /** Points the entry at a file again, leaving the stored title as it is. */
+    suspend fun restorePath(manga: LocalManga) = mutex.withLock {
+        db.getLocalMangaIndexDao().upsert(manga.toEntity())
+    }
+
     suspend fun delete(mangaId: Long) {
         db.getLocalMangaIndexDao().delete(mangaId)
     }

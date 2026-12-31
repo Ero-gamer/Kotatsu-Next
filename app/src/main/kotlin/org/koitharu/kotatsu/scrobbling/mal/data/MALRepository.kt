@@ -170,7 +170,10 @@ class MALRepository @Inject constructor(
     }
 
     override suspend fun updateRate(rateId: Int, mangaId: Long, rating: Float, status: String?, comment: String?) {
-        val request = buildUpdateRateRequest(rateId, rating, status, comment)
+        // An unchanged "re-reading" is not sent again: that would also move a completed title back to reading
+        val current = db.getScrobblingDao().find(ScrobblerService.MAL.id, mangaId)?.status
+        val newStatus = status?.takeUnless { it == STATUS_REREADING && current == STATUS_REREADING }
+        val request = buildUpdateRateRequest(rateId, rating, newStatus, comment)
         val response = okHttp.newCall(request).await().parseJson()
         saveRate(response, mangaId, rateId.toLong())
     }

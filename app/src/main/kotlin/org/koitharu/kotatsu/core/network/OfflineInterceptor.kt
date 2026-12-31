@@ -49,8 +49,7 @@ class OfflineInterceptor(
         val online = isOnline()
         setBlocking(!online)
         // isVpn() asks the system, so only once the tunnel tracker has tripped.
-        val isStalled = online && tunnel.isStalled() && !request.cacheControl.noCache &&
-            !request.cacheControl.noStore && isVpn()
+        val isStalled = online && tunnel.isStalled() && !request.cacheControl.noCache && isVpn()
         if (!online || isStalled || isCoolingDown(host)) {
             return fromCacheOrFail(chain, request, host)
         }
@@ -214,10 +213,13 @@ internal fun Throwable.isNetworkUnreachable(): Boolean {
  */
 internal fun Throwable.isConnectionFailure(): Boolean {
     if (isNetworkUnreachable()) return true
+    // OkHttp wraps the refusal, so its text is further down the chain
+    val causes = generateSequence(this) { it.cause?.takeIf { cause -> cause !== it } }.take(MAX_CAUSE_CHAIN)
+    if (causes.any { it.message?.contains("refused", ignoreCase = true) == true }) return false
     var e: Throwable? = this
     var depth = 0
     while (e != null && depth++ < MAX_CAUSE_CHAIN) {
-        if (e is ConnectException) return e.message?.contains("refused", ignoreCase = true) != true
+        if (e is ConnectException) return true
         if (e is NoRouteToHostException) return true
         if (e is SocketTimeoutException && e.message?.contains("connect", ignoreCase = true) == true) return true
         val next = e.cause

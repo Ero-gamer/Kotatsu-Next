@@ -309,7 +309,11 @@ class ManageDownloadsViewModel @Inject constructor(
             val deletedIds = deleted.mapTo(HashSet()) { it.localManga.manga.id }
             _uiState.value.items
                 .filter { it.key !in deletedKeys && it.localManga.manga.id in deletedIds }
-                .forEach { localMangaIndex.put(it.localManga) }
+                .forEach { item ->
+                    runCatchingCancellable {
+                        localMangaIndex.restorePath(item.localManga)
+                    }.onFailure { it.printStackTraceDebug() }
+                }
             val freed = deleted.sumOf { it.sizeBytes }
             val message = when {
                 deleted.isEmpty() -> StatusMessage.ItemsDeleteFailed

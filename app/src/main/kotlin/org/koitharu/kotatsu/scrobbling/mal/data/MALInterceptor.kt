@@ -36,8 +36,9 @@ class MALInterceptor(private val storage: ScrobblerStorage) : Interceptor {
             response.close()
             throw ScrobblerAuthRequiredException(ScrobblerService.MAL)
         }
-        // Not 503: that is also how a Cloudflare challenge arrives, which the outer interceptor handles
-        if (response.code == HTTP_TOO_MANY_REQUESTS) {
+        // An HTML 503 is left alone: that is how a Cloudflare challenge arrives
+        val isUnavailable = response.code == HttpURLConnection.HTTP_UNAVAILABLE && response.mimeType != HTML
+        if (response.code == HTTP_TOO_MANY_REQUESTS || isUnavailable) {
             val retryAfter = response.header(CommonHeaders.RETRY_AFTER)?.parseRetryAfter() ?: 0L
             val url = response.request.url.toString()
             response.close()
