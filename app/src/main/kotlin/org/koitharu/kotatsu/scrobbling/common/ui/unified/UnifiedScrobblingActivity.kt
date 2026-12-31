@@ -24,7 +24,8 @@ import org.koitharu.kotatsu.databinding.ActivityUnifiedScrobblingBinding
 import org.koitharu.kotatsu.list.ui.adapter.TypedListSpacingDecoration
 
 @AndroidEntryPoint
-class UnifiedScrobblingActivity : BaseActivity<ActivityUnifiedScrobblingBinding>(),
+class UnifiedScrobblingActivity :
+    BaseActivity<ActivityUnifiedScrobblingBinding>(),
     OnListItemClickListener<UnifiedScrobblingItem> {
 
     private val viewModel: UnifiedScrobblingViewModel by viewModels()

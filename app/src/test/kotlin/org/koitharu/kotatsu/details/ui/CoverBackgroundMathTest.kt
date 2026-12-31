@@ -88,8 +88,12 @@ class CoverBackgroundMathTest {
         for (y in 0 until h) {
             for (x in 0 until w) {
                 pixels[y * w + x] = when {
-                    y >= 8 -> cyan // entire bottom third
-                    x < 10 -> purple // clearly dominant (80 px)
+                    y >= 8 -> cyan
+
+                    // entire bottom third
+                    x < 10 -> purple
+
+                    // clearly dominant (80 px)
                     else -> orange // secondary (16 px)
                 }
             }

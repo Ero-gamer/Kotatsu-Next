@@ -265,7 +265,9 @@ internal fun StatsUiState.trendText(): String {
         }
 
         range == StatsRange.DAY -> range.headline
+
         spanDays == 1 -> "1 day tracked"
+
         else -> "${formatCount(spanDays)} days tracked"
     }
 }

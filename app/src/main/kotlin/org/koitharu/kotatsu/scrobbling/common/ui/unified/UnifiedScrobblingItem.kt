@@ -16,15 +16,15 @@ data class UnifiedScrobblingItem(
     val services: List<ScrobblerService>,
 ) : ListModel {
 
-    override fun areItemsTheSame(other: ListModel): Boolean {
-        return other is UnifiedScrobblingItem && other.mangaId == mangaId
-    }
+    override fun areItemsTheSame(other: ListModel): Boolean = other is UnifiedScrobblingItem && other.mangaId == mangaId
 
     override fun getChangePayload(previousState: ListModel): Any? = when {
         previousState !is UnifiedScrobblingItem -> null
+
         previousState.status != status ||
             previousState.rating != rating ||
             previousState.services != services -> ListModelDiffCallback.PAYLOAD_ANYTHING_CHANGED
+
         else -> super.getChangePayload(previousState)
     }
 }

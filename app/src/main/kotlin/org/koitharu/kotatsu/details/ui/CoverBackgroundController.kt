@@ -56,7 +56,8 @@ internal class CoverBackgroundController(
     private val infoBinding: LayoutDetailsTableBinding,
     private val coil: ImageLoader,
     private val settings: AppSettings,
-) : SharedPreferences.OnSharedPreferenceChangeListener, View.OnLayoutChangeListener {
+) : SharedPreferences.OnSharedPreferenceChangeListener,
+    View.OnLayoutChangeListener {
 
     private var currentImageUrl: String? = null
     private var currentSource: MangaSource? = null
@@ -290,7 +291,7 @@ internal class CoverBackgroundController(
         val fadeDistancePx = max(dp(260).toFloat(), viewH * 0.34f)
         val maxUpwardShiftPx = (
             matrixParams.scaledHeight - topOffsetPx - blurPx * 1.5f - viewH * safeFadeEndRatio
-        ).coerceAtLeast(0f)
+            ).coerceAtLeast(0f)
 
         fun applyScroll(scrollY: Int) {
             val state = CoverBackgroundMath.computeScrollState(
@@ -464,7 +465,10 @@ internal class CoverBackgroundController(
 
             if (isClassic) {
                 paint.shader = LinearGradient(
-                    0f, 0f, 0f, fadeEnd,
+                    0f,
+                    0f,
+                    0f,
+                    fadeEnd,
                     intArrayOf(
                         surfaceColor,
                         ColorUtils.setAlphaComponent(surfaceColor, 128),
@@ -479,7 +483,10 @@ internal class CoverBackgroundController(
             } else {
                 val midTint = ColorUtils.blendARGB(surfaceColor, dominant, if (isDark) 0.12f else 0.06f)
                 paint.shader = LinearGradient(
-                    0f, 0f, 0f, fadeEnd,
+                    0f,
+                    0f,
+                    0f,
+                    fadeEnd,
                     intArrayOf(
                         ColorUtils.setAlphaComponent(surfaceColor, if (isDark) 130 else 145),
                         ColorUtils.setAlphaComponent(surfaceColor, if (isDark) 16 else 30),
@@ -506,7 +513,10 @@ internal class CoverBackgroundController(
                 val startY = h * 0.56f
                 val endY = h * 0.96f
                 paint.shader = LinearGradient(
-                    0f, startY, 0f, endY,
+                    0f,
+                    startY,
+                    0f,
+                    endY,
                     intArrayOf(
                         Color.TRANSPARENT,
                         ColorUtils.setAlphaComponent(secondary, midAlpha),
@@ -524,7 +534,10 @@ internal class CoverBackgroundController(
                 val edgeAlpha = ((if (isDark) 95 else 62) * softEdgeGlow).roundToInt()
                 val sideW = w * 0.18f
                 paint.shader = LinearGradient(
-                    0f, 0f, sideW, 0f,
+                    0f,
+                    0f,
+                    sideW,
+                    0f,
                     intArrayOf(ColorUtils.setAlphaComponent(dominant, edgeAlpha), Color.TRANSPARENT),
                     null,
                     Shader.TileMode.CLAMP,
@@ -532,7 +545,10 @@ internal class CoverBackgroundController(
                 canvas.drawRect(0f, 0f, sideW, h, paint)
 
                 paint.shader = LinearGradient(
-                    w, 0f, w - sideW, 0f,
+                    w,
+                    0f,
+                    w - sideW,
+                    0f,
                     intArrayOf(ColorUtils.setAlphaComponent(secondary, edgeAlpha), Color.TRANSPARENT),
                     null,
                     Shader.TileMode.CLAMP,

@@ -83,6 +83,7 @@ class StatsRepository @Inject constructor(
         val rows = dao.getSessionRows(fromMillis, null, selectedCategories)
         val previousMinutes = when (range) {
             StatsRange.ALL -> null
+
             StatsRange.DAY -> {
                 val yesterdayStart = today.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
                 val prevRows = dao.getSessionRows(yesterdayStart, fromMillis, selectedCategories)
@@ -300,16 +301,14 @@ class StatsRepository @Inject constructor(
         )
     }
 
-    private fun MangaPrefsEntity.toOverrideOrNull(): MangaOverride? {
-        return if (titleOverride.isNullOrEmpty() && coverUrlOverride.isNullOrEmpty() && contentRatingOverride.isNullOrEmpty()) {
-            null
-        } else {
-            MangaOverride(
-                coverUrl = coverUrlOverride?.nullIfEmpty(),
-                title = titleOverride?.nullIfEmpty(),
-                contentRating = ContentRating(contentRatingOverride),
-            )
-        }
+    private fun MangaPrefsEntity.toOverrideOrNull(): MangaOverride? = if (titleOverride.isNullOrEmpty() && coverUrlOverride.isNullOrEmpty() && contentRatingOverride.isNullOrEmpty()) {
+        null
+    } else {
+        MangaOverride(
+            coverUrl = coverUrlOverride?.nullIfEmpty(),
+            title = titleOverride?.nullIfEmpty(),
+            contentRating = ContentRating(contentRatingOverride),
+        )
     }
 
     /**

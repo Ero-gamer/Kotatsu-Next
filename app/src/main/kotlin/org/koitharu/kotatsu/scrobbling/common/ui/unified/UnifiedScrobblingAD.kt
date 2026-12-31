@@ -19,7 +19,6 @@ fun unifiedScrobblingAD(
 ) = adapterDelegateViewBinding<UnifiedScrobblingItem, ListModel, ItemUnifiedScrobblingBinding>(
     { layoutInflater, parent -> ItemUnifiedScrobblingBinding.inflate(layoutInflater, parent, false) },
 ) {
-
     AdapterDelegateClickListenerAdapter(this, clickListener).attach(itemView)
     val statusStrings = context.resources.getStringArray(R.array.scrobbling_statuses)
     val iconSize = (16 * context.resources.displayMetrics.density).toInt()

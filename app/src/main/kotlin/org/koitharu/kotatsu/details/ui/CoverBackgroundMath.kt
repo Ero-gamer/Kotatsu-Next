@@ -298,12 +298,10 @@ internal object CoverBackgroundMath {
         }
     }
 
-    private fun packRgb(r: Int, g: Int, b: Int): Int {
-        return (0xFF shl 24) or
-            (r.coerceIn(0, 255) shl 16) or
-            (g.coerceIn(0, 255) shl 8) or
-            b.coerceIn(0, 255)
-    }
+    private fun packRgb(r: Int, g: Int, b: Int): Int = (0xFF shl 24) or
+        (r.coerceIn(0, 255) shl 16) or
+        (g.coerceIn(0, 255) shl 8) or
+        b.coerceIn(0, 255)
 
     private fun rgbToHsv(r: Int, g: Int, b: Int, out: FloatArray) {
         val rf = r / 255f
