@@ -269,12 +269,10 @@ class DownloadDialogFragment :
         val option = viewModel.chaptersSelectOptions.value.firstChapters ?: return
         val menu = PopupMenu(v.context, v)
         chaptersCount(option.maxAvailableCount).forEach { i ->
-            menu.menu.add(i.format())
+            menu.menu.add(Menu.NONE, i, Menu.NONE, i.format())
         }
         menu.setOnMenuItemClickListener {
-            viewModel.setFirstChaptersCount(
-                it.title?.toString()?.toIntOrNull() ?: return@setOnMenuItemClickListener false,
-            )
+            viewModel.setFirstChaptersCount(it.itemId)
             true
         }
         menu.show()
@@ -284,11 +282,11 @@ class DownloadDialogFragment :
         val option = viewModel.chaptersSelectOptions.value.unreadChapters ?: return
         val menu = PopupMenu(v.context, v)
         chaptersCount(option.maxAvailableCount).forEach { i ->
-            menu.menu.add(i.format())
+            menu.menu.add(Menu.NONE, i, Menu.NONE, i.format())
         }
         menu.menu.add(getString(R.string.chapters_all))
         menu.setOnMenuItemClickListener {
-            viewModel.setUnreadChaptersCount(it.title?.toString()?.toIntOrNull() ?: Int.MAX_VALUE)
+            viewModel.setUnreadChaptersCount(if (it.itemId == Menu.NONE) Int.MAX_VALUE else it.itemId)
             true
         }
         menu.show()
