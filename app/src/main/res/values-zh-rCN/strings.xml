@@ -1008,4 +1008,12 @@
     <string name="app_icon_design_12">聊天气泡</string>
     <string name="app_icon_changed">应用图标已更改</string>
     <string name="app_icon_failed">无法更改应用图标</string>
+    <string name="cover_background_style">封面背景样式</string>
+    <string name="cover_bg_style_balanced_bleed">均衡晕染</string>
+    <string name="cover_bg_style_framed_glow">边框光晕</string>
+    <string name="cover_bg_style_classic_header">经典顶部</string>
+    <string name="cover_background_blur">封面背景模糊度</string>
+    <string name="cover_background_brightness">封面背景亮度</string>
+    <string name="cover_background_bottom_bleed">底部区域晕染</string>
+    <string name="cover_background_bottom_bleed_summary">让封面的柔和色调向上延伸至底部面板后方</string>
 </resources>

@@ -817,4 +817,12 @@
     <string name="app_icon_design_12">Sprechblase</string>
     <string name="app_icon_changed">App-Symbol geändert</string>
     <string name="app_icon_failed">App-Symbol konnte nicht geändert werden</string>
+    <string name="cover_background_style">Cover-Hintergrundstil</string>
+    <string name="cover_bg_style_balanced_bleed">Ausgewogener Verlauf</string>
+    <string name="cover_bg_style_framed_glow">Gerahmtes Leuchten</string>
+    <string name="cover_bg_style_classic_header">Klassische Kopfzeile</string>
+    <string name="cover_background_blur">Unschärfe des Cover-Hintergrunds</string>
+    <string name="cover_background_brightness">Helligkeit des Cover-Hintergrunds</string>
+    <string name="cover_background_bottom_bleed">Verlauf im unteren Bereich</string>
+    <string name="cover_background_bottom_bleed_summary">Einen dezenten Farbton des Covers hinter dem unteren Bereich durchscheinen lassen</string>
 </resources>

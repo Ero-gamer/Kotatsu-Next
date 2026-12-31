@@ -923,4 +923,12 @@
     <string name="app_icon_design_12">فقاعة محادثة</string>
     <string name="app_icon_changed">تم تغيير أيقونة التطبيق</string>
     <string name="app_icon_failed">تعذّر تغيير أيقونة التطبيق</string>
+    <string name="cover_background_style">نمط خلفية الغلاف</string>
+    <string name="cover_bg_style_balanced_bleed">امتداد متوازن</string>
+    <string name="cover_bg_style_framed_glow">توهج مؤطّر</string>
+    <string name="cover_bg_style_classic_header">ترويسة كلاسيكية</string>
+    <string name="cover_background_blur">تمويه خلفية الغلاف</string>
+    <string name="cover_background_brightness">سطوع خلفية الغلاف</string>
+    <string name="cover_background_bottom_bleed">امتداد القسم السفلي</string>
+    <string name="cover_background_bottom_bleed_summary">اسمح بظهور تدرج لوني خفيف من الغلاف خلف اللوحة السفلية</string>
 </resources>

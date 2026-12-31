@@ -1023,4 +1023,12 @@
     <string name="app_icon_design_12">Облачко чата</string>
     <string name="app_icon_changed">Значок приложения изменён</string>
     <string name="app_icon_failed">Не удалось изменить значок приложения</string>
+    <string name="cover_background_style">Стиль фона обложки</string>
+    <string name="cover_bg_style_balanced_bleed">Сбалансированное перетекание</string>
+    <string name="cover_bg_style_framed_glow">Свечение в рамке</string>
+    <string name="cover_bg_style_classic_header">Классический заголовок</string>
+    <string name="cover_background_blur">Размытие фона обложки</string>
+    <string name="cover_background_brightness">Яркость фона обложки</string>
+    <string name="cover_background_bottom_bleed">Перетекание в нижнюю секцию</string>
+    <string name="cover_background_bottom_bleed_summary">Лёгкий оттенок обложки будет подниматься за нижней панелью</string>
 </resources>

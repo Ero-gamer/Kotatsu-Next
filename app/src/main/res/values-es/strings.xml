@@ -1005,4 +1005,12 @@
     <string name="app_icon_design_12">Globo de chat</string>
     <string name="app_icon_changed">Icono de la app cambiado</string>
     <string name="app_icon_failed">No se pudo cambiar el icono de la app</string>
+    <string name="cover_background_style">Estilo de fondo de portada</string>
+    <string name="cover_bg_style_balanced_bleed">Difuminado equilibrado</string>
+    <string name="cover_bg_style_framed_glow">Resplandor enmarcado</string>
+    <string name="cover_bg_style_classic_header">Encabezado clásico</string>
+    <string name="cover_background_blur">Desenfoque del fondo de portada</string>
+    <string name="cover_background_brightness">Brillo del fondo de portada</string>
+    <string name="cover_background_bottom_bleed">Tinte en la sección inferior</string>
+    <string name="cover_background_bottom_bleed_summary">Deja que un tinte sutil de la portada aparezca detrás del panel inferior</string>
 </resources>

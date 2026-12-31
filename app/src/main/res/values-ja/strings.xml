@@ -957,4 +957,12 @@
     <string name="app_icon_design_12">吹き出し</string>
     <string name="app_icon_changed">アプリアイコンを変更しました</string>
     <string name="app_icon_failed">アプリアイコンを変更できませんでした</string>
+    <string name="cover_background_style">表紙背景スタイル</string>
+    <string name="cover_bg_style_balanced_bleed">バランスブリード</string>
+    <string name="cover_bg_style_framed_glow">フレームグロー</string>
+    <string name="cover_bg_style_classic_header">クラシックヘッダー</string>
+    <string name="cover_background_blur">表紙背景のぼかし</string>
+    <string name="cover_background_brightness">表紙背景の明るさ</string>
+    <string name="cover_background_bottom_bleed">下部セクションのにじみ</string>
+    <string name="cover_background_bottom_bleed_summary">ボトムシートの背後に表紙の色味をほんのり広げます</string>
 </resources>

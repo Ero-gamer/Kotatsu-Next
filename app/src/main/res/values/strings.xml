@@ -1684,4 +1684,12 @@
     <string name="app_icon_design_12">Chat bubble</string>
     <string name="app_icon_changed">App icon changed</string>
     <string name="app_icon_failed">Couldn\'t change the app icon</string>
+    <string name="cover_background_style">Cover background style</string>
+    <string name="cover_bg_style_balanced_bleed">Balanced bleed</string>
+    <string name="cover_bg_style_framed_glow">Framed glow</string>
+    <string name="cover_bg_style_classic_header">Classic header</string>
+    <string name="cover_background_blur">Cover background blur</string>
+    <string name="cover_background_brightness">Cover background brightness</string>
+    <string name="cover_background_bottom_bleed">Bottom section bleed</string>
+    <string name="cover_background_bottom_bleed_summary">Let a subtle tint from the cover rise behind the bottom sheet</string>
 </resources>

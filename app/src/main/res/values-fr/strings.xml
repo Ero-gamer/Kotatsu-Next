@@ -1082,4 +1082,12 @@
     <string name="app_icon_design_12">Bulle de chat</string>
     <string name="app_icon_changed">Icône de l’appli modifiée</string>
     <string name="app_icon_failed">Impossible de modifier l’icône de l’appli</string>
+    <string name="cover_background_style">Style d\'arrière-plan de couverture</string>
+    <string name="cover_bg_style_balanced_bleed">Fondu équilibré</string>
+    <string name="cover_bg_style_framed_glow">Halo encadré</string>
+    <string name="cover_bg_style_classic_header">En-tête classique</string>
+    <string name="cover_background_blur">Flou de l\'arrière-plan de couverture</string>
+    <string name="cover_background_brightness">Luminosité de l\'arrière-plan de couverture</string>
+    <string name="cover_background_bottom_bleed">Teinte sur la section inférieure</string>
+    <string name="cover_background_bottom_bleed_summary">Laisse une légère teinte de la couverture apparaître derrière le panneau inférieur</string>
 </resources>

@@ -215,6 +215,22 @@ constructor(
         }
         set(value) = prefs.edit { putLong(KEY_DEFAULT_FAVOURITE_CATEGORY, value) }
 
+    var coverBackgroundStyle: CoverBackgroundStyle
+        get() = prefs.getEnumValue(KEY_COVER_BG_STYLE, CoverBackgroundStyle.BALANCED_BLEED)
+        set(value) = prefs.edit { putEnumValue(KEY_COVER_BG_STYLE, value) }
+
+    var coverBackgroundBlur: Int
+        get() = prefs.getInt(KEY_COVER_BG_BLUR, DEFAULT_COVER_BG_BLUR).coerceIn(0, 100)
+        set(value) = prefs.edit { putInt(KEY_COVER_BG_BLUR, value.coerceIn(0, 100)) }
+
+    var coverBackgroundBrightness: Int
+        get() = prefs.getInt(KEY_COVER_BG_BRIGHTNESS, DEFAULT_COVER_BG_BRIGHTNESS).coerceIn(10, 70)
+        set(value) = prefs.edit { putInt(KEY_COVER_BG_BRIGHTNESS, value.coerceIn(10, 70)) }
+
+    var isCoverBackgroundBottomBleed: Boolean
+        get() = prefs.getBoolean(KEY_COVER_BG_BOTTOM_BLEED, true)
+        set(value) = prefs.edit { putBoolean(KEY_COVER_BG_BOTTOM_BLEED, value) }
+
     var historyListMode: ListMode
         get() = prefs.getEnumValue(KEY_LIST_MODE_HISTORY, listMode)
         set(value) = prefs.edit { putEnumValue(KEY_LIST_MODE_HISTORY, value) }
@@ -1519,6 +1535,12 @@ constructor(
         const val KEY_QUICK_FILTER = "quick_filter"
         const val KEY_COLLAPSE_DESCRIPTION = "description_collapse"
         const val KEY_QUICK_FAVOURITE = "quick_favourite"
+        const val KEY_COVER_BG_STYLE = "cover_bg_style"
+        const val KEY_COVER_BG_BLUR = "cover_bg_blur"
+        const val KEY_COVER_BG_BRIGHTNESS = "cover_bg_brightness"
+        const val KEY_COVER_BG_BOTTOM_BLEED = "cover_bg_bottom_bleed"
+        const val DEFAULT_COVER_BG_BLUR = 35
+        const val DEFAULT_COVER_BG_BRIGHTNESS = 38
         const val KEY_HOME_BUTTON = "home_button"
         const val KEY_LIST_CHECKPOINT = "list_checkpoint"
         const val KEY_DEFAULT_FAVOURITE_CATEGORY = "default_favourite_category"

@@ -1025,4 +1025,12 @@
     <string name="app_icon_design_12">Balão de conversa</string>
     <string name="app_icon_changed">Ícone do app alterado</string>
     <string name="app_icon_failed">Não foi possível alterar o ícone do app</string>
+    <string name="cover_background_style">Estilo de fundo da capa</string>
+    <string name="cover_bg_style_balanced_bleed">Difusão equilibrada</string>
+    <string name="cover_bg_style_framed_glow">Brilho emoldurado</string>
+    <string name="cover_bg_style_classic_header">Cabeçalho clássico</string>
+    <string name="cover_background_blur">Desfoque do fundo da capa</string>
+    <string name="cover_background_brightness">Brilho do fundo da capa</string>
+    <string name="cover_background_bottom_bleed">Difusão da seção inferior</string>
+    <string name="cover_background_bottom_bleed_summary">Permitir que uma tonalidade sutil da capa suba por trás do painel inferior</string>
 </resources>

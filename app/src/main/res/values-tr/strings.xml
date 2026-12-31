@@ -1028,4 +1028,12 @@
     <string name="app_icon_design_12">Konuşma balonu</string>
     <string name="app_icon_changed">Uygulama simgesi değiştirildi</string>
     <string name="app_icon_failed">Uygulama simgesi değiştirilemedi</string>
+    <string name="cover_background_style">Kapak arka plan stili</string>
+    <string name="cover_bg_style_balanced_bleed">Dengeli taşma</string>
+    <string name="cover_bg_style_framed_glow">Çerçeveli parıltı</string>
+    <string name="cover_bg_style_classic_header">Klasik üst bilgi</string>
+    <string name="cover_background_blur">Kapak arka planı bulanıklığı</string>
+    <string name="cover_background_brightness">Kapak arka planı parlaklığı</string>
+    <string name="cover_background_bottom_bleed">Alt bölüm renk geçişi</string>
+    <string name="cover_background_bottom_bleed_summary">Kapaktan gelen hafif bir tonun alt sayfanın arkasında yükselmesine izin ver</string>
 </resources>

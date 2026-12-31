@@ -1025,4 +1025,12 @@
     <string name="app_icon_design_12">Fumetto</string>
     <string name="app_icon_changed">Icona dell’app cambiata</string>
     <string name="app_icon_failed">Impossibile cambiare l’icona dell’app</string>
+    <string name="cover_background_style">Stile sfondo copertina</string>
+    <string name="cover_bg_style_balanced_bleed">Sfumatura bilanciata</string>
+    <string name="cover_bg_style_framed_glow">Bagliore incorniciato</string>
+    <string name="cover_bg_style_classic_header">Intestazione classica</string>
+    <string name="cover_background_blur">Sfocatura sfondo copertina</string>
+    <string name="cover_background_brightness">Luminosità sfondo copertina</string>
+    <string name="cover_background_bottom_bleed">Sfumatura sezione inferiore</string>
+    <string name="cover_background_bottom_bleed_summary">Lascia salire una leggera tinta della copertina dietro il pannello inferiore</string>
 </resources>
