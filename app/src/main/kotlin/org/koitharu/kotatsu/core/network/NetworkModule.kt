@@ -92,7 +92,12 @@ interface NetworkModule {
                 // addInterceptor(GZipInterceptor())
                 addInterceptor(UnexpectedErrorInterceptor())
                 // No network: fail at once, before the proxy, Cloudflare, rate limit and retry steps even start
-                addInterceptor(OfflineInterceptor { networkState.get().isOnline() })
+                addInterceptor(
+                    OfflineInterceptor(
+                        isOnline = { networkState.get().isOnline() },
+                        isVpn = { networkState.get().isVpnCheckable() },
+                    ),
+                )
                 addInterceptor(proxyProvider.configInterceptor)
                 addInterceptor(CloudFlareInterceptor())
                 addInterceptor(RateLimitInterceptor())

@@ -42,6 +42,14 @@ class NetworkState(
         connectivityManager.unregisterNetworkCallback(callback)
     }
 
+    /** True on a VPN, unless the user turned connectivity checks off. */
+    fun isVpnCheckable(): Boolean = !settings.isOfflineCheckDisabled &&
+        runCatching {
+            connectivityManager.activeNetwork
+                ?.let { connectivityManager.getNetworkCapabilities(it) }
+                ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+        }.getOrDefault(false)
+
     fun isMetered(): Boolean = connectivityManager.isActiveNetworkMetered
 
     fun isDataSaverEnabled(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
