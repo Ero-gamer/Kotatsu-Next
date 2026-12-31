@@ -314,6 +314,7 @@ class MALRepository @Inject constructor(
                 }
 
                 null -> Unit
+
                 else -> {
                     body.add("status", status)
                     body.add("is_rereading", "false")

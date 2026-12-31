@@ -70,9 +70,7 @@ class MangaLoaderContextImpl @Inject constructor(
     override fun requestBrowserAction(
         parser: MangaParser,
         url: String,
-    ): Nothing {
-        throw InteractiveActionRequiredException(parser.source, url)
-    }
+    ): Nothing = throw InteractiveActionRequiredException(parser.source, url)
 
     override fun redrawImageResponse(response: Response, redraw: (image: Bitmap) -> Bitmap): Response = response.map { body ->
         BitmapDecoderCompat.decode(body.byteStream(), body.contentType()?.toMimeType(), isMutable = true)
@@ -184,7 +182,5 @@ class MangaLoaderContextImpl @Inject constructor(
         timeout: Long,
     ): List<String> = webViewRequestInterceptorExecutor.captureWebViewUrls(pageUrl, urlPattern, timeout)
 
-    private fun obtainWebViewUserAgent(): String {
-        return webViewExecutor.getDefaultUserAgentSync() ?: UserAgents.FIREFOX_MOBILE
-    }
+    private fun obtainWebViewUserAgent(): String = webViewExecutor.getDefaultUserAgentSync() ?: UserAgents.FIREFOX_MOBILE
 }

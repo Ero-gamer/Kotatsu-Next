@@ -63,8 +63,7 @@ class ReaderRefreshRateController(
      * display, or `0f` when peak display refresh rate should be used. Used by [ScrollTimer] to
      * pace frames identically even on displays that ignore `setRequestedFrameRate`.
      */
-    fun targetAutoscrollHz(velocityPxPerSec: Float): Float =
-        selectAutoscrollHz(velocityPxPerSec, peakHz)
+    fun targetAutoscrollHz(velocityPxPerSec: Float): Float = selectAutoscrollHz(velocityPxPerSec, peakHz)
 
     override fun onResume(owner: LifecycleOwner) {
         applyDesiredTarget()
@@ -89,7 +88,8 @@ class ReaderRefreshRateController(
             }
 
             MotionEvent.ACTION_UP,
-            MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_CANCEL,
+            -> {
                 isTouchDown = false
                 scheduleIdleDrop()
             }
@@ -126,6 +126,7 @@ class ReaderRefreshRateController(
     private fun applyDesiredTarget() {
         val desired = when {
             isTouchDown || isScrollActive -> Target.Interactive
+
             isAutoscrollMoving -> {
                 val hz = selectAutoscrollHz(autoscrollVelocityPxPerSec, peakHz)
                 if (hz <= 0f) Target.Interactive else Target.Autoscroll(hz)
@@ -142,7 +143,9 @@ class ReaderRefreshRateController(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             val requested = when (target) {
                 Target.Interactive -> View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT
+
                 is Target.Autoscroll -> target.hz
+
                 Target.ReadingIdle -> if (isHighRefreshDisplay) {
                     View.REQUESTED_FRAME_RATE_CATEGORY_LOW
                 } else {

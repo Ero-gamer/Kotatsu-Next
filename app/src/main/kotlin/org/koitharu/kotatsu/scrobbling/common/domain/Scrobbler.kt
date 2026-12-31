@@ -156,9 +156,7 @@ abstract class Scrobbler(
 
     protected suspend fun getMangaInfo(id: Long): ScrobblerMangaInfo = repository.getMangaInfo(id)
 
-    fun resolveStatus(rawStatus: String?): ScrobblingStatus? {
-        return statuses.findKeyByValue(rawStatus)
-    }
+    fun resolveStatus(rawStatus: String?): ScrobblingStatus? = statuses.findKeyByValue(rawStatus)
 
     private suspend fun ScrobblingEntity.toScrobblingInfo(): ScrobblingInfo? {
         val mangaInfo = infoCache[targetId] ?: run {

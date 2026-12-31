@@ -68,7 +68,9 @@ class MALInterceptor(private val storage: ScrobblerStorage) : Interceptor {
     // Delay in milliseconds; the header is either seconds or an HTTP date
     private fun parseRetryAfter(value: String): Long = runCatching {
         value.toLongOrNull()?.let { TimeUnit.SECONDS.toMillis(it) }
-            ?: (ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() -
-                System.currentTimeMillis()).coerceAtLeast(0L)
+            ?: (
+                ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() -
+                    System.currentTimeMillis()
+                ).coerceAtLeast(0L)
     }.getOrDefault(0L)
 }

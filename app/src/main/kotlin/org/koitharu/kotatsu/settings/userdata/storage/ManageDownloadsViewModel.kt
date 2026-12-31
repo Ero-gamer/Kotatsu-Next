@@ -550,8 +550,7 @@ class ManageDownloadsViewModel @Inject constructor(
 
     companion object {
 
-        internal fun fileKeyOf(local: LocalManga): String =
-            runCatching { local.file.canonicalPath }.getOrDefault(local.file.absolutePath)
+        internal fun fileKeyOf(local: LocalManga): String = runCatching { local.file.canonicalPath }.getOrDefault(local.file.absolutePath)
 
         internal fun deduplicateByFile(raw: List<LocalManga>): List<Pair<String, LocalManga>> {
             val seen = HashSet<String>(raw.size)
@@ -564,6 +563,5 @@ class ManageDownloadsViewModel @Inject constructor(
                 }
             }
         }
-
     }
 }

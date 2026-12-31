@@ -57,7 +57,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.compose.isExpressiveDark
-import org.koitharu.kotatsu.scrobbling.common.domain.TrackerBackfillPlanner
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.stats.ui.compose.Reveal
 import org.koitharu.kotatsu.stats.ui.compose.StatsHue
