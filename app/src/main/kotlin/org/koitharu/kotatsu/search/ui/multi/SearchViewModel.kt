@@ -126,8 +126,8 @@ class SearchViewModel @Inject constructor(
                         actionStringRes = 0,
                     )
                 },
-            ) + if (!loading && !includeDisabled && !isCustomSimilar && states.isNotEmpty()) {
-                // a state filter can empty every enabled source while a disabled one still has a match
+            ) + if (!loading && !includeDisabled && !isCustomSimilar) {
+                // a disabled source may still have a match
                 listOf(ButtonFooter(R.string.search_disabled_sources))
             } else {
                 emptyList()

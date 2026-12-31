@@ -301,7 +301,11 @@ class DownloadDialogFragment :
             step = when {
                 seed < 20 -> 5
                 seed < 60 -> 10
-                else -> 20
+                seed < 200 -> 20
+                seed < 500 -> 50
+                seed < 2_000 -> 100
+                seed < 10_000 -> 500
+                else -> 1_000
             }
             seed += step
         }
