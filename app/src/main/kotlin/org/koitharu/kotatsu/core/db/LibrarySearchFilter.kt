@@ -39,8 +39,7 @@ internal class LibraryQuery(query: String) {
     val included = words.filterNot { it.isExclusion() }
 
     /** The whole text as typed still matches, so titles containing spaces or dashes are never lost. */
-    fun matches(term: (String) -> Boolean): Boolean =
-        term(phrase) || (included.all(term) && excluded.none(term))
+    fun matches(term: (String) -> Boolean): Boolean = term(phrase) || (included.all(term) && excluded.none(term))
 
     fun toSql(term: (String) -> String): String {
         if (excluded.isEmpty() && included.size <= 1) {
