@@ -1,9 +1,9 @@
 package org.koitharu.kotatsu.search.ui.suggestion
 
-import org.koitharu.kotatsu.parsers.model.ContentType
 import android.text.TextWatcher
 import android.widget.TextView
 import org.koitharu.kotatsu.core.model.FavouriteCategory
+import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.model.MangaTag
