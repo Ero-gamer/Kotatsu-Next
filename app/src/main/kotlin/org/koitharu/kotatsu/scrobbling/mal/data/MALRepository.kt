@@ -120,7 +120,7 @@ class MALRepository @Inject constructor(
     }
 
     override suspend fun createRate(mangaId: Long, scrobblerMangaId: Long) {
-        // an entry already on the list keeps its status and score: the PUT below would reset both
+        // an entry already on the list keeps its status and score: the PATCH below would reset both
         val existing = findExistingRate(scrobblerMangaId)
         if (existing != null) {
             saveRate(existing, mangaId, scrobblerMangaId)
@@ -136,7 +136,7 @@ class MALRepository @Inject constructor(
             .build()
         val request = Request.Builder()
             .url(url)
-            .put(body.build())
+            .patch(body.build())
             .build()
         val response = okHttp.newCall(request).await().parseJson()
         saveRate(response, mangaId, scrobblerMangaId)
@@ -163,7 +163,7 @@ class MALRepository @Inject constructor(
             .build()
         val request = Request.Builder()
             .url(url)
-            .put(body.build())
+            .patch(body.build())
             .build()
         val response = okHttp.newCall(request).await().parseJson()
         saveRate(response, mangaId, rateId.toLong())
@@ -332,7 +332,7 @@ class MALRepository @Inject constructor(
                 .addPathSegment(rateId.toString())
                 .addPathSegment("my_list_status")
                 .build()
-            return Request.Builder().url(url).put(body.build()).build()
+            return Request.Builder().url(url).patch(body.build()).build()
         }
     }
 }
