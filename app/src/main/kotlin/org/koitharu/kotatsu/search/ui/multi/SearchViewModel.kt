@@ -123,15 +123,15 @@ class SearchViewModel @Inject constructor(
                         icon = R.drawable.ic_empty_common,
                         textPrimary = R.string.nothing_found,
                         textSecondary = R.string.text_search_holder_secondary,
-                        actionStringRes = 0,
+                        // a disabled source may still have a match
+                        actionStringRes = if (includeDisabled || isCustomSimilar || pinnedOnly.value) {
+                            0
+                        } else {
+                            R.string.search_disabled_sources
+                        },
                     )
                 },
-            ) + if (!loading && !includeDisabled && !isCustomSimilar && !pinnedOnly.value) {
-                // a disabled source may still have a match
-                listOf(ButtonFooter(R.string.search_disabled_sources))
-            } else {
-                emptyList()
-            }
+            )
 
             loading -> filteredList + LoadingFooter()
 

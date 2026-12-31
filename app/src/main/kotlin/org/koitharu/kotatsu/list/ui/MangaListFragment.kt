@@ -170,6 +170,8 @@ abstract class MangaListFragment :
     }
 
     override fun onDestroyView() {
+        // The next view gets a controller of its own, which does not know this selection (saved state has it already)
+        selectionController?.clear()
         checkpoint?.detach()
         checkpoint = null
         listAdapter = null

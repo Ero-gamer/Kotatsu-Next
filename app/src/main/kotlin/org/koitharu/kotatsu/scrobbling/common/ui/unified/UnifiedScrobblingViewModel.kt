@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
 import org.koitharu.kotatsu.R
@@ -16,7 +16,6 @@ import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.model.MangaSource
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.BaseViewModel
-import org.koitharu.kotatsu.core.util.ext.onFirst
 import org.koitharu.kotatsu.list.ui.model.EmptyState
 import org.koitharu.kotatsu.list.ui.model.ListModel
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblingWithManga
@@ -38,9 +37,21 @@ class UnifiedScrobblingViewModel @Inject constructor(
     val isAscending: StateFlow<Boolean> = _isAscending.asStateFlow()
 
     val content: StateFlow<List<ListModel>> = combine(
-        db.getScrobblingDao().observeAllWithManga()
-            .onStart { loadingCounter.increment() }
-            .onFirst { loadingCounter.decrement() },
+        flow {
+            var isLoading = true
+            loadingCounter.increment()
+            try {
+                db.getScrobblingDao().observeAllWithManga().collect {
+                    if (isLoading) {
+                        isLoading = false
+                        loadingCounter.decrement()
+                    }
+                    emit(it)
+                }
+            } finally {
+                if (isLoading) loadingCounter.decrement()
+            }
+        },
         _isAscending,
     ) { rows, ascending ->
         val enabledIds = scrobblers.filter { it.isEnabled }.mapTo(HashSet()) { it.scrobblerService.id }

@@ -36,6 +36,7 @@ import kotlinx.coroutines.plus
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import okhttp3.CacheControl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okio.use
@@ -618,22 +619,27 @@ constructor(
                         downloadSlowdownDispatcher.delay(page.source)
                     }
                     try {
-                        downloadPage(page, pageUrl, progress)
+                        downloadPage(page, pageUrl, progress, skipCache)
                     } catch (e: HttpStatusException) {
                         // A signed image url runs out: ask once for a fresh one before giving the page up
                         if (skipCache || e.statusCode !in STALE_URL_STATUSES) throw e
                         val fresh = getPageUrl(page, refresh = true)
                         if (fresh.isBlank() || fresh == pageUrl || !fresh.toUri().isNetworkUri()) throw e
-                        downloadPage(page, fresh, progress)
+                        downloadPage(page, fresh, progress, skipCache)
                     }
                 }
             }
         }
     }
 
-    private suspend fun downloadPage(page: MangaPage, pageUrl: String, progress: MutableStateFlow<Float>): Uri {
+    private suspend fun downloadPage(
+        page: MangaPage,
+        pageUrl: String,
+        progress: MutableStateFlow<Float>,
+        isReload: Boolean,
+    ): Uri {
         AppLog.d("reader.page") { "download ${page.id} $pageUrl" }
-        val request = createPageRequest(pageUrl, page.source)
+        val request = createPageRequest(pageUrl, page.source, isReload)
         return imageProxyInterceptor
             .interceptPageRequest(request, okHttp)
             .ensureSuccess()
@@ -679,16 +685,19 @@ constructor(
         private const val PREFETCH_MIN_RAM_MB = 80L
         private const val RAM_SAMPLE_MS = 2_000L
         private const val PREFETCH_MIN_RAM_MB_CONSTRAINED = 200L
+        private val RELOAD_CACHE_CONTROL = CacheControl.Builder().noCache().noStore().build()
 
         fun createPageRequest(
             pageUrl: String,
             mangaSource: MangaSource,
+            isReload: Boolean = false,
         ) = Request
             .Builder()
             .url(pageUrl)
             .get()
             .header(CommonHeaders.ACCEPT, "image/webp,image/png;q=0.9,image/jpeg,*/*;q=0.8")
-            .cacheControl(CommonHeaders.CACHE_CONTROL_NO_STORE)
+            // no-cache asks for a fresh answer, which also gets a reload past OfflineInterceptor's stalled VPN verdict
+            .cacheControl(if (isReload) RELOAD_CACHE_CONTROL else CommonHeaders.CACHE_CONTROL_NO_STORE)
             .tag(MangaSource::class.java, mangaSource)
             .build()
 

@@ -42,6 +42,9 @@ class ScrobblingInfoSheet :
     private var isBindingSpinner = false
     private var hasBoundInitialState = false
 
+    /** Sent to the tracker and not yet reflected in the stored info. */
+    private var requestedStatus: ScrobblingStatus? = null
+
     private var menu: PopupMenu? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,6 +58,7 @@ class ScrobblingInfoSheet :
         super.onViewBindingCreated(binding, savedInstanceState)
         viewModel.scrobblingInfo.observe(viewLifecycleOwner, ::onScrobblingInfoChanged)
         viewModel.onError.observeEvent(viewLifecycleOwner) {
+            requestedStatus = null
             Toast.makeText(binding.root.context, it.getDisplayMessage(binding.root.resources), Toast.LENGTH_SHORT)
                 .show()
         }
@@ -76,6 +80,7 @@ class ScrobblingInfoSheet :
         menu = null
         hasBoundInitialState = false
         isBindingSpinner = false
+        requestedStatus = null
     }
 
     override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
@@ -97,9 +102,10 @@ class ScrobblingInfoSheet :
             parent?.setSelection(info.status?.ordinal ?: -1)
             return
         }
-        if (info == null || status == info.status) {
+        if (info == null || status == (requestedStatus ?: info.status)) {
             return
         }
+        requestedStatus = status
         viewModel.updateScrobbling(
             index = scrobblerIndex,
             rating = requireViewBinding().ratingBar.rating / requireViewBinding().ratingBar.numStars,
@@ -138,6 +144,7 @@ class ScrobblingInfoSheet :
             return
         }
         val binding = viewBinding ?: return
+        requestedStatus = null
         binding.textViewTitle.text = scrobbling.title
         binding.ratingBar.rating = scrobbling.rating * binding.ratingBar.numStars
         binding.textViewDescription.text = scrobbling.description?.sanitize()
