@@ -1031,4 +1031,5 @@
     <string name="manga_stats_peak_pages">Máximo · %s págs.</string>
     <string name="manga_stats_pages_footer">páginas leídas por día activo</string>
     <string name="manga_stats_minutes_footer">minutos leídos por día activo</string>
+    <string name="sources_catalog_show_all_languages">Mostrar todos los idiomas</string>
 </resources>

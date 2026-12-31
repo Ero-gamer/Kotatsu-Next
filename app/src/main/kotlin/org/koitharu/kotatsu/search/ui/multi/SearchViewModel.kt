@@ -90,10 +90,14 @@ class SearchViewModel @Inject constructor(
     private var hideEmpty = MutableStateFlow(isSimilar && settings.isSimilarHideEmpty)
     val isHideEmpty: Boolean get() = hideEmpty.value
     private val results = MutableStateFlow<List<SearchResultsListModel>>(emptyList())
-    private val _selectedStates = MutableStateFlow<Set<MangaState>>(emptySet())
+    private val _selectedStates = MutableStateFlow<Set<MangaState>>(
+        savedStateHandle.get<ArrayList<String>>(AppRouter.KEY_SEARCH_STATES).orEmpty().mapTo(HashSet()) { MangaState.valueOf(it) },
+    )
     val selectedStates: StateFlow<Set<MangaState>> = _selectedStates.asStateFlow()
 
-    private val _selectedTypes = MutableStateFlow<Set<ContentType>>(emptySet())
+    private val _selectedTypes = MutableStateFlow<Set<ContentType>>(
+        savedStateHandle.get<ArrayList<String>>(AppRouter.KEY_SEARCH_TYPES).orEmpty().mapTo(HashSet()) { ContentType.valueOf(it) },
+    )
     val selectedTypes: StateFlow<Set<ContentType>> = _selectedTypes.asStateFlow()
 
     /** Sources a sweep has started on, so a state change can re-query the ones that filter server-side. */

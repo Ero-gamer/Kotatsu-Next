@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.explore.data
 
+import org.koitharu.kotatsu.core.model.titleResId
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -137,7 +138,8 @@ constructor(
         if (!query.isNullOrEmpty()) {
             sources.retainAll {
                 it.getTitle(context).contains(query, ignoreCase = true) ||
-                    it.name.contains(query, ignoreCase = true)
+                    it.name.contains(query, ignoreCase = true) ||
+                    context.getString(it.contentType.titleResId).equals(query, ignoreCase = true)
             }
         }
         return sources

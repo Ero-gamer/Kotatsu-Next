@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.search.ui.suggestion
 
+import org.koitharu.kotatsu.parsers.model.ContentType
 import android.text.Editable
 import android.util.Log
 import android.view.KeyEvent
@@ -81,6 +82,10 @@ class SearchSuggestionListenerImpl(
 
     override fun onScopeChanged(isScoped: Boolean) {
         viewModel.setScoped(isScoped)
+    }
+
+    override fun onContentTypeSelected(type: ContentType?) {
+        viewModel.setContentType(type)
     }
 
     override fun onFavouritesGroupClick() {

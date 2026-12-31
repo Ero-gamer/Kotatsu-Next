@@ -1108,4 +1108,5 @@
     <string name="manga_stats_peak_pages">Pic · %s p.</string>
     <string name="manga_stats_pages_footer">pages lues par jour actif</string>
     <string name="manga_stats_minutes_footer">minutes de lecture par jour actif</string>
+    <string name="sources_catalog_show_all_languages">Afficher toutes les langues</string>
 </resources>

@@ -1,5 +1,7 @@
 package org.koitharu.kotatsu.core.nav
 
+import org.koitharu.kotatsu.parsers.model.MangaState
+import org.koitharu.kotatsu.parsers.model.ContentType
 import android.accounts.Account
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -146,12 +148,16 @@ class AppRouter private constructor(
         query: String,
         kind: SearchKind = SearchKind.SIMPLE,
         similar: Boolean = false,
+        states: Set<MangaState> = emptySet(),
+        types: Set<ContentType> = emptySet(),
     ) {
         startActivity(
             Intent(contextOrNull() ?: return, SearchActivity::class.java)
                 .putExtra(KEY_QUERY, query)
                 .putExtra(KEY_KIND, kind)
-                .putExtra(KEY_SIMILAR, similar),
+                .putExtra(KEY_SIMILAR, similar)
+                .putStringArrayListExtra(KEY_SEARCH_STATES, states.mapTo(ArrayList()) { it.name })
+                .putStringArrayListExtra(KEY_SEARCH_TYPES, types.mapTo(ArrayList()) { it.name }),
         )
     }
 
@@ -974,6 +980,8 @@ class AppRouter private constructor(
         const val KEY_PREVIEW = "preview"
         const val KEY_QUERY = "query"
         const val KEY_SIMILAR = "similar"
+        const val KEY_SEARCH_STATES = "search_states"
+        const val KEY_SEARCH_TYPES = "search_types"
         const val KEY_READER_MODE = "reader_mode"
         const val KEY_SORT_ORDER = "sort_order"
         const val KEY_SOURCE = "source"

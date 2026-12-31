@@ -94,6 +94,8 @@ class SearchMenuProvider(
                 query = viewModel.query,
                 kind = newKind,
                 similar = viewModel.isSimilar,
+                states = viewModel.selectedStates.value,
+                types = viewModel.selectedTypes.value,
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out, 0)

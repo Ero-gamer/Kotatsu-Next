@@ -1710,4 +1710,5 @@
     <string name="manga_stats_peak_pages">Peak · %s p</string>
     <string name="manga_stats_pages_footer">pages read per active day</string>
     <string name="manga_stats_minutes_footer">minutes read per active day</string>
+    <string name="sources_catalog_show_all_languages">Show all languages</string>
 </resources>

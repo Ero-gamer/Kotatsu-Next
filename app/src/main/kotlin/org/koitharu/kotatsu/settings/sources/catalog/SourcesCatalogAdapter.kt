@@ -11,12 +11,13 @@ import org.koitharu.kotatsu.list.ui.model.ListModel
 
 class SourcesCatalogAdapter(
     listener: OnListItemClickListener<SourceCatalogItem.Source>,
+    onShowAllLanguages: () -> Unit,
 ) : BaseListAdapter<ListModel>(),
     FastScroller.SectionIndexer {
 
     init {
         addDelegate(ListItemType.CHAPTER_LIST, sourceCatalogItemSourceAD(listener))
-        addDelegate(ListItemType.HINT_EMPTY, sourceCatalogItemHintAD())
+        addDelegate(ListItemType.HINT_EMPTY, sourceCatalogItemHintAD(onShowAllLanguages))
         addDelegate(ListItemType.STATE_LOADING, loadingStateAD())
     }
 

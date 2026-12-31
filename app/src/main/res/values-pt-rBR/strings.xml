@@ -1051,4 +1051,5 @@
     <string name="manga_stats_peak_pages">Pico · %s págs.</string>
     <string name="manga_stats_pages_footer">páginas lidas por dia ativo</string>
     <string name="manga_stats_minutes_footer">minutos lidos por dia ativo</string>
+    <string name="sources_catalog_show_all_languages">Mostrar todos os idiomas</string>
 </resources>

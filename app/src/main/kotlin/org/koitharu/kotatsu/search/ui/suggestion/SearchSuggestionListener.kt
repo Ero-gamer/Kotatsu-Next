@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.search.ui.suggestion
 
+import org.koitharu.kotatsu.parsers.model.ContentType
 import android.text.TextWatcher
 import android.widget.TextView
 import org.koitharu.kotatsu.core.model.FavouriteCategory
@@ -23,6 +24,8 @@ interface SearchSuggestionListener :
     fun onTagClick(tag: MangaTag)
 
     fun onScopeChanged(isScoped: Boolean)
+
+    fun onContentTypeSelected(type: ContentType?)
 
     fun onFavouriteCategoryClick(category: FavouriteCategory)
 

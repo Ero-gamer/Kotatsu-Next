@@ -1,5 +1,9 @@
 package org.koitharu.kotatsu.search.ui.suggestion
 
+import org.koitharu.kotatsu.core.model.unwrap
+import org.koitharu.kotatsu.core.model.titleResId
+import org.koitharu.kotatsu.parsers.model.ParserMangaSource
+import org.koitharu.kotatsu.parsers.model.ContentType
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +46,11 @@ private const val MAX_TAGS_ITEMS = 8
 private const val MAX_SOURCES_ITEMS = 6
 private const val MAX_SOURCES_TIPS_ITEMS = 2
 private const val MAX_SCOPE_TIPS_ITEMS = 12
+private const val TYPE_OVERFETCH = 8
+private val FILTER_TYPES = listOf(null, ContentType.MANGA, ContentType.MANHWA, ContentType.MANHUA, ContentType.COMICS)
+
+/** Chip data of "All", as chip data cannot be null. */
+private const val ALL_TYPES = "all"
 
 @HiltViewModel
 class SearchSuggestionViewModel @Inject constructor(
@@ -68,6 +77,9 @@ class SearchSuggestionViewModel @Inject constructor(
      */
     private val isScoped = MutableStateFlow(false)
 
+    /** Narrows manga and source suggestions to one content type; null is all. */
+    private val contentType = MutableStateFlow<ContentType?>(null)
+
     /** Set by tapping the "favourites" entry; shows every list until the query changes. */
     private val areListsExpanded = MutableStateFlow(false)
 
@@ -93,6 +105,7 @@ class SearchSuggestionViewModel @Inject constructor(
         screenScope,
         isScoped,
         areListsExpanded,
+        contentType,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         SuggestionInput(
@@ -102,6 +115,7 @@ class SearchSuggestionViewModel @Inject constructor(
             screenScope = values[4] as SearchSuggestionScope,
             isScoped = values[5] as Boolean,
             areListsExpanded = values[6] as Boolean,
+            contentType = values[7] as ContentType?,
         )
     }.mapLatest { input ->
         buildSearchSuggestion(input)
@@ -119,6 +133,10 @@ class SearchSuggestionViewModel @Inject constructor(
             // in the bar the next time this screen is shown.
             screenSearchQuery.clear(screenScope.value)
         }
+    }
+
+    fun setContentType(value: ContentType?) {
+        contentType.value = value
     }
 
     fun expandFavouritesGroup() {
@@ -215,7 +233,13 @@ class SearchSuggestionViewModel @Inject constructor(
                 }
             }
         }
+        val type = input.contentType.takeIf { searchQuery.isNotEmpty() }
         listOfNotNull(
+            if (searchQuery.isNotEmpty() && (SearchSuggestionType.MANGA in types || SearchSuggestionType.SOURCES in types)) {
+                async { listOf(SearchSuggestionItem.ContentFilter(typeChips(type))) }
+            } else {
+                null
+            },
             if (input.screenScope != SearchSuggestionScope.ALL) {
                 async { listOf(SearchSuggestionItem.Scope(scopeChips(input))) }
             } else {
@@ -230,7 +254,7 @@ class SearchSuggestionViewModel @Inject constructor(
                 null
             },
             if (SearchSuggestionType.MANGA in types) {
-                async { getManga(searchQuery, scope) }
+                async { getManga(searchQuery, scope, type) }
             } else {
                 null
             },
@@ -245,7 +269,7 @@ class SearchSuggestionViewModel @Inject constructor(
                 null
             },
             if (SearchSuggestionType.SOURCES in types) {
-                async { getSources(searchQuery, enabledSources) }
+                async { getSources(searchQuery, enabledSources, type) }
             } else {
                 null
             },
@@ -300,6 +324,16 @@ class SearchSuggestionViewModel @Inject constructor(
         listOf(SearchSuggestionItem.Text(0, e))
     }
 
+    private fun MangaSource.isOfType(type: ContentType) = (unwrap() as? ParserMangaSource)?.contentType == type
+
+    private fun typeChips(selected: ContentType?): List<ChipsView.ChipModel> = FILTER_TYPES.map { type ->
+        ChipsView.ChipModel(
+            titleResId = type?.titleResId ?: R.string.chapters_all,
+            isChecked = type == selected,
+            data = type ?: ALL_TYPES,
+        )
+    }
+
     private fun scopeChips(input: SuggestionInput): List<ChipsView.ChipModel> = listOf(
         ChipsView.ChipModel(
             titleResId = R.string.search,
@@ -323,6 +357,7 @@ class SearchSuggestionViewModel @Inject constructor(
         val screenScope: SearchSuggestionScope,
         val isScoped: Boolean,
         val areListsExpanded: Boolean,
+        val contentType: ContentType?,
     ) {
 
         /** The scope actually used for lookups: narrowing only applies once the user opts in. */
@@ -333,8 +368,13 @@ class SearchSuggestionViewModel @Inject constructor(
     private suspend fun getManga(
         searchQuery: String,
         scope: SearchSuggestionScope,
+        type: ContentType? = null,
     ): List<SearchSuggestionItem> = runCatchingCancellable {
-        val manga = repository.getMangaSuggestion(searchQuery, MAX_MANGA_ITEMS, null, scope)
+        // The type is not in the database, so more is read and narrowed here
+        val limit = if (type == null) MAX_MANGA_ITEMS else MAX_MANGA_ITEMS * TYPE_OVERFETCH
+        val manga = repository.getMangaSuggestion(searchQuery, limit, null, scope)
+            .filter { type == null || it.source.isOfType(type) }
+            .take(MAX_MANGA_ITEMS)
         if (manga.isEmpty()) {
             emptyList()
         } else {
@@ -345,8 +385,15 @@ class SearchSuggestionViewModel @Inject constructor(
         listOf(SearchSuggestionItem.Text(0, e))
     }
 
-    private fun getSources(searchQuery: String, enabledSources: Set<String>): List<SearchSuggestionItem> = runCatchingCancellable {
-        repository.getSourcesSuggestion(searchQuery, MAX_SOURCES_ITEMS)
+    private fun getSources(
+        searchQuery: String,
+        enabledSources: Set<String>,
+        type: ContentType?,
+    ): List<SearchSuggestionItem> = runCatchingCancellable {
+        // 0 is no limit
+        repository.getSourcesSuggestion(searchQuery, if (type == null) MAX_SOURCES_ITEMS else 0)
+            .filter { type == null || it.isOfType(type) }
+            .take(MAX_SOURCES_ITEMS)
             .map { SearchSuggestionItem.Source(it, it.name in enabledSources) }
     }.getOrElse { e ->
         e.printStackTraceDebug()
