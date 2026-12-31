@@ -183,6 +183,13 @@ class PageViewModel(
         }
     }
 
+    override fun onTileLoadError(e: Throwable) {
+        // While Loaded only the base layer is decoding, and nothing retries it without a redraw: without this the
+        // page stays at "Preparing" forever. Late errors of a released decoder are not about the current image.
+        if (e is IllegalStateException && e.message?.contains("recycled") == true) return
+        onImageLoadError(e)
+    }
+
     private fun tryConvert(uri: Uri, e: Exception) {
         val prevJob = job
         job = scope.launch(Dispatchers.Default) {
