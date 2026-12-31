@@ -183,6 +183,7 @@ internal class VpnTunnelHealth(private val clock: () -> Long) {
     private companion object {
 
         const val MIN_FAILED_HOSTS = 2
+
         // Long enough for two hosts in a row to go through their connect timeouts and retries
         const val WINDOW_MS = 90_000L
         const val STALL_MS = 15_000L

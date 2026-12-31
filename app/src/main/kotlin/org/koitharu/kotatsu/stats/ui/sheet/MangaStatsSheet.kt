@@ -59,10 +59,6 @@ import coil3.ImageLoader
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import dagger.hilt.android.AndroidEntryPoint
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-import javax.inject.Inject
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.ui.sheet.BaseAdaptiveSheet
@@ -84,6 +80,10 @@ import org.koitharu.kotatsu.stats.ui.compose.formatShortCount
 import org.koitharu.kotatsu.stats.ui.compose.isDarkSurface
 import org.koitharu.kotatsu.stats.ui.compose.seriesHue
 import org.koitharu.kotatsu.stats.ui.compose.tones
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MangaStatsSheet : BaseAdaptiveSheet<SheetStatsMangaBinding>() {
@@ -655,8 +655,7 @@ internal fun formatCompactCount(value: Int): String = when {
     else -> value.toString()
 }
 
-private fun formatShortBarDate(date: LocalDate): String =
-    date.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
+private fun formatShortBarDate(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
 
 private fun formatDateRange(first: LocalDate?, last: LocalDate?): String? {
     if (first == null) return null
@@ -676,7 +675,9 @@ private fun formatDateRange(first: LocalDate?, last: LocalDate?): String? {
 private fun buildDayBreakdown(resources: Resources, day: MangaDayStat, today: LocalDate): String {
     val dateText = when (day.date) {
         today -> resources.getString(R.string.today)
+
         today.minusDays(1) -> resources.getString(R.string.yesterday)
+
         else -> {
             val pattern = if (day.date.year == today.year) "d MMM" else "d MMM yyyy"
             day.date.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))

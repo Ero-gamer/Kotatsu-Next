@@ -407,6 +407,7 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
         is ListFilterOption.Source -> "manga.source = ${sqlEscapeString(option.mangaSource.name)}"
 
         is ListFilterOption.ContentType -> contentTypeCondition(option.contentType)
+
         is ListFilterOption.State -> "manga.state = ${sqlEscapeString(option.state.name)}"
 
         else -> null
