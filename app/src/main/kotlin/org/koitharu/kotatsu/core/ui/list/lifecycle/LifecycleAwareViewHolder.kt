@@ -133,7 +133,11 @@ abstract class LifecycleAwareViewHolder(
 
     private inner class ParentLifecycleObserver : DefaultLifecycleObserver {
 
-        override fun onCreate(owner: LifecycleOwner) = this@LifecycleAwareViewHolder.onCreate()
+        // addObserver() replays ON_CREATE on every reattach. The check must be here: the early return in the base
+        // onCreate() does not stop a subclass body, which would register its observers once more.
+        override fun onCreate(owner: LifecycleOwner) {
+            if (!isInitialized) this@LifecycleAwareViewHolder.onCreate()
+        }
 
         override fun onStart(owner: LifecycleOwner) = this@LifecycleAwareViewHolder.onStart()
 
