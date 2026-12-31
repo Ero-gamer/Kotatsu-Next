@@ -5,6 +5,8 @@ import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.history.data.HistoryRepository
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.domain.MangaListQuickFilter
+import org.koitharu.kotatsu.parsers.model.ContentType
+import org.koitharu.kotatsu.parsers.model.MangaState
 import javax.inject.Inject
 
 class HistoryListQuickFilter @Inject constructor(
@@ -27,6 +29,15 @@ class HistoryListQuickFilter @Inject constructor(
         add(ListFilterOption.NOT_FAVORITE)
         if (!settings.isNsfwContentDisabled) {
             add(ListFilterOption.Macro.NSFW)
+        }
+        add(ListFilterOption.ContentType(ContentType.MANGA))
+        add(ListFilterOption.ContentType(ContentType.MANHWA))
+        add(ListFilterOption.ContentType(ContentType.MANHUA))
+        add(ListFilterOption.State(MangaState.ONGOING))
+        add(ListFilterOption.State(MangaState.FINISHED))
+        val states = repository.getStates()
+        ListFilterOption.State.RARE.filter { it.name in states }.mapTo(this) {
+            ListFilterOption.State(it)
         }
         repository.getPopularTags(3).mapTo(this) {
             ListFilterOption.Tag(it)

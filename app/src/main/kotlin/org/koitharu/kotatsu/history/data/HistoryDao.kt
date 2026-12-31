@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 import org.koitharu.kotatsu.core.db.MangaQueryBuilder
 import org.koitharu.kotatsu.core.db.TABLE_HISTORY
+import org.koitharu.kotatsu.core.db.contentTypeCondition
 import org.koitharu.kotatsu.core.db.entity.MangaEntity
 import org.koitharu.kotatsu.core.db.entity.MangaTagsEntity
 import org.koitharu.kotatsu.core.db.entity.MangaWithTags
@@ -144,6 +145,12 @@ abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
     abstract suspend fun findPopularSources(limit: Int): List<String>
 
     @Query(
+        "SELECT DISTINCT manga.state FROM history LEFT JOIN manga ON manga.manga_id = history.manga_id " +
+            "WHERE history.deleted_at = 0 AND manga.state IS NOT NULL",
+    )
+    abstract suspend fun findStates(): List<String>
+
+    @Query(
         """SELECT tags.* FROM tags
 		LEFT JOIN manga_tags ON tags.tag_id = manga_tags.tag_id
 		INNER JOIN history ON history.manga_id = manga_tags.manga_id
@@ -263,6 +270,8 @@ abstract class HistoryDao : MangaQueryBuilder.ConditionCallback {
         is ListFilterOption.Tag -> "EXISTS(SELECT * FROM manga_tags WHERE history.manga_id = manga_tags.manga_id AND tag_id = ${option.tagId})"
         ListFilterOption.Downloaded -> "EXISTS(SELECT * FROM local_index WHERE local_index.manga_id = history.manga_id)"
         is ListFilterOption.Source -> "manga.source = ${sqlEscapeString(option.mangaSource.name)}"
+        is ListFilterOption.ContentType -> contentTypeCondition(option.contentType)
+        is ListFilterOption.State -> "manga.state = ${sqlEscapeString(option.state.name)}"
         else -> null
     }
 

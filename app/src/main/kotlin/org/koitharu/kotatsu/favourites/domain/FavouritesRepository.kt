@@ -197,6 +197,8 @@ constructor(
 
     suspend fun getCategoriesIds(mangaId: Long): Set<Long> = db.getFavouritesDao().findCategoriesIds(mangaId).toSet()
 
+    suspend fun findStates(categoryId: Long): Set<String> = db.getFavouritesDao().findStates(categoryId).toSet()
+
     suspend fun findPopularSources(
         categoryId: Long,
         limit: Int,

@@ -237,6 +237,8 @@ class HistoryRepository @Inject constructor(
 
     suspend fun getPopularTags(limit: Int): List<MangaTag> = db.getHistoryDao().findPopularTags(limit).toMangaTagsList()
 
+    suspend fun getStates(): Set<String> = db.getHistoryDao().findStates().toSet()
+
     suspend fun getPopularSources(limit: Int): List<MangaSource> = db.getHistoryDao().findPopularSources(limit).toMangaSources()
 
     fun shouldSkip(manga: Manga): Boolean = settings.isIncognitoModeEnabled(manga.isNsfw())

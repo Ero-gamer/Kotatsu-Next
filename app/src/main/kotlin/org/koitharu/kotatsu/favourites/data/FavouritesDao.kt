@@ -17,12 +17,12 @@ import kotlinx.coroutines.isActive
 import org.intellij.lang.annotations.Language
 import org.koitharu.kotatsu.core.db.MangaQueryBuilder
 import org.koitharu.kotatsu.core.db.TABLE_FAVOURITES
+import org.koitharu.kotatsu.core.db.contentTypeCondition
 import org.koitharu.kotatsu.core.db.entity.MangaEntity
 import org.koitharu.kotatsu.core.db.entity.MangaTagsEntity
 import org.koitharu.kotatsu.core.db.entity.MangaWithTags
 import org.koitharu.kotatsu.core.db.entity.TagEntity
 import org.koitharu.kotatsu.core.db.sourceCondition
-import org.koitharu.kotatsu.core.parser.bundle.ActiveParsers
 import org.koitharu.kotatsu.favourites.domain.model.Cover
 import org.koitharu.kotatsu.history.data.HistoryEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
@@ -210,6 +210,12 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
         "SELECT manga.source AS count FROM favourites LEFT JOIN manga ON manga.manga_id = favourites.manga_id GROUP BY manga.source ORDER BY COUNT(manga.source) DESC LIMIT :limit",
     )
     abstract suspend fun findPopularSources(limit: Int): List<String>
+
+    @Query(
+        "SELECT DISTINCT manga.state FROM favourites LEFT JOIN manga ON manga.manga_id = favourites.manga_id " +
+            "WHERE favourites.deleted_at = 0 AND manga.state IS NOT NULL AND (:categoryId = 0 OR favourites.category_id = :categoryId)",
+    )
+    abstract suspend fun findStates(categoryId: Long): List<String>
 
     @Query(
         "SELECT manga.source AS count FROM favourites LEFT JOIN manga ON manga.manga_id = favourites.manga_id WHERE favourites.category_id = :categoryId GROUP BY manga.source ORDER BY COUNT(manga.source) DESC LIMIT :limit",
@@ -400,22 +406,10 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
 
         is ListFilterOption.Source -> "manga.source = ${sqlEscapeString(option.mangaSource.name)}"
 
-        is ListFilterOption.ContentType -> contentTypeCondition(option)
+        is ListFilterOption.ContentType -> contentTypeCondition(option.contentType)
+        is ListFilterOption.State -> "manga.state = ${sqlEscapeString(option.state.name)}"
 
         else -> null
-    }
-
-    private fun contentTypeCondition(option: ListFilterOption.ContentType): String {
-        val sources =
-            ActiveParsers.sources
-                .asSequence()
-                .filter { it.contentType == option.contentType }
-                .joinToString(
-                    prefix = "manga.source IN (",
-                    postfix = ")",
-                    transform = { sqlEscapeString(it.name) },
-                )
-        return sources.takeUnless { it == "manga.source IN ()" } ?: "0"
     }
 
     /**
