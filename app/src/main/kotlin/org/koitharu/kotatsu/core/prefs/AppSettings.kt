@@ -91,6 +91,10 @@ constructor(
             prefs.getString(KEY_THEME, null)?.toIntOrNull()
                 ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
 
+    var isUnifiedScrobblerSortAscending: Boolean
+        get() = prefs.getBoolean(KEY_SCROBBLER_UNIFIED_SORT_ASC, true)
+        set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_UNIFIED_SORT_ASC, value) }
+
     var isBackfillPrompted: Boolean
         get() = prefs.getBoolean(KEY_SCROBBLER_BACKFILL_PROMPTED, false)
         set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_BACKFILL_PROMPTED, value) }
@@ -1423,6 +1427,8 @@ constructor(
         const val KEY_SIMILAR_SOURCES = "similar_sources"
         const val KEY_SIMILAR_EXCLUDED = "similar_excluded_sources"
         const val KEY_SCROBBLER_AUTO_TRACK = "scrobbler_auto_track"
+        const val KEY_SCROBBLER_ALL = "scrobbler_all"
+        const val KEY_SCROBBLER_UNIFIED_SORT_ASC = "scrobbler_unified_sort_asc"
         const val KEY_SCROBBLER_BACKFILL = "scrobbler_backfill"
         const val KEY_SCROBBLER_IMPORT = "scrobbler_import"
         const val KEY_SCROBBLER_BACKFILL_PROMPTED = "scrobbler_backfill_prompted"

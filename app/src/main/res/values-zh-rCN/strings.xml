@@ -1016,4 +1016,6 @@
     <string name="cover_background_brightness">封面背景亮度</string>
     <string name="cover_background_bottom_bleed">底部区域晕染</string>
     <string name="cover_background_bottom_bleed_summary">让封面的柔和色调向上延伸至底部面板后方</string>
+    <string name="tracked_series">全部追踪作品</string>
+    <string name="tracked_series_summary">查看所有追踪器中已同步的条目</string>
 </resources>

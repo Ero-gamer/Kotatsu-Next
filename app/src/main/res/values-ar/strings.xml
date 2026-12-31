@@ -931,4 +931,6 @@
     <string name="cover_background_brightness">سطوع خلفية الغلاف</string>
     <string name="cover_background_bottom_bleed">امتداد القسم السفلي</string>
     <string name="cover_background_bottom_bleed_summary">اسمح بظهور تدرج لوني خفيف من الغلاف خلف اللوحة السفلية</string>
+    <string name="tracked_series">كل الأعمال المتابعة</string>
+    <string name="tracked_series_summary">عرض كل العناصر المتزامنة عبر خدمات التتبع</string>
 </resources>

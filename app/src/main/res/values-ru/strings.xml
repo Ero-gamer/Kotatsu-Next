@@ -1031,4 +1031,6 @@
     <string name="cover_background_brightness">Яркость фона обложки</string>
     <string name="cover_background_bottom_bleed">Перетекание в нижнюю секцию</string>
     <string name="cover_background_bottom_bleed_summary">Лёгкий оттенок обложки будет подниматься за нижней панелью</string>
+    <string name="tracked_series">Все отслеживаемые серии</string>
+    <string name="tracked_series_summary">Просмотр всех синхронизированных записей из ваших трекеров</string>
 </resources>

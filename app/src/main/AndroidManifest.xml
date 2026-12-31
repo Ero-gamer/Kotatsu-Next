@@ -317,6 +317,10 @@
 			android:exported="false"
 			android:label="@string/tracker_import" />
 		<activity
+			android:name="org.koitharu.kotatsu.scrobbling.common.ui.unified.UnifiedScrobblingActivity"
+			android:exported="false"
+			android:label="@string/tracked_series" />
+		<activity
 			android:name="org.koitharu.kotatsu.stats.ui.StatsActivity"
 			android:label="@string/reading_stats" />
 		<activity

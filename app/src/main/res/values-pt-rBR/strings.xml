@@ -1033,4 +1033,6 @@
     <string name="cover_background_brightness">Brilho do fundo da capa</string>
     <string name="cover_background_bottom_bleed">Difusão da seção inferior</string>
     <string name="cover_background_bottom_bleed_summary">Permitir que uma tonalidade sutil da capa suba por trás do painel inferior</string>
+    <string name="tracked_series">Todas as séries acompanhadas</string>
+    <string name="tracked_series_summary">Veja todas as entradas sincronizadas nos seus rastreadores</string>
 </resources>

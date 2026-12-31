@@ -1033,4 +1033,6 @@
     <string name="cover_background_brightness">Luminosità sfondo copertina</string>
     <string name="cover_background_bottom_bleed">Sfumatura sezione inferiore</string>
     <string name="cover_background_bottom_bleed_summary">Lascia salire una leggera tinta della copertina dietro il pannello inferiore</string>
+    <string name="tracked_series">Tutte le serie tracciate</string>
+    <string name="tracked_series_summary">Visualizza tutte le voci sincronizzate tra i tuoi tracker</string>
 </resources>

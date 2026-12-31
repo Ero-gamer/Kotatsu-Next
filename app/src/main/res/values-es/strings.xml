@@ -1013,4 +1013,6 @@
     <string name="cover_background_brightness">Brillo del fondo de portada</string>
     <string name="cover_background_bottom_bleed">Tinte en la sección inferior</string>
     <string name="cover_background_bottom_bleed_summary">Deja que un tinte sutil de la portada aparezca detrás del panel inferior</string>
+    <string name="tracked_series">Todas las series seguidas</string>
+    <string name="tracked_series_summary">Ver todas las entradas sincronizadas de tus rastreadores</string>
 </resources>

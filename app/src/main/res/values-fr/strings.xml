@@ -1090,4 +1090,6 @@
     <string name="cover_background_brightness">Luminosité de l\'arrière-plan de couverture</string>
     <string name="cover_background_bottom_bleed">Teinte sur la section inférieure</string>
     <string name="cover_background_bottom_bleed_summary">Laisse une légère teinte de la couverture apparaître derrière le panneau inférieur</string>
+    <string name="tracked_series">Toutes les séries suivies</string>
+    <string name="tracked_series_summary">Voir toutes les entrées synchronisées sur vos trackers</string>
 </resources>

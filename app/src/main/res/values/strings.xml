@@ -1692,4 +1692,6 @@
     <string name="cover_background_brightness">Cover background brightness</string>
     <string name="cover_background_bottom_bleed">Bottom section bleed</string>
     <string name="cover_background_bottom_bleed_summary">Let a subtle tint from the cover rise behind the bottom sheet</string>
+    <string name="tracked_series">All tracked series</string>
+    <string name="tracked_series_summary">View all synced entries across your trackers</string>
 </resources>

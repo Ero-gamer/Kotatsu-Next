@@ -825,4 +825,6 @@
     <string name="cover_background_brightness">Helligkeit des Cover-Hintergrunds</string>
     <string name="cover_background_bottom_bleed">Verlauf im unteren Bereich</string>
     <string name="cover_background_bottom_bleed_summary">Einen dezenten Farbton des Covers hinter dem unteren Bereich durchscheinen lassen</string>
+    <string name="tracked_series">Alle verfolgten Serien</string>
+    <string name="tracked_series_summary">Alle synchronisierten Einträge deiner Tracker ansehen</string>
 </resources>

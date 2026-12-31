@@ -26,6 +26,23 @@ abstract class ScrobblingDao {
     @Query("SELECT target_id FROM scrobblings WHERE scrobbler = :scrobbler")
     abstract suspend fun findLinkedTargetIds(scrobbler: Int): List<Long>
 
+    @Query(
+        """
+        SELECT scrobblings.scrobbler AS scrobbler,
+            scrobblings.manga_id AS manga_id,
+            scrobblings.target_id AS target_id,
+            scrobblings.status AS status,
+            scrobblings.chapter AS chapter,
+            scrobblings.rating AS rating,
+            manga.title AS title,
+            manga.cover_url AS cover_url,
+            manga.source AS source
+        FROM scrobblings
+        INNER JOIN manga ON manga.manga_id = scrobblings.manga_id
+        """,
+    )
+    abstract fun observeAllWithManga(): Flow<List<ScrobblingWithManga>>
+
     @Upsert
     abstract suspend fun upsert(entity: ScrobblingEntity)
 

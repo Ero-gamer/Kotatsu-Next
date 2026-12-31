@@ -97,6 +97,7 @@ import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillActivit
 import org.koitharu.kotatsu.scrobbling.common.ui.config.ScrobblerConfigActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.importer.TrackerImportActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.selector.ScrobblingSelectorSheet
+import org.koitharu.kotatsu.scrobbling.common.ui.unified.UnifiedScrobblingActivity
 import org.koitharu.kotatsu.search.domain.SearchKind
 import org.koitharu.kotatsu.search.ui.MangaListActivity
 import org.koitharu.kotatsu.search.ui.multi.SearchActivity
@@ -350,6 +351,10 @@ class AppRouter private constructor(
 
     fun openTrackerBackfill(scrobbler: ScrobblerService? = null) {
         startActivity(TrackerBackfillActivity.newIntent(contextOrNull() ?: return, scrobbler))
+    }
+
+    fun openUnifiedScrobblerList() {
+        startActivity(Intent(contextOrNull() ?: return, UnifiedScrobblingActivity::class.java))
     }
 
     fun openTrackerImport(scrobbler: ScrobblerService? = null) {

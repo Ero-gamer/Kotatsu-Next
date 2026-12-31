@@ -1036,4 +1036,6 @@
     <string name="cover_background_brightness">Kapak arka planı parlaklığı</string>
     <string name="cover_background_bottom_bleed">Alt bölüm renk geçişi</string>
     <string name="cover_background_bottom_bleed_summary">Kapaktan gelen hafif bir tonun alt sayfanın arkasında yükselmesine izin ver</string>
+    <string name="tracked_series">Tüm takip edilen seriler</string>
+    <string name="tracked_series_summary">Takipçilerinizdeki tüm eşitlenmiş girişleri görüntüleyin</string>
 </resources>

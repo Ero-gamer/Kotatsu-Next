@@ -965,4 +965,6 @@
     <string name="cover_background_brightness">表紙背景の明るさ</string>
     <string name="cover_background_bottom_bleed">下部セクションのにじみ</string>
     <string name="cover_background_bottom_bleed_summary">ボトムシートの背後に表紙の色味をほんのり広げます</string>
+    <string name="tracked_series">トラッキング中の全作品</string>
+    <string name="tracked_series_summary">トラッカー間で同期されたすべての作品を表示</string>
 </resources>
