@@ -405,7 +405,8 @@ abstract class BasePageHolder<B : ViewBinding>(
                 ssiv.setImage(state.source)
             }
 
-            is PageState.Loaded -> {
+            // While the animation check is pending it decides, and shows the page with the new settings itself
+            is PageState.Loaded -> if (animatedJob?.isActive != true) {
                 applyMask(state.mask)
                 ssiv.setImage(state.source)
             }

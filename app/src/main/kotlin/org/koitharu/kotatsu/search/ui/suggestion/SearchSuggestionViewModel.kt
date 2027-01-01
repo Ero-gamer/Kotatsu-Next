@@ -46,7 +46,7 @@ private const val MAX_TAGS_ITEMS = 8
 private const val MAX_SOURCES_ITEMS = 6
 private const val MAX_SOURCES_TIPS_ITEMS = 2
 private const val MAX_SCOPE_TIPS_ITEMS = 12
-private const val TYPE_OVERFETCH = 8
+private const val TYPE_FILTER_CANDIDATES = 1000
 private val FILTER_TYPES = listOf(null, ContentType.MANGA, ContentType.MANHWA, ContentType.MANHUA, ContentType.COMICS)
 
 /** Chip data of "All", as chip data cannot be null. */
@@ -135,6 +135,10 @@ class SearchSuggestionViewModel @Inject constructor(
         }
     }
 
+    /** What a search started from here is narrowed to. */
+    val selectedContentType: Set<ContentType>
+        get() = setOfNotNull(contentType.value)
+
     fun setContentType(value: ContentType?) {
         contentType.value = value
     }
@@ -148,6 +152,7 @@ class SearchSuggestionViewModel @Inject constructor(
             // Leaving a screen drops its narrowing, and its filter, with it.
             screenSearchQuery.clear(screenScope.value)
             screenScope.value = value
+            contentType.value = null
             isScoped.value = false
             screenSearchQuery.setActiveScope(value)
         }
@@ -155,6 +160,8 @@ class SearchSuggestionViewModel @Inject constructor(
 
     fun setScoped(value: Boolean) {
         isScoped.value = value
+        // Scoped suggestions have no type chips, so no hidden choice is kept behind them
+        if (value) contentType.value = null
         if (!value) {
             // Back to searching everywhere: the screen should stop being filtered.
             screenSearchQuery.clear(screenScope.value)
@@ -371,7 +378,7 @@ class SearchSuggestionViewModel @Inject constructor(
         type: ContentType? = null,
     ): List<SearchSuggestionItem> = runCatchingCancellable {
         // The type is not in the database, so more is read and narrowed here
-        val limit = if (type == null) MAX_MANGA_ITEMS else MAX_MANGA_ITEMS * TYPE_OVERFETCH
+        val limit = if (type == null) MAX_MANGA_ITEMS else TYPE_FILTER_CANDIDATES
         val manga = repository.getMangaSuggestion(searchQuery, limit, null, scope)
             .filter { type == null || it.source.isOfType(type) }
             .take(MAX_MANGA_ITEMS)

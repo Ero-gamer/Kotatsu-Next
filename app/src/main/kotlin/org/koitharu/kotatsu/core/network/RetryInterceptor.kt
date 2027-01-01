@@ -75,6 +75,8 @@ class RetryInterceptor(
 
         this is SocketTimeoutException || this is SocketException || this is EOFException -> true
 
+        this is TransientHttpException -> true
+
         this is InterruptedIOException -> false
 
         else -> javaClass.simpleName.let { it == "StreamResetException" || it == "ConnectionShutdownException" }

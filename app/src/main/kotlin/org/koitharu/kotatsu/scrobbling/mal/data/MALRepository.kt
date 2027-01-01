@@ -170,9 +170,9 @@ class MALRepository @Inject constructor(
     }
 
     override suspend fun updateRate(rateId: Int, mangaId: Long, rating: Float, status: String?, comment: String?) {
-        // An unchanged "re-reading" is not sent again: that would also move a completed title back to reading
+        // An unchanged status is not sent again: a stale cached one would clear a re-read started elsewhere
         val current = db.getScrobblingDao().find(ScrobblerService.MAL.id, mangaId)?.status
-        val newStatus = status?.takeUnless { it == STATUS_REREADING && current == STATUS_REREADING }
+        val newStatus = status?.takeUnless { it == current }
         val request = buildUpdateRateRequest(rateId, rating, newStatus, comment)
         val response = okHttp.newCall(request).await().parseJson()
         saveRate(response, mangaId, rateId.toLong())
@@ -311,10 +311,8 @@ class MALRepository @Inject constructor(
         internal fun buildUpdateRateRequest(rateId: Int, rating: Float, status: String?, comment: String?): Request {
             val body = FormBody.Builder()
             when (status) {
-                STATUS_REREADING -> {
-                    body.add("status", "reading")
-                    body.add("is_rereading", "true")
-                }
+                // A re-read keeps the entry's own status, which is how a completed title stays completed
+                STATUS_REREADING -> body.add("is_rereading", "true")
 
                 null -> Unit
 

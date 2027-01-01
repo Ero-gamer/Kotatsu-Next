@@ -422,6 +422,7 @@ constructor(
     fun loadPageAsync(
         page: MangaPage,
         force: Boolean,
+        isFromUser: Boolean = true,
     ): ProgressDeferred<Uri, Float> {
         failedUntil.remove(page.id) // the user asked for it: always try
         var task = synchronized(tasks) { tasks[page.id] }?.takeIf { it.isValid() }
@@ -430,7 +431,7 @@ constructor(
         } else if (task?.isCancelled == false) {
             return task
         }
-        task = loadPageAsyncImpl(page, skipCache = force, isPrefetch = false)
+        task = loadPageAsyncImpl(page, skipCache = force, isPrefetch = false, isUserReload = force && isFromUser)
         synchronized(tasks) {
             tasks[page.id] = task
         }
@@ -583,6 +584,7 @@ constructor(
         page: MangaPage,
         skipCache: Boolean,
         isPrefetch: Boolean,
+        isUserReload: Boolean = false,
     ): ProgressDeferred<Uri, Float> {
         val progress = MutableStateFlow(PROGRESS_UNDEFINED)
         val deferred =
@@ -596,6 +598,7 @@ constructor(
                                 progress = progress,
                                 isPrefetch = isPrefetch,
                                 skipCache = skipCache,
+                                isUserReload = isUserReload,
                             )
                         }
                     val uri = load()
@@ -638,6 +641,7 @@ constructor(
         progress: MutableStateFlow<Float>,
         isPrefetch: Boolean,
         skipCache: Boolean,
+        isUserReload: Boolean,
     ): Uri {
         // Waiting for the page preloader (up to 10 s) and the cache check must not hold a download slot: with
         // few slots a couple of such waits would starve every other page. A known page url is handled here;
@@ -678,13 +682,13 @@ constructor(
                         downloadSlowdownDispatcher.delay(page.source)
                     }
                     try {
-                        downloadPage(page, pageUrl, progress, skipCache)
+                        downloadPage(page, pageUrl, progress, isUserReload)
                     } catch (e: HttpStatusException) {
                         // A signed image url runs out: ask once for a fresh one before giving the page up
                         if (skipCache || e.statusCode !in STALE_URL_STATUSES) throw e
                         val fresh = getPageUrl(page, refresh = true)
                         if (fresh.isBlank() || fresh == pageUrl || !fresh.toUri().isNetworkUri()) throw e
-                        downloadPage(page, fresh, progress, skipCache)
+                        downloadPage(page, fresh, progress, isUserReload)
                     }
                 }
             }
