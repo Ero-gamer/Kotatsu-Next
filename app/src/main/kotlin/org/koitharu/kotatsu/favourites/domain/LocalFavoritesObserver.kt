@@ -26,8 +26,7 @@ class LocalFavoritesObserver @Inject constructor(
         limit: Int,
         searchQuery: String,
         keywords: LibraryKeywords,
-    ): Flow<List<Manga>> =
-        db.getFavouritesDao().observeAll(order, filterOptions, limit, searchQuery, keywords).mapToLocal()
+    ): Flow<List<Manga>> = db.getFavouritesDao().observeAll(order, filterOptions, limit, searchQuery, keywords).mapToLocal()
 
     fun observeAll(
         categoryId: Long,
@@ -36,8 +35,7 @@ class LocalFavoritesObserver @Inject constructor(
         limit: Int,
         searchQuery: String,
         keywords: LibraryKeywords,
-    ): Flow<List<Manga>> =
-        db.getFavouritesDao().observeAll(categoryId, order, filterOptions, limit, searchQuery, keywords).mapToLocal()
+    ): Flow<List<Manga>> = db.getFavouritesDao().observeAll(categoryId, order, filterOptions, limit, searchQuery, keywords).mapToLocal()
 
     override fun toManga(e: FavouriteManga) = e.manga.toManga(e.tags.toMangaTags(), null)
 
