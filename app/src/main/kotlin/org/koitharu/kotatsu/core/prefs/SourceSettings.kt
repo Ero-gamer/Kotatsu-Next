@@ -23,6 +23,9 @@ class SourceSettings(context: Context, source: MangaSource) : MangaSourceConfig 
         Context.MODE_PRIVATE,
     )
 
+    @Volatile
+    private var cachedDomain: Pair<String, String?>? = null
+
     var defaultSortOrder: SortOrder?
         get() = prefs.getEnumValue(KEY_SORT_ORDER, SortOrder::class.java)
         set(value) = prefs.edit { putEnumValue(KEY_SORT_ORDER, value) }
@@ -60,9 +63,7 @@ class SourceSettings(context: Context, source: MangaSource) : MangaSourceConfig 
         // hold other letters
         is ConfigKey.Domain -> prefs.getString(key.key, key.defaultValue)
             ?.trim()
-            ?.takeIf { DomainValidator.isValidDomain(it) }
-            ?.let { runCatching { IDN.toASCII(it) }.getOrNull() }
-            ?.nullIfEmpty()
+            ?.let { resolveDomain(it) }
             ?: key.defaultValue
 
         is ConfigKey.ShowSuspiciousContent -> prefs.getBoolean(key.key, key.defaultValue)
@@ -75,6 +76,15 @@ class SourceSettings(context: Context, source: MangaSource) : MangaSourceConfig 
 
         is ConfigKey.InterceptCloudflare -> prefs.getBoolean(key.key, key.defaultValue)
     } as T
+
+    /** Read on every request: validating and encoding the same domain each time is wasted work. */
+    private fun resolveDomain(raw: String): String? {
+        cachedDomain?.let { (cachedRaw, resolved) -> if (cachedRaw == raw) return resolved }
+        return raw.takeIf { DomainValidator.isValidDomain(it) }
+            ?.let { runCatching { IDN.toASCII(it) }.getOrNull() }
+            ?.nullIfEmpty()
+            .also { cachedDomain = raw to it }
+    }
 
     operator fun <T> set(key: ConfigKey<T>, value: T) = prefs.edit {
         when (key) {

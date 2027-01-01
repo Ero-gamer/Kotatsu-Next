@@ -1,10 +1,13 @@
 package org.koitharu.kotatsu.history.data
 
+import android.content.Context
 import androidx.room.withTransaction
 import dagger.Reusable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import org.koitharu.kotatsu.core.LocalizedAppContext
+import org.koitharu.kotatsu.core.db.LibraryKeywords
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.db.entity.toEntity
 import org.koitharu.kotatsu.core.db.entity.toManga
@@ -46,6 +49,7 @@ import kotlin.math.ceil
 
 @Reusable
 class HistoryRepository @Inject constructor(
+    @LocalizedAppContext private val context: Context,
     private val db: MangaDatabase,
     private val settings: AppSettings,
     private val scrobblers: Set<@JvmSuppressWildcards Scrobbler>,
@@ -102,18 +106,9 @@ class HistoryRepository @Inject constructor(
         searchQuery: String = "",
     ): Flow<List<MangaWithHistory>> {
         if (ListFilterOption.Downloaded in filterOptions) {
-            // The on-device observer reads the filesystem index rather than the history table, so it
-            // cannot apply a SQL predicate; narrow its results in memory instead.
-            val downloaded = localObserver.observeAll(order, filterOptions, limit)
-            return if (searchQuery.isEmpty()) {
-                downloaded
-            } else {
-                downloaded.map { list ->
-                    list.filter { it.manga.title.contains(searchQuery, ignoreCase = true) }
-                }
-            }
+            return localObserver.observeAll(order, filterOptions, limit, searchQuery, LibraryKeywords.from(context))
         }
-        return db.getHistoryDao().observeAll(order, filterOptions, limit, searchQuery).mapItems {
+        return db.getHistoryDao().observeAll(order, filterOptions, limit, searchQuery, LibraryKeywords.from(context)).mapItems {
             MangaWithHistory(
                 it.toManga(),
                 it.history.toMangaHistory(),
@@ -236,6 +231,8 @@ class HistoryRepository @Inject constructor(
     }
 
     suspend fun getPopularTags(limit: Int): List<MangaTag> = db.getHistoryDao().findPopularTags(limit).toMangaTagsList()
+
+    suspend fun getStates(): Set<String> = db.getHistoryDao().findStates().toSet()
 
     suspend fun getPopularSources(limit: Int): List<MangaSource> = db.getHistoryDao().findPopularSources(limit).toMangaSources()
 

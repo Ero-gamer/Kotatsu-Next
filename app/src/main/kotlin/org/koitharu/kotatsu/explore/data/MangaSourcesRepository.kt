@@ -25,6 +25,7 @@ import org.koitharu.kotatsu.core.db.entity.MangaSourceEntity
 import org.koitharu.kotatsu.core.model.MangaSourceInfo
 import org.koitharu.kotatsu.core.model.getTitle
 import org.koitharu.kotatsu.core.model.isNsfw
+import org.koitharu.kotatsu.core.model.titleResId
 import org.koitharu.kotatsu.core.parser.bundle.ActiveParsers
 import org.koitharu.kotatsu.core.parser.external.ExternalMangaSource
 import org.koitharu.kotatsu.core.prefs.AppSettings
@@ -137,7 +138,8 @@ constructor(
         if (!query.isNullOrEmpty()) {
             sources.retainAll {
                 it.getTitle(context).contains(query, ignoreCase = true) ||
-                    it.name.contains(query, ignoreCase = true)
+                    it.name.contains(query, ignoreCase = true) ||
+                    context.getString(it.contentType.titleResId).equals(query, ignoreCase = true)
             }
         }
         return sources

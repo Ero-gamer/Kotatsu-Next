@@ -80,10 +80,12 @@ import org.koitharu.kotatsu.local.ui.optimize.OptimizeActivity
 import org.koitharu.kotatsu.main.ui.MainActivity
 import org.koitharu.kotatsu.main.ui.welcome.WelcomeSheet
 import org.koitharu.kotatsu.opds.ui.OpdsCataloguesActivity
+import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaListFilter
 import org.koitharu.kotatsu.parsers.model.MangaPage
 import org.koitharu.kotatsu.parsers.model.MangaSource
+import org.koitharu.kotatsu.parsers.model.MangaState
 import org.koitharu.kotatsu.parsers.model.MangaTag
 import org.koitharu.kotatsu.parsers.model.SortOrder
 import org.koitharu.kotatsu.parsers.util.ellipsize
@@ -97,6 +99,7 @@ import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillActivit
 import org.koitharu.kotatsu.scrobbling.common.ui.config.ScrobblerConfigActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.importer.TrackerImportActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.selector.ScrobblingSelectorSheet
+import org.koitharu.kotatsu.scrobbling.common.ui.unified.UnifiedScrobblingActivity
 import org.koitharu.kotatsu.search.domain.SearchKind
 import org.koitharu.kotatsu.search.ui.MangaListActivity
 import org.koitharu.kotatsu.search.ui.multi.SearchActivity
@@ -145,12 +148,16 @@ class AppRouter private constructor(
         query: String,
         kind: SearchKind = SearchKind.SIMPLE,
         similar: Boolean = false,
+        states: Set<MangaState> = emptySet(),
+        types: Set<ContentType> = emptySet(),
     ) {
         startActivity(
             Intent(contextOrNull() ?: return, SearchActivity::class.java)
                 .putExtra(KEY_QUERY, query)
                 .putExtra(KEY_KIND, kind)
-                .putExtra(KEY_SIMILAR, similar),
+                .putExtra(KEY_SIMILAR, similar)
+                .putStringArrayListExtra(KEY_SEARCH_STATES, states.mapTo(ArrayList()) { it.name })
+                .putStringArrayListExtra(KEY_SEARCH_TYPES, types.mapTo(ArrayList()) { it.name }),
         )
     }
 
@@ -350,6 +357,10 @@ class AppRouter private constructor(
 
     fun openTrackerBackfill(scrobbler: ScrobblerService? = null) {
         startActivity(TrackerBackfillActivity.newIntent(contextOrNull() ?: return, scrobbler))
+    }
+
+    fun openUnifiedScrobblerList() {
+        startActivity(Intent(contextOrNull() ?: return, UnifiedScrobblingActivity::class.java))
     }
 
     fun openTrackerImport(scrobbler: ScrobblerService? = null) {
@@ -969,6 +980,8 @@ class AppRouter private constructor(
         const val KEY_PREVIEW = "preview"
         const val KEY_QUERY = "query"
         const val KEY_SIMILAR = "similar"
+        const val KEY_SEARCH_STATES = "search_states"
+        const val KEY_SEARCH_TYPES = "search_types"
         const val KEY_READER_MODE = "reader_mode"
         const val KEY_SORT_ORDER = "sort_order"
         const val KEY_SOURCE = "source"

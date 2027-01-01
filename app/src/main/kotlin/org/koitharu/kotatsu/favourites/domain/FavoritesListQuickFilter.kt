@@ -8,6 +8,7 @@ import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.domain.MangaListQuickFilter
 import org.koitharu.kotatsu.parsers.model.ContentType
+import org.koitharu.kotatsu.parsers.model.MangaState
 
 class FavoritesListQuickFilter @AssistedInject constructor(
     @Assisted private val categoryId: Long,
@@ -29,6 +30,12 @@ class FavoritesListQuickFilter @AssistedInject constructor(
         add(ListFilterOption.ContentType(ContentType.MANGA))
         add(ListFilterOption.ContentType(ContentType.MANHWA))
         add(ListFilterOption.ContentType(ContentType.MANHUA))
+        add(ListFilterOption.State(MangaState.ONGOING))
+        add(ListFilterOption.State(MangaState.FINISHED))
+        val states = repository.findStates(categoryId)
+        ListFilterOption.State.RARE.filter { it.name in states }.mapTo(this) {
+            ListFilterOption.State(it)
+        }
         repository.findPopularTagTitles(categoryId, 3).mapTo(this) {
             ListFilterOption.TagTitle(it)
         }

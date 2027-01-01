@@ -154,7 +154,14 @@ abstract class Scrobbler(
         repository.unregister(mangaId)
     }
 
+    /** Local only, like [unregisterScrobbling]: drops links left over from a previously selected title. */
+    suspend fun removeOtherLinks(mangaId: Long, targetId: Long) {
+        db.getScrobblingDao().deleteOthers(scrobblerService.id, mangaId, targetId)
+    }
+
     protected suspend fun getMangaInfo(id: Long): ScrobblerMangaInfo = repository.getMangaInfo(id)
+
+    fun resolveStatus(rawStatus: String?): ScrobblingStatus? = statuses.findKeyByValue(rawStatus)
 
     private suspend fun ScrobblingEntity.toScrobblingInfo(): ScrobblingInfo? {
         val mangaInfo = infoCache[targetId] ?: run {

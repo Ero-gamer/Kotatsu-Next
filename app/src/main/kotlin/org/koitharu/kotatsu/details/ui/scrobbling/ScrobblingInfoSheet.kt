@@ -39,6 +39,11 @@ class ScrobblingInfoSheet :
 
     private val viewModel by activityViewModels<DetailsViewModel>()
     private var scrobblerIndex: Int = -1
+    private var isBindingSpinner = false
+    private var hasBoundInitialState = false
+
+    /** Sent to the tracker and not yet reflected in the stored info. */
+    private var requestedStatus: ScrobblingStatus? = null
 
     private var menu: PopupMenu? = null
 
@@ -53,6 +58,9 @@ class ScrobblingInfoSheet :
         super.onViewBindingCreated(binding, savedInstanceState)
         viewModel.scrobblingInfo.observe(viewLifecycleOwner, ::onScrobblingInfoChanged)
         viewModel.onError.observeEvent(viewLifecycleOwner) {
+            requestedStatus = null
+            // The update failed: show what is actually stored again
+            viewModel.scrobblingInfo.value.getOrNull(scrobblerIndex)?.let { info -> showStatus(info.status) }
             Toast.makeText(binding.root.context, it.getDisplayMessage(binding.root.resources), Toast.LENGTH_SHORT)
                 .show()
         }
@@ -72,6 +80,9 @@ class ScrobblingInfoSheet :
     override fun onDestroyView() {
         super.onDestroyView()
         menu = null
+        hasBoundInitialState = false
+        isBindingSpinner = false
+        requestedStatus = null
     }
 
     override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
@@ -83,13 +94,20 @@ class ScrobblingInfoSheet :
     }
 
     override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+        if (isBindingSpinner || !hasBoundInitialState) {
+            return
+        }
         val status = ScrobblingStatus.entries.getOrNull(position)
         val info = viewModel.scrobblingInfo.value.getOrNull(scrobblerIndex)
         if (status != null && info != null && status !in info.supportedStatuses) {
             // The tracker has no such status: back to what it has, instead of clearing it
-            parent?.setSelection(info.status?.ordinal ?: -1)
+            parent?.setSelection((requestedStatus ?: info.status)?.ordinal ?: -1)
             return
         }
+        if (info == null || status == (requestedStatus ?: info.status)) {
+            return
+        }
+        requestedStatus = status
         viewModel.updateScrobbling(
             index = scrobblerIndex,
             rating = requireViewBinding().ratingBar.rating / requireViewBinding().ratingBar.numStars,
@@ -128,13 +146,25 @@ class ScrobblingInfoSheet :
             return
         }
         val binding = viewBinding ?: return
+        requestedStatus = null
         binding.textViewTitle.text = scrobbling.title
         binding.ratingBar.rating = scrobbling.rating * binding.ratingBar.numStars
         binding.textViewDescription.text = scrobbling.description?.sanitize()
-        binding.spinnerStatus.setSelection(scrobbling.status?.ordinal ?: -1)
+        showStatus(scrobbling.status)
+        hasBoundInitialState = true
         binding.imageViewLogo.contentDescription = getString(scrobbling.scrobbler.titleResId)
         binding.imageViewLogo.setImageResource(scrobbling.scrobbler.iconResId)
         binding.imageViewCover.setImageAsync(scrobbling.coverUrl)
+    }
+
+    private fun showStatus(status: ScrobblingStatus?) {
+        val spinner = viewBinding?.spinnerStatus ?: return
+        val targetPos = status?.ordinal ?: -1
+        if (spinner.selectedItemPosition != targetPos) {
+            isBindingSpinner = true
+            spinner.setSelection(targetPos)
+            spinner.post { isBindingSpinner = false }
+        }
     }
 
     override fun onMenuItemClick(item: MenuItem): Boolean {

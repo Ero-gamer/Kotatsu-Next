@@ -39,6 +39,9 @@ abstract class CachingMangaRepository(
             pages
         }.await()
 
+    /** What is already in memory, without asking the site. */
+    suspend fun getCachedRelated(seed: Manga): List<Manga>? = cache.getRelatedManga(source, seed.url)
+
     final override suspend fun getRelated(seed: Manga): List<Manga> = relatedMangaMutex
         .withLock(seed.id) {
             cache.getRelatedManga(source, seed.url)?.let { return it }

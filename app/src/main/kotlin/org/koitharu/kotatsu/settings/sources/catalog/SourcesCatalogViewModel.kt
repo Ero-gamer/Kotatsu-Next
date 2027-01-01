@@ -152,10 +152,20 @@ class SourcesCatalogViewModel @Inject constructor(
                         text = R.string.no_manga_sources_catalog_text,
                     )
                 } else {
+                    val isFoundElsewhere = filter.locale != null && repository.queryParserSources(
+                        isDisabledOnly = !isPreset,
+                        isNewOnly = filter.isNewOnly,
+                        excludeBroken = isPreset,
+                        types = filter.types,
+                        query = query,
+                        locale = null,
+                        sortOrder = null,
+                    ).isNotEmpty()
                     SourceCatalogItem.Hint(
                         icon = R.drawable.ic_empty_feed,
                         title = R.string.nothing_found,
                         text = R.string.no_manga_sources_found,
+                        actionResId = if (isFoundElsewhere) R.string.sources_catalog_show_all_languages else 0,
                     )
                 },
             )

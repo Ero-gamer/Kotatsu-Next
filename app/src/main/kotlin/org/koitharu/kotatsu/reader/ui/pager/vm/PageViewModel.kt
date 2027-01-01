@@ -94,7 +94,7 @@ class PageViewModel(
                 }
             }
             withContext(Dispatchers.Default) {
-                doLoad(page, force = true)
+                doLoad(page, force = true, isFromUser = isFromUser)
             }
         }
     }
@@ -183,6 +183,13 @@ class PageViewModel(
         }
     }
 
+    override fun onTileLoadError(e: Throwable) {
+        // While Loaded only the base layer is decoding, and nothing retries it without a redraw: without this the
+        // page stays at "Preparing" forever. Late errors of a released decoder are not about the current image.
+        if (e is IllegalStateException && e.message?.contains("recycled") == true) return
+        onImageLoadError(e)
+    }
+
     private fun tryConvert(uri: Uri, e: Exception) {
         val prevJob = job
         job = scope.launch(Dispatchers.Default) {
@@ -211,7 +218,7 @@ class PageViewModel(
     }
 
     @WorkerThread
-    private suspend fun doLoad(data: MangaPage, force: Boolean) = coroutineScope {
+    private suspend fun doLoad(data: MangaPage, force: Boolean, isFromUser: Boolean = false) = coroutineScope {
         boundPage = data
         state.value = PageState.Loading(null, -1)
         val previewJob = launch {
@@ -225,7 +232,7 @@ class PageViewModel(
             }
         }
         try {
-            val task = loader.loadPageAsync(data, force)
+            val task = loader.loadPageAsync(data, force, isFromUser)
             val progressObserver = observeProgress(this, task.progressAsFlow())
             val uri = try {
                 task.await()

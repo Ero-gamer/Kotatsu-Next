@@ -5,8 +5,6 @@ import android.content.Context
 import android.util.Base64
 import androidx.core.os.LocaleListCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Response
@@ -36,7 +34,6 @@ import org.koitharu.kotatsu.parsers.webview.InterceptedRequest
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.io.use
 import org.koitharu.kotatsu.parsers.webview.InterceptionConfig as ParsersInterceptionConfig
 
@@ -191,20 +188,11 @@ class MangaLoaderContextImpl @Inject constructor(
         timeout: Long,
     ): List<String> = webViewRequestInterceptorExecutor.captureWebViewUrls(pageUrl, urlPattern, timeout)
 
+    private fun obtainWebViewUserAgent(): String = webViewExecutor.getDefaultUserAgentSync() ?: UserAgents.FIREFOX_MOBILE
+
     private companion object {
 
         /** By its name: which sources there are is no longer something the app is compiled with. */
         const val SOURCE_COMIX = "COMIX"
-    }
-
-    private fun obtainWebViewUserAgent(): String {
-        val mainDispatcher = Dispatchers.Main.immediate
-        return if (!mainDispatcher.isDispatchNeeded(EmptyCoroutineContext)) {
-            webViewExecutor.getDefaultUserAgentSync()
-        } else {
-            runBlocking(mainDispatcher) {
-                webViewExecutor.getDefaultUserAgentSync()
-            }
-        } ?: UserAgents.FIREFOX_MOBILE
     }
 }

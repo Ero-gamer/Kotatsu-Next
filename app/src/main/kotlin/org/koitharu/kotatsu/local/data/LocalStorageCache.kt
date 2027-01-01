@@ -3,7 +3,9 @@ package org.koitharu.kotatsu.local.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.StatFs
+import android.os.SystemClock
 import android.webkit.MimeTypeMap
+import androidx.collection.LruCache
 import com.tomclaw.cache.DiskLruCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
@@ -54,10 +56,23 @@ class LocalStorageCache(
         }.getOrThrow()
     }
 
+    /** Files already looked up: [DiskLruCache.get] rewrites its whole journal on every read. */
+    private val hotFiles = LruCache<String, HotFile>(HOT_INDEX_SIZE)
+
+    private class HotFile(val file: File) {
+        val seenAt = SystemClock.elapsedRealtime()
+    }
+
     suspend operator fun get(url: String): File? = withContext(Dispatchers.IO) {
-        val cache = lruCache.get()
-        runInterruptible {
-            cache.get(stableKey(url))?.takeIfReadable()
+        val key = stableKey(url)
+        val hot = hotFiles[key]?.takeIf { SystemClock.elapsedRealtime() - it.seenAt < HOT_REFRESH_MS }
+        hot?.file?.takeIfReadable() ?: run {
+            val cache = lruCache.get()
+            val file = runInterruptible {
+                cache.get(key)?.takeIfReadable()
+            }
+            if (file == null) hotFiles.remove(key) else hotFiles.put(key, HotFile(file))
+            file
         }
     }
 
@@ -71,9 +86,10 @@ class LocalStorageCache(
                 throw NoDataReceivedException(url)
             }
             val cache = lruCache.get()
+            val key = stableKey(url)
             runInterruptible {
-                cache.put(stableKey(url), file)
-            }
+                cache.put(key, file)
+            }.also { hotFiles.put(key, HotFile(it)) }
         } finally {
             file.delete()
         }
@@ -84,9 +100,10 @@ class LocalStorageCache(
         try {
             bitmap.compressToPNG(file)
             val cache = lruCache.get()
+            val key = stableKey(url)
             runInterruptible {
-                cache.put(stableKey(url), file)
-            }
+                cache.put(key, file)
+            }.also { hotFiles.put(key, HotFile(it)) }
         } finally {
             file.delete()
         }
@@ -97,6 +114,7 @@ class LocalStorageCache(
         runInterruptible(Dispatchers.IO) {
             cache.clearCache()
         }
+        hotFiles.evictAll()
     }
 
     private suspend fun getAvailableSize(): Long = runCatchingCancellable {
@@ -115,6 +133,12 @@ class LocalStorageCache(
         val rootDir = checkNotNull(cacheDir.parentFile) { "Cannot get parent for ${cacheDir.absolutePath}" }
         val name = UUID.randomUUID().toString() + "." + ext
         return File(rootDir, name)
+    }
+
+    private companion object {
+
+        const val HOT_INDEX_SIZE = 256
+        const val HOT_REFRESH_MS = 60_000L
     }
 }
 

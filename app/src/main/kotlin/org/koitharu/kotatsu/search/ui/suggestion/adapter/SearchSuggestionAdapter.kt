@@ -22,6 +22,7 @@ class SearchSuggestionAdapter(
             .addDelegate(searchSuggestionFavouriteTipAD(listener))
             .addDelegate(searchSuggestionFavouritesGroupAD(listener))
             .addDelegate(searchSuggestionScopeAD(listener))
+            .addDelegate(searchSuggestionContentFilterAD(listener))
             .addDelegate(searchSuggestionTextAD())
     }
 }

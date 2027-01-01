@@ -40,8 +40,11 @@ class ReaderManager(
         }
 
     fun replace(newMode: ReaderMode) {
+        if (fragmentManager.isDestroyed) {
+            return
+        }
         val readerClass = requireNotNull(modeMap[newMode])
-        fragmentManager.commit {
+        fragmentManager.commit(allowStateLoss = true) {
             setReorderingAllowed(true)
             replace(container.id, readerClass, null, null)
         }

@@ -106,6 +106,15 @@ sealed interface SearchSuggestionItem : ListModel {
         override fun getChangePayload(previousState: ListModel): Any = ListModelDiffCallback.PAYLOAD_NESTED_LIST_CHANGED
     }
 
+    data class ContentFilter(
+        val chips: List<ChipsView.ChipModel>,
+    ) : SearchSuggestionItem {
+
+        override fun areItemsTheSame(other: ListModel): Boolean = other is ContentFilter
+
+        override fun getChangePayload(previousState: ListModel): Any = ListModelDiffCallback.PAYLOAD_NESTED_LIST_CHANGED
+    }
+
     data class Tags(
         val tags: List<ChipsView.ChipModel>,
     ) : SearchSuggestionItem {

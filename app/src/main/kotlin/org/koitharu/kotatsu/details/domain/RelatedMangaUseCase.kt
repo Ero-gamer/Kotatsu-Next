@@ -2,7 +2,10 @@ package org.koitharu.kotatsu.details.domain
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.model.isNsfw
+import org.koitharu.kotatsu.core.os.NetworkState
+import org.koitharu.kotatsu.core.parser.CachingMangaRepository
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.core.prefs.AppSettings
@@ -32,13 +35,16 @@ class RelatedMangaUseCase @Inject constructor(
     private val tagStatistics: TagStatistics,
     private val settings: AppSettings,
     private val dismissals: DiscoverDismissals,
+    private val networkState: NetworkState,
 ) {
 
     suspend operator fun invoke(seed: Manga): List<Manga>? = coroutineScope {
         val excludeNsfw = settings.isNsfwContentDisabled
         // What the reader passed on is not offered here either
         val dismissed = runCatchingCancellable { dismissals.get() }.getOrDefault(DismissedIndex.EMPTY)
-        val sourceJob = async { sourceRelated(seed) }
+        // Offline, only what is already stored can be offered
+        val isOnline = networkState.isOnline()
+        val sourceJob = async { if (isOnline) sourceRelated(seed) else cachedRelated(seed) }
         val picked = LinkedHashMap<Long, Manga>()
         fun add(list: List<Manga>) = list.forEach {
             if (it.id != seed.id && !(excludeNsfw && it.isNsfw()) && !dismissed.matches(it)) {
@@ -68,11 +74,15 @@ class RelatedMangaUseCase @Inject constructor(
             .getOrDefault(emptyList())
         add(likeByTags(tagged, stored, rarity))
         // A search of the source costs a request to the site the reader is on: only when the row would look empty
-        if (picked.size < MIN_RESULTS) {
+        if (picked.size < MIN_RESULTS && (isOnline || seed.isLocal)) {
             add(sourceByTags(tagged, rarity))
         }
         picked.values.take(LIMIT).toList().ifEmpty { null }
     }
+
+    private suspend fun cachedRelated(seed: Manga): List<Manga>? = runCatchingCancellable {
+        (mangaRepositoryFactory.create(seed.source) as? CachingMangaRepository)?.getCachedRelated(seed)
+    }.getOrNull()
 
     private suspend fun sourceRelated(seed: Manga): List<Manga>? = runCatchingCancellable {
         mangaRepositoryFactory.create(seed.source).getRelated(seed)

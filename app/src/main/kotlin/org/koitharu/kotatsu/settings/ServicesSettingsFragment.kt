@@ -98,6 +98,11 @@ class ServicesSettingsFragment :
             true
         }
 
+        AppSettings.KEY_SCROBBLER_ALL -> {
+            router.openUnifiedScrobblerList()
+            true
+        }
+
         AppSettings.KEY_SCROBBLER_BACKFILL -> {
             router.openTrackerBackfill()
             true

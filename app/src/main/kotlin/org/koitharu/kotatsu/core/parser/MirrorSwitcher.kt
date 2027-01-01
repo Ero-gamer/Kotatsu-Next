@@ -8,6 +8,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.core.network.MangaHttpClient
+import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.util.await
@@ -18,6 +19,7 @@ import javax.inject.Inject
 class MirrorSwitcher @Inject constructor(
     private val settings: AppSettings,
     @MangaHttpClient private val okHttpClient: OkHttpClient,
+    private val networkState: NetworkState,
 ) {
 
     /** Sources whose mirrors all failed, with the time the ban ends: a site that was down is tried again later. */
@@ -29,7 +31,7 @@ class MirrorSwitcher @Inject constructor(
 
     suspend fun <T : Any> trySwitchMirror(repository: ParserMangaRepository, loader: suspend () -> T?): T? {
         val source = repository.source
-        if (!isEnabled || isBlacklisted(source)) {
+        if (!isEnabled || !networkState.isOnline() || isBlacklisted(source)) {
             return null
         }
         val availableMirrors = repository.domains
@@ -61,14 +63,17 @@ class MirrorSwitcher @Inject constructor(
                 }
             }
             repository.domain = currentHost // rollback
-            blacklist[source] = SystemClock.elapsedRealtime() + BLACKLIST_TTL_MS
-            logd { "$source blacklisted" }
+            // Losing the connection half way says nothing about the mirrors
+            if (networkState.isOnline()) {
+                blacklist[source] = SystemClock.elapsedRealtime() + BLACKLIST_TTL_MS
+                logd { "$source blacklisted" }
+            }
             return null
         }
     }
 
     suspend fun findRedirect(repository: ParserMangaRepository): String? {
-        if (!isEnabled) {
+        if (!isEnabled || !networkState.isOnline()) {
             return null
         }
         val currentHost = repository.domain

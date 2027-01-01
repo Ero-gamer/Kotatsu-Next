@@ -15,14 +15,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 import org.intellij.lang.annotations.Language
+import org.koitharu.kotatsu.core.db.LibraryKeywords
 import org.koitharu.kotatsu.core.db.MangaQueryBuilder
 import org.koitharu.kotatsu.core.db.TABLE_FAVOURITES
+import org.koitharu.kotatsu.core.db.contentTypeCondition
 import org.koitharu.kotatsu.core.db.entity.MangaEntity
 import org.koitharu.kotatsu.core.db.entity.MangaTagsEntity
 import org.koitharu.kotatsu.core.db.entity.MangaWithTags
 import org.koitharu.kotatsu.core.db.entity.TagEntity
-import org.koitharu.kotatsu.core.db.sourceCondition
-import org.koitharu.kotatsu.core.parser.bundle.ActiveParsers
+import org.koitharu.kotatsu.core.db.librarySearchCondition
 import org.koitharu.kotatsu.favourites.domain.model.Cover
 import org.koitharu.kotatsu.history.data.HistoryEntity
 import org.koitharu.kotatsu.list.domain.ListFilterOption
@@ -106,7 +107,8 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
         filterOptions: Set<ListFilterOption>,
         limit: Int,
         searchQuery: String = "",
-    ): Flow<List<FavouriteManga>> = observeAll(0L, order, filterOptions, limit, searchQuery)
+        keywords: LibraryKeywords = LibraryKeywords(),
+    ): Flow<List<FavouriteManga>> = observeAll(0L, order, filterOptions, limit, searchQuery, keywords)
 
     @Transaction
     @Query("SELECT * FROM favourites WHERE deleted_at = 0 ORDER BY created_at DESC LIMIT :limit OFFSET :offset")
@@ -133,6 +135,7 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
         filterOptions: Set<ListFilterOption>,
         limit: Int,
         searchQuery: String = "",
+        keywords: LibraryKeywords = LibraryKeywords(),
     ): Flow<List<FavouriteManga>> = observeAllImpl(
         MangaQueryBuilder(TABLE_FAVOURITES, this)
             .join("LEFT JOIN manga ON favourites.manga_id = manga.manga_id")
@@ -143,7 +146,7 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
                 } else {
                     "(SELECT show_in_lib FROM favourite_categories WHERE favourite_categories.category_id = favourites.category_id) = 1"
                 },
-            ).let { if (searchQuery.isEmpty()) it else it.where(searchCondition(searchQuery)) }
+            ).let { if (searchQuery.isEmpty()) it else it.where(searchCondition(searchQuery, keywords)) }
             .filters(filterOptions)
             .groupBy("favourites.manga_id")
             .orderBy(getOrderBy(order))
@@ -210,6 +213,12 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
         "SELECT manga.source AS count FROM favourites LEFT JOIN manga ON manga.manga_id = favourites.manga_id GROUP BY manga.source ORDER BY COUNT(manga.source) DESC LIMIT :limit",
     )
     abstract suspend fun findPopularSources(limit: Int): List<String>
+
+    @Query(
+        "SELECT DISTINCT manga.state FROM favourites LEFT JOIN manga ON manga.manga_id = favourites.manga_id " +
+            "WHERE favourites.deleted_at = 0 AND manga.state IS NOT NULL AND (:categoryId = 0 OR favourites.category_id = :categoryId)",
+    )
+    abstract suspend fun findStates(categoryId: Long): List<String>
 
     @Query(
         "SELECT manga.source AS count FROM favourites LEFT JOIN manga ON manga.manga_id = favourites.manga_id WHERE favourites.category_id = :categoryId GROUP BY manga.source ORDER BY COUNT(manga.source) DESC LIMIT :limit",
@@ -400,37 +409,19 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
 
         is ListFilterOption.Source -> "manga.source = ${sqlEscapeString(option.mangaSource.name)}"
 
-        is ListFilterOption.ContentType -> contentTypeCondition(option)
+        is ListFilterOption.ContentType -> contentTypeCondition(option.contentType)
+
+        is ListFilterOption.State -> "manga.state = ${sqlEscapeString(option.state.name)}"
 
         else -> null
     }
 
-    private fun contentTypeCondition(option: ListFilterOption.ContentType): String {
-        val sources =
-            ActiveParsers.sources
-                .asSequence()
-                .filter { it.contentType == option.contentType }
-                .joinToString(
-                    prefix = "manga.source IN (",
-                    postfix = ")",
-                    transform = { sqlEscapeString(it.name) },
-                )
-        return sources.takeUnless { it == "manga.source IN ()" } ?: "0"
-    }
-
-    /**
-     * Matches anything that identifies an entry on this screen: title, source, or the category it is
-     * filed under.
-     *
-     * The source part is resolved by [sourceCondition] rather than matched as text: `manga.source`
-     * stores enum names, which display titles cannot be reshaped into.
-     */
-    private fun searchCondition(query: String): String {
-        val pattern = sqlEscapeString("%$query%")
-        val sourceClause = sourceCondition(query)
-        ScreenFilterLog.condition("favourites", "LIKE $pattern $sourceClause")
-        return "(manga.title LIKE $pattern OR manga.alt_title LIKE $pattern $sourceClause" +
-            "OR EXISTS(SELECT 1 FROM favourite_categories c WHERE c.category_id = favourites.category_id " +
-            "AND c.deleted_at = 0 AND c.title LIKE $pattern))"
+    private fun searchCondition(query: String, keywords: LibraryKeywords): String {
+        val condition = librarySearchCondition(query, keywords) { pattern ->
+            "EXISTS(SELECT 1 FROM favourites f JOIN favourite_categories c ON c.category_id = f.category_id " +
+                "WHERE f.manga_id = manga.manga_id AND f.deleted_at = 0 AND c.deleted_at = 0 AND c.title LIKE $pattern)"
+        }
+        ScreenFilterLog.condition("favourites", condition)
+        return condition
     }
 }

@@ -10,6 +10,7 @@ import org.koitharu.kotatsu.core.model.FavouriteCategory
 import org.koitharu.kotatsu.core.model.getTitle
 import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.parser.MangaLinkResolver
+import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.model.MangaTag
@@ -42,7 +43,7 @@ class SearchSuggestionListenerImpl(
             if (kind == SearchKind.SIMPLE && MangaLinkResolver.isValidLink(query)) {
                 router.openDetails(query.toUri())
             } else {
-                router.openSearch(query, kind)
+                router.openSearch(query, kind, types = viewModel.selectedContentType)
                 if (kind != SearchKind.TAG) {
                     viewModel.saveQuery(query)
                 }
@@ -58,7 +59,7 @@ class SearchSuggestionListenerImpl(
             searchView.setText(tag.title)
             return
         }
-        router.openSearch(tag.title, SearchKind.TAG)
+        router.openSearch(tag.title, SearchKind.TAG, types = viewModel.selectedContentType)
     }
 
     override fun onSourceToggle(source: MangaSource, isEnabled: Boolean) {
@@ -81,6 +82,10 @@ class SearchSuggestionListenerImpl(
 
     override fun onScopeChanged(isScoped: Boolean) {
         viewModel.setScoped(isScoped)
+    }
+
+    override fun onContentTypeSelected(type: ContentType?) {
+        viewModel.setContentType(type)
     }
 
     override fun onFavouritesGroupClick() {

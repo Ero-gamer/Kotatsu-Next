@@ -50,7 +50,7 @@ class SourcesCatalogActivity :
         super.onCreate(savedInstanceState)
         setContentView(ActivitySourcesCatalogBinding.inflate(layoutInflater))
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
-        val sourcesAdapter = SourcesCatalogAdapter(this)
+        val sourcesAdapter = SourcesCatalogAdapter(this) { viewModel.setLocale(null) }
         with(viewBinding.recyclerView) {
             setHasFixedSize(true)
             addItemDecoration(TypedListSpacingDecoration(context, false))

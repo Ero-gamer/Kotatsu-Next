@@ -47,6 +47,7 @@ import org.koitharu.kotatsu.list.ui.model.EmptyState
 import org.koitharu.kotatsu.list.ui.model.ListModel
 import org.koitharu.kotatsu.list.ui.model.LoadingFooter
 import org.koitharu.kotatsu.list.ui.model.LoadingState
+import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.model.MangaState
@@ -64,7 +65,7 @@ private const val RESULTS_DEBOUNCE = 120L
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val mangaListMapper: MangaListMapper,
     private val searchHelperFactory: SearchV2Helper.Factory,
     private val sourcesRepository: MangaSourcesRepository,
@@ -89,8 +90,15 @@ class SearchViewModel @Inject constructor(
     private var hideEmpty = MutableStateFlow(isSimilar && settings.isSimilarHideEmpty)
     val isHideEmpty: Boolean get() = hideEmpty.value
     private val results = MutableStateFlow<List<SearchResultsListModel>>(emptyList())
-    private val _selectedStates = MutableStateFlow<Set<MangaState>>(emptySet())
+    private val _selectedStates = MutableStateFlow<Set<MangaState>>(
+        savedStateHandle.get<ArrayList<String>>(AppRouter.KEY_SEARCH_STATES).orEmpty().mapTo(HashSet()) { MangaState.valueOf(it) },
+    )
     val selectedStates: StateFlow<Set<MangaState>> = _selectedStates.asStateFlow()
+
+    private val _selectedTypes = MutableStateFlow<Set<ContentType>>(
+        savedStateHandle.get<ArrayList<String>>(AppRouter.KEY_SEARCH_TYPES).orEmpty().mapTo(HashSet()) { ContentType.valueOf(it) },
+    )
+    val selectedTypes: StateFlow<Set<ContentType>> = _selectedTypes.asStateFlow()
 
     /** Sources a sweep has started on, so a state change can re-query the ones that filter server-side. */
     private val sweptSources = java.util.concurrent.CopyOnWriteArrayList<MangaSource>()
@@ -107,8 +115,9 @@ class SearchViewModel @Inject constructor(
         includeDisabledSources,
         hideEmpty,
         _selectedStates,
-    ) { (list, loading), includeDisabled, hideEmptyVal, states ->
-        val stateFiltered = filterResultsByStates(list, states)
+        _selectedTypes,
+    ) { (list, loading), includeDisabled, hideEmptyVal, states, types ->
+        val stateFiltered = filterResultsByStates(filterResultsByTypes(list, types), states)
         val filteredList = if (hideEmptyVal) {
             stateFiltered.filter { it.list.isNotEmpty() }
         } else {
@@ -123,15 +132,15 @@ class SearchViewModel @Inject constructor(
                         icon = R.drawable.ic_empty_common,
                         textPrimary = R.string.nothing_found,
                         textSecondary = R.string.text_search_holder_secondary,
-                        actionStringRes = 0,
+                        // a disabled source may still have a match
+                        actionStringRes = if (includeDisabled || isCustomSimilar || pinnedOnly.value) {
+                            0
+                        } else {
+                            R.string.search_disabled_sources
+                        },
                     )
                 },
-            ) + if (!loading && !includeDisabled && !isCustomSimilar && states.isNotEmpty()) {
-                // a state filter can empty every enabled source while a disabled one still has a match
-                listOf(ButtonFooter(R.string.search_disabled_sources))
-            } else {
-                emptyList()
-            }
+            )
 
             loading -> filteredList + LoadingFooter()
 
@@ -183,7 +192,13 @@ class SearchViewModel @Inject constructor(
         val updated = _selectedStates.updateAndGet { current ->
             if (state in current) current - state else current + state
         }
+        savedStateHandle[AppRouter.KEY_SEARCH_STATES] = updated.mapTo(ArrayList()) { it.name }
         refreshFilterCapableSources(updated)
+    }
+
+    fun toggleType(type: ContentType) {
+        val updated = _selectedTypes.updateAndGet { if (type in it) it - type else it + type }
+        savedStateHandle[AppRouter.KEY_SEARCH_TYPES] = updated.mapTo(ArrayList()) { it.name }
     }
 
     /** Re-asks the sources that can combine a state with the query, so the filter is not limited to page one. */
@@ -480,6 +495,25 @@ class SearchViewModel @Inject constructor(
                 if (isServerFiltered) st == null || st in states else st in states
             }
             if (items.isEmpty()) null else row.copy(list = items)
+        }
+    }
+
+    /** A source row is kept or dropped whole; a library row mixes sources, so its items are checked one by one. */
+    private fun filterResultsByTypes(
+        rows: List<SearchResultsListModel>,
+        types: Set<ContentType>,
+    ): List<SearchResultsListModel> {
+        if (types.isEmpty()) return rows
+        fun MangaSource.matches() = (unwrap() as? ParserMangaSource)?.contentType in types
+        return rows.mapNotNull { row ->
+            // a failed source stays visible, and downloads have no source type to judge them by
+            if ((row.error != null && row.list.isEmpty()) || row.source == LocalMangaSource) return@mapNotNull row
+            if (row.titleResId == 0) {
+                row.takeIf { it.source.matches() }
+            } else {
+                val items = row.list.filter { it.manga.source.matches() }
+                if (items.isEmpty()) null else row.copy(list = items)
+            }
         }
     }
 }

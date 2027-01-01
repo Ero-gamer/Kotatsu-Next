@@ -25,6 +25,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withResumed
 import androidx.transition.Fade
 import androidx.transition.Slide
@@ -42,9 +43,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.R
@@ -131,6 +130,8 @@ class ReaderActivity :
         get() = readerManager.currentMode
 
     private lateinit var scrollTimer: ScrollTimer
+    var refreshRateController: ReaderRefreshRateController? = null
+        private set
     private lateinit var pageSaveHelper: PageSaveHelper
     private lateinit var touchHelper: TapGridDispatcher
     private var isTouchSuppressed = false
@@ -158,6 +159,7 @@ class ReaderActivity :
         einkFlashView = createEInkFlashView()
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
         touchHelper = TapGridDispatcher(viewBinding.root, this)
+        refreshRateController = ReaderRefreshRateController(this, viewBinding.root).also(lifecycle::addObserver)
         scrollTimer = scrollTimerFactory.create(resources, this, this)
         pageSaveHelper = pageSaveHelperFactory.create(this)
         controlDelegate = ReaderControlDelegate(resources, settings, tapGridSettings, this)
@@ -218,6 +220,12 @@ class ReaderActivity :
         scrollTimer.isActive.observe(this) {
             updateScrollTimerButton()
             viewBinding.actionsView.setTimerActive(it)
+        }
+        combine(scrollTimer.isActive, scrollTimer.pixelsPerSecond, viewModel.readerMode) { isActive, velocity, mode ->
+            // Velocity 0 keeps the peak rate: paged modes turn pages with an animation
+            isActive to if (mode == ReaderMode.WEBTOON) velocity else 0f
+        }.observe(this) { (isActive, velocity) ->
+            refreshRateController?.onAutoscrollChanged(isActive, velocity)
         }
         viewBinding.timerControl.onVisibilityChangeListener = this
         viewBinding.timerControl.attach(scrollTimer, this)
@@ -428,7 +436,18 @@ class ReaderActivity :
         }
     }
 
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        refreshRateController?.onUserInteraction()
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        refreshRateController?.onUserInteraction()
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        refreshRateController?.onTouchEvent(ev)
         if (isTouchSuppressed) {
             val action = ev.actionMasked
             if (action == MotionEvent.ACTION_DOWN) {
@@ -936,20 +955,23 @@ class ReaderActivity :
 
     // Observe foldable window layout to auto-enable double-page if configured
     private fun observeWindowLayout() {
-        WindowInfoTracker.getOrCreate(this)
-            .windowLayoutInfo(this)
-            .onEach { info ->
-                val fold = info.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull()
-                val unfolded = when (fold?.state) {
-                    FoldingFeature.State.HALF_OPENED, FoldingFeature.State.FLAT -> true
-                    else -> false
-                }
-                if (unfolded != isFoldUnfolded) {
-                    isFoldUnfolded = unfolded
-                    applyDoubleModeAuto()
-                }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                WindowInfoTracker.getOrCreate(this@ReaderActivity)
+                    .windowLayoutInfo(this@ReaderActivity)
+                    .collect { info ->
+                        val fold = info.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull()
+                        val unfolded = when (fold?.state) {
+                            FoldingFeature.State.HALF_OPENED, FoldingFeature.State.FLAT -> true
+                            else -> false
+                        }
+                        if (unfolded != isFoldUnfolded) {
+                            isFoldUnfolded = unfolded
+                            applyDoubleModeAuto()
+                        }
+                    }
             }
-            .launchIn(lifecycleScope)
+        }
     }
 
     private fun askForIncognitoMode() {

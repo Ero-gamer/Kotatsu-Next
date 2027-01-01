@@ -54,14 +54,20 @@ fun sourceCatalogItemSourceAD(
     }
 }
 
-fun sourceCatalogItemHintAD() = adapterDelegateViewBinding<SourceCatalogItem.Hint, ListModel, ItemEmptyHintBinding>(
+fun sourceCatalogItemHintAD(
+    onActionClick: () -> Unit,
+) = adapterDelegateViewBinding<SourceCatalogItem.Hint, ListModel, ItemEmptyHintBinding>(
     { inflater, parent -> ItemEmptyHintBinding.inflate(inflater, parent, false) },
 ) {
-    binding.buttonRetry.isVisible = false
+    binding.buttonRetry.setOnClickListener { onActionClick() }
 
     bind {
         binding.icon.setImageAsync(item.icon)
         binding.textPrimary.setText(item.title)
         binding.textSecondary.setTextAndVisible(item.text)
+        binding.buttonRetry.isVisible = item.actionResId != 0
+        if (item.actionResId != 0) {
+            binding.buttonRetry.setText(item.actionResId)
+        }
     }
 }

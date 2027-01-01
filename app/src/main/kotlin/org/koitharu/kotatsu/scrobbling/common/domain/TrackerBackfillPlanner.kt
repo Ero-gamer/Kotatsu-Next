@@ -62,13 +62,17 @@ class TrackerBackfillPlanner @Inject constructor(
     }
 
     /** Fast DB-only count used to decide whether to show the one-time post-update backfill dialog. */
-    suspend fun countUnlinkedLibraryItems(service: ScrobblerService): Int = loadUnlinkedLibraryItems(service, includeDismissed = false).size
+    suspend fun countUnlinkedLibraryItems(service: ScrobblerService): Int = countUnlinkedLibraryItems(listOf(service))
 
     /** Counts distinct library titles that are unlinked on at least one of [services]. */
     suspend fun countUnlinkedLibraryItems(services: List<ScrobblerService>): Int {
         if (services.isEmpty()) return 0
-        val byService = loadUnlinkedLibraryItemsByService(services, includeDismissed = false)
-        return byService.values.asSequence().flatten().map { it.manga.id }.distinct().count()
+        // Ids only: loading every title with its tags just to count them can exhaust a small heap
+        val scrobblingDao = db.getScrobblingDao()
+        val excluded = services.map { svc ->
+            scrobblingDao.findLinkedMangaIds(svc.id).toHashSet().apply { addAll(pendingStore.getDismissedIds(svc)) }
+        }
+        return scrobblingDao.findLibraryMangaIds().count { id -> excluded.any { id !in it } }
     }
 
     /**
@@ -78,7 +82,7 @@ class TrackerBackfillPlanner @Inject constructor(
     suspend fun loadUnlinkedLibraryItems(
         service: ScrobblerService,
         includeDismissed: Boolean = false,
-        limit: Int = MAX_BACKFILL_ITEMS,
+        limit: Int = Int.MAX_VALUE,
     ): List<LibraryBackfillTarget> = loadUnlinkedLibraryItemsByService(
         services = listOf(service),
         includeDismissed = includeDismissed,
@@ -91,7 +95,8 @@ class TrackerBackfillPlanner @Inject constructor(
     suspend fun loadUnlinkedLibraryItemsByService(
         services: List<ScrobblerService>,
         includeDismissed: Boolean = false,
-        limitPerService: Int = MAX_BACKFILL_ITEMS,
+        limitPerService: Int = Int.MAX_VALUE,
+        estimateChapters: Boolean = true,
     ): Map<ScrobblerService, List<LibraryBackfillTarget>> {
         if (services.isEmpty()) return emptyMap()
         val scrobblingDao = db.getScrobblingDao()
@@ -106,7 +111,8 @@ class TrackerBackfillPlanner @Inject constructor(
         val chapterCache = HashMap<Long, Int>()
         var globalOrder = 0
 
-        val historyRows = db.getHistoryDao().findAll(offset = 0, limit = limitPerService * 2)
+        // One read: pages over "last read first" would skip a title opened in between
+        val historyRows = db.getHistoryDao().findAll(offset = 0, limit = Int.MAX_VALUE)
         for (row in historyRows) {
             val mangaId = row.manga.id
             if (!seenManga.add(mangaId)) continue
@@ -120,7 +126,7 @@ class TrackerBackfillPlanner @Inject constructor(
             if (eligibleServices.isEmpty()) continue
             val order = globalOrder++
             val chapterNum = chapterCache.getOrPut(mangaId) {
-                estimateLocalChapter(mangaId, row.history.chapterId, row.history.chaptersCount, row.history.percent)
+                if (!estimateChapters) 0 else estimateLocalChapter(mangaId, row.history.chapterId, row.history.chaptersCount, row.history.percent)
             }
             val target = LibraryBackfillTarget(manga, chapterNum, orderIndex = order)
             for (svc in eligibleServices) {
@@ -314,8 +320,8 @@ class TrackerBackfillPlanner @Inject constructor(
         }
 
         else -> {
-            val msg = err.message.orEmpty()
-            if ("429" in msg || "too many requests" in msg.lowercase() || "rate limit" in msg.lowercase()) {
+            val msg = err.message.orEmpty().lowercase()
+            if (RATE_LIMIT_MARKERS.any { it in msg }) {
                 defaultBackoffMs
             } else {
                 null
@@ -347,7 +353,8 @@ class TrackerBackfillPlanner @Inject constructor(
     }
 
     companion object {
-        const val MAX_BACKFILL_ITEMS = 120
+        private val RATE_LIMIT_MARKERS =
+            listOf("429", "503", "too many requests", "too_many_requests", "rate limit")
         private const val SEARCH_TIMEOUT_MS = 6_000L
         private const val PREFETCH_LIBRARY_TIMEOUT_MS = 5_000L
         private const val MAX_FALLBACK_QUERIES = 3

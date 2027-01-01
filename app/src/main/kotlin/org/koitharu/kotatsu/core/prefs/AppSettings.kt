@@ -91,6 +91,10 @@ constructor(
             prefs.getString(KEY_THEME, null)?.toIntOrNull()
                 ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
 
+    var isUnifiedScrobblerSortAscending: Boolean
+        get() = prefs.getBoolean(KEY_SCROBBLER_UNIFIED_SORT_ASC, true)
+        set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_UNIFIED_SORT_ASC, value) }
+
     var isBackfillPrompted: Boolean
         get() = prefs.getBoolean(KEY_SCROBBLER_BACKFILL_PROMPTED, false)
         set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_BACKFILL_PROMPTED, value) }
@@ -214,6 +218,22 @@ constructor(
             }
         }
         set(value) = prefs.edit { putLong(KEY_DEFAULT_FAVOURITE_CATEGORY, value) }
+
+    var coverBackgroundStyle: CoverBackgroundStyle
+        get() = prefs.getEnumValue(KEY_COVER_BG_STYLE, CoverBackgroundStyle.BALANCED_BLEED)
+        set(value) = prefs.edit { putEnumValue(KEY_COVER_BG_STYLE, value) }
+
+    var coverBackgroundBlur: Int
+        get() = prefs.getInt(KEY_COVER_BG_BLUR, DEFAULT_COVER_BG_BLUR).coerceIn(0, 100)
+        set(value) = prefs.edit { putInt(KEY_COVER_BG_BLUR, value.coerceIn(0, 100)) }
+
+    var coverBackgroundBrightness: Int
+        get() = prefs.getInt(KEY_COVER_BG_BRIGHTNESS, DEFAULT_COVER_BG_BRIGHTNESS).coerceIn(10, 70)
+        set(value) = prefs.edit { putInt(KEY_COVER_BG_BRIGHTNESS, value.coerceIn(10, 70)) }
+
+    var isCoverBackgroundBottomBleed: Boolean
+        get() = prefs.getBoolean(KEY_COVER_BG_BOTTOM_BLEED, true)
+        set(value) = prefs.edit { putBoolean(KEY_COVER_BG_BOTTOM_BLEED, value) }
 
     var historyListMode: ListMode
         get() = prefs.getEnumValue(KEY_LIST_MODE_HISTORY, listMode)
@@ -1211,6 +1231,10 @@ constructor(
                 result[KEY_ACTIVE_SOURCE_PRESET] = fixedValue
             }
         }
+        // A restored JSON number can come back as Long, which getInt() rejects
+        for (key in listOf(KEY_COVER_BG_BLUR, KEY_COVER_BG_BRIGHTNESS)) {
+            (result[key] as? Number)?.let { result[key] = it.toInt() }
+        }
         for (key in FLOAT_PREFERENCE_KEYS) {
             result[key]?.let { rawValue ->
                 val fixedValue =
@@ -1407,6 +1431,8 @@ constructor(
         const val KEY_SIMILAR_SOURCES = "similar_sources"
         const val KEY_SIMILAR_EXCLUDED = "similar_excluded_sources"
         const val KEY_SCROBBLER_AUTO_TRACK = "scrobbler_auto_track"
+        const val KEY_SCROBBLER_ALL = "scrobbler_all"
+        const val KEY_SCROBBLER_UNIFIED_SORT_ASC = "scrobbler_unified_sort_asc"
         const val KEY_SCROBBLER_BACKFILL = "scrobbler_backfill"
         const val KEY_SCROBBLER_IMPORT = "scrobbler_import"
         const val KEY_SCROBBLER_BACKFILL_PROMPTED = "scrobbler_backfill_prompted"
@@ -1519,6 +1545,12 @@ constructor(
         const val KEY_QUICK_FILTER = "quick_filter"
         const val KEY_COLLAPSE_DESCRIPTION = "description_collapse"
         const val KEY_QUICK_FAVOURITE = "quick_favourite"
+        const val KEY_COVER_BG_STYLE = "cover_bg_style"
+        const val KEY_COVER_BG_BLUR = "cover_bg_blur"
+        const val KEY_COVER_BG_BRIGHTNESS = "cover_bg_brightness"
+        const val KEY_COVER_BG_BOTTOM_BLEED = "cover_bg_bottom_bleed"
+        const val DEFAULT_COVER_BG_BLUR = 35
+        const val DEFAULT_COVER_BG_BRIGHTNESS = 38
         const val KEY_HOME_BUTTON = "home_button"
         const val KEY_LIST_CHECKPOINT = "list_checkpoint"
         const val KEY_DEFAULT_FAVOURITE_CATEGORY = "default_favourite_category"

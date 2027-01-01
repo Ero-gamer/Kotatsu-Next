@@ -57,7 +57,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.compose.isExpressiveDark
-import org.koitharu.kotatsu.scrobbling.common.domain.TrackerBackfillPlanner
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.stats.ui.compose.Reveal
 import org.koitharu.kotatsu.stats.ui.compose.StatsHue
@@ -347,15 +346,10 @@ private fun TrackerPill(service: ScrobblerService?, ink: Color, modifier: Modifi
     }
 }
 
-/**
- * The header's centrepiece: the number of unlinked series, large and tabular on a marigold pill that
- * pops off the cobalt, with what it counts written right under it. The planner stops at
- * [TrackerBackfillPlanner.MAX_BACKFILL_ITEMS], so a full batch reads "120+" rather than an exact total.
- */
 @Composable
 private fun UnlinkedHero(count: Int, ink: Color) {
     val sun = StatsHue.MARIGOLD
-    val shown = if (count >= TrackerBackfillPlanner.MAX_BACKFILL_ITEMS) "$count+" else count.toString()
+    val shown = count.toString()
     Column(
         // Read as one phrase by screen readers: "120 unlinked series ready".
         Modifier

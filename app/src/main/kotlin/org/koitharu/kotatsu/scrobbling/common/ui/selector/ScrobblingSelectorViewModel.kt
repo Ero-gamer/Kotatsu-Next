@@ -16,6 +16,7 @@ import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.exceptions.resolve.ExceptionResolver
 import org.koitharu.kotatsu.core.model.parcelable.ParcelableManga
 import org.koitharu.kotatsu.core.nav.AppRouter
+import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.ui.BaseViewModel
 import org.koitharu.kotatsu.core.util.ext.MutableEventFlow
 import org.koitharu.kotatsu.core.util.ext.call
@@ -40,6 +41,7 @@ class ScrobblingSelectorViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     scrobblers: Set<@JvmSuppressWildcards Scrobbler>,
     private val historyRepository: HistoryRepository,
+    private val mangaDataRepository: MangaDataRepository,
 ) : BaseViewModel() {
 
     val manga = savedStateHandle.require<ParcelableManga>(AppRouter.KEY_MANGA).manga
@@ -152,10 +154,14 @@ class ScrobblingSelectorViewModel @Inject constructor(
         val targetId = selectedItemId.value
         if (targetId == NO_ID) {
             onClose.call(Unit)
+            return
         }
         doneJob = launchLoadingJob(Dispatchers.Default) {
             val prevInfo = currentScrobbler.getScrobblingInfoOrNull(manga.id)
+            // A title never read or favourited is not stored yet, and the tracked series list needs it
+            mangaDataRepository.storeManga(manga, replaceExisting = false)
             currentScrobbler.linkManga(manga.id, targetId)
+            currentScrobbler.removeOtherLinks(manga.id, targetId)
             val history = historyRepository.getOne(manga)
             currentScrobbler.updateScrobblingInfo(
                 mangaId = manga.id,

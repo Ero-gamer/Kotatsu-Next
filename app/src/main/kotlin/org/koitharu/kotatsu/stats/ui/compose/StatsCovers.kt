@@ -64,15 +64,20 @@ class StatsCovers(
 /** Null where no loader is provided (tests, previews): every cover then stays a placeholder. */
 internal val LocalStatsCovers = staticCompositionLocalOf<StatsCovers?> { null }
 
-/** The cover at [url] once it has loaded, null until then or if it cannot load. */
+/** The cover at [url], else at [fallbackUrl]; null until loaded or if neither can load. */
 @Composable
-internal fun rememberCover(url: String?, source: MangaSource? = null): State<ImageBitmap?> {
+internal fun rememberCover(
+    url: String?,
+    source: MangaSource? = null,
+    fallbackUrl: String? = null,
+): State<ImageBitmap?> {
     val covers = LocalStatsCovers.current
-    return produceState<ImageBitmap?>(null, url, source, covers) {
+    return produceState<ImageBitmap?>(null, url, source, fallbackUrl, covers) {
         // produceState keeps its value across key changes: drop the previous title's cover first.
         value = null
-        if (url != null && covers != null) {
-            value = covers.load(url, source)?.asImageBitmap()
+        if (covers != null) {
+            val bitmap = url?.let { covers.load(it, source) } ?: fallbackUrl?.let { covers.load(it, source) }
+            value = bitmap?.asImageBitmap()
         }
     }
 }
