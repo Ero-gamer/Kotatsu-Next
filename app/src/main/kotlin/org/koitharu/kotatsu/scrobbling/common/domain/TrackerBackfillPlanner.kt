@@ -67,8 +67,12 @@ class TrackerBackfillPlanner @Inject constructor(
     /** Counts distinct library titles that are unlinked on at least one of [services]. */
     suspend fun countUnlinkedLibraryItems(services: List<ScrobblerService>): Int {
         if (services.isEmpty()) return 0
-        val byService = loadUnlinkedLibraryItemsByService(services, includeDismissed = false, estimateChapters = false)
-        return byService.values.asSequence().flatten().map { it.manga.id }.distinct().count()
+        // Ids only: loading every title with its tags just to count them can exhaust a small heap
+        val scrobblingDao = db.getScrobblingDao()
+        val excluded = services.map { svc ->
+            scrobblingDao.findLinkedMangaIds(svc.id).toHashSet().apply { addAll(pendingStore.getDismissedIds(svc)) }
+        }
+        return scrobblingDao.findLibraryMangaIds().count { id -> excluded.any { id !in it } }
     }
 
     /**

@@ -83,7 +83,11 @@ class LocalMangaIndex @Inject constructor(
 
     /** Points the entry at a file again, leaving the stored title as it is. */
     suspend fun restorePath(manga: LocalManga) = mutex.withLock {
-        db.getLocalMangaIndexDao().upsert(manga.toEntity())
+        db.withTransaction {
+            // The index row needs its manga row, which a file that was only ever listed does not have yet
+            mangaDataRepository.storeManga(manga.manga, replaceExisting = false)
+            db.getLocalMangaIndexDao().upsert(manga.toEntity())
+        }
     }
 
     suspend fun delete(mangaId: Long) {

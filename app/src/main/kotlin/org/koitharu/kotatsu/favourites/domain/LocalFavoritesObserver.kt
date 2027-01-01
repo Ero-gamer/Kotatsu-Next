@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.favourites.domain
 
 import dagger.Reusable
 import kotlinx.coroutines.flow.Flow
+import org.koitharu.kotatsu.core.db.LibraryKeywords
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.db.entity.toManga
 import org.koitharu.kotatsu.core.db.entity.toMangaTags
@@ -23,14 +24,20 @@ class LocalFavoritesObserver @Inject constructor(
         order: ListSortOrder,
         filterOptions: Set<ListFilterOption>,
         limit: Int,
-    ): Flow<List<Manga>> = db.getFavouritesDao().observeAll(order, filterOptions, limit).mapToLocal()
+        searchQuery: String,
+        keywords: LibraryKeywords,
+    ): Flow<List<Manga>> =
+        db.getFavouritesDao().observeAll(order, filterOptions, limit, searchQuery, keywords).mapToLocal()
 
     fun observeAll(
         categoryId: Long,
         order: ListSortOrder,
         filterOptions: Set<ListFilterOption>,
         limit: Int,
-    ): Flow<List<Manga>> = db.getFavouritesDao().observeAll(categoryId, order, filterOptions, limit).mapToLocal()
+        searchQuery: String,
+        keywords: LibraryKeywords,
+    ): Flow<List<Manga>> =
+        db.getFavouritesDao().observeAll(categoryId, order, filterOptions, limit, searchQuery, keywords).mapToLocal()
 
     override fun toManga(e: FavouriteManga) = e.manga.toManga(e.tags.toMangaTags(), null)
 

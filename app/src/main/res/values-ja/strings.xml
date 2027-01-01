@@ -648,8 +648,8 @@
     <string name="no_alternatives_found">「%s」に対する修正は不要です</string>
     <string name="manga_fix_prompt">この機能は選択したマンガの代替ソースを検索します。処理には時間がかかり、バックグラウンドで実行されます。</string>
     <string name="content_type_novel">小説</string>
-    <string name="content_type_manhua">マンガ</string>
-    <string name="content_type_manhwa">マンガ</string>
+    <string name="content_type_manhua">中国マンガ</string>
+    <string name="content_type_manhwa">韓国マンガ</string>
     <string name="recently_added">最近追加された</string>
     <string name="added_long_ago">かなり前につけ加えられました</string>
     <string name="demographic_shounen">少年</string>

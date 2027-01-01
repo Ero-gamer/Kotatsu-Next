@@ -65,7 +65,7 @@ private const val RESULTS_DEBOUNCE = 120L
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val mangaListMapper: MangaListMapper,
     private val searchHelperFactory: SearchV2Helper.Factory,
     private val sourcesRepository: MangaSourcesRepository,
@@ -192,11 +192,13 @@ class SearchViewModel @Inject constructor(
         val updated = _selectedStates.updateAndGet { current ->
             if (state in current) current - state else current + state
         }
+        savedStateHandle[AppRouter.KEY_SEARCH_STATES] = updated.mapTo(ArrayList()) { it.name }
         refreshFilterCapableSources(updated)
     }
 
     fun toggleType(type: ContentType) {
-        _selectedTypes.update { if (type in it) it - type else it + type }
+        val updated = _selectedTypes.updateAndGet { if (type in it) it - type else it + type }
+        savedStateHandle[AppRouter.KEY_SEARCH_TYPES] = updated.mapTo(ArrayList()) { it.name }
     }
 
     /** Re-asks the sources that can combine a state with the query, so the filter is not limited to page one. */
@@ -504,6 +506,8 @@ class SearchViewModel @Inject constructor(
         if (types.isEmpty()) return rows
         fun MangaSource.matches() = (unwrap() as? ParserMangaSource)?.contentType in types
         return rows.mapNotNull { row ->
+            // a failed source stays visible, and downloads have no source type to judge them by
+            if ((row.error != null && row.list.isEmpty()) || row.source == LocalMangaSource) return@mapNotNull row
             if (row.titleResId == 0) {
                 row.takeIf { it.source.matches() }
             } else {

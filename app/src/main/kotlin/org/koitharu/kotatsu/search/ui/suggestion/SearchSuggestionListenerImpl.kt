@@ -43,7 +43,7 @@ class SearchSuggestionListenerImpl(
             if (kind == SearchKind.SIMPLE && MangaLinkResolver.isValidLink(query)) {
                 router.openDetails(query.toUri())
             } else {
-                router.openSearch(query, kind)
+                router.openSearch(query, kind, types = viewModel.selectedContentType)
                 if (kind != SearchKind.TAG) {
                     viewModel.saveQuery(query)
                 }
@@ -59,7 +59,7 @@ class SearchSuggestionListenerImpl(
             searchView.setText(tag.title)
             return
         }
-        router.openSearch(tag.title, SearchKind.TAG)
+        router.openSearch(tag.title, SearchKind.TAG, types = viewModel.selectedContentType)
     }
 
     override fun onSourceToggle(source: MangaSource, isEnabled: Boolean) {

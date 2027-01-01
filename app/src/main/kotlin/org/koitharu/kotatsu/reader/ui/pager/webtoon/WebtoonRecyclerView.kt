@@ -140,9 +140,8 @@ constructor(
             consumed[1] = consumedY
         }
         trackScroll(dy)
-        if (dy != 0) {
-            notifyScrollChanged(dy)
-        }
+        // Also for dy == 0: the last frame of a fling is what reports the page it ended on
+        notifyScrollChanged(dy)
         return consumedY != 0 || dy == 0
     }
 

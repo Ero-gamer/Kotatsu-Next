@@ -5,6 +5,7 @@ import okhttp3.Response
 import okio.IOException
 import org.json.JSONObject
 import org.koitharu.kotatsu.core.network.CommonHeaders
+import org.koitharu.kotatsu.core.network.TransientHttpException
 import org.koitharu.kotatsu.core.network.parseRetryAfter
 import org.koitharu.kotatsu.parsers.exception.TooManyRequestExceptions
 import org.koitharu.kotatsu.parsers.util.mimeType
@@ -43,6 +44,14 @@ class MALInterceptor(private val storage: ScrobblerStorage) : Interceptor {
             val url = response.request.url.toString()
             response.close()
             throw TooManyRequestExceptions(url = url, retryAfter = retryAfter)
+        }
+        val isGatewayError = response.code == HttpURLConnection.HTTP_BAD_GATEWAY ||
+            response.code == HttpURLConnection.HTTP_GATEWAY_TIMEOUT
+        if (isGatewayError && response.header(CommonHeaders.RETRY_AFTER) == null) {
+            val message = "MAL API error (${response.code})"
+            response.close()
+            // Thrown in a form the outer RetryInterceptor still retries
+            throw TransientHttpException(message)
         }
         if (response.mimeType == HTML) {
             throw IOException(response.parseHtml().title())

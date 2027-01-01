@@ -3,6 +3,7 @@ package org.koitharu.kotatsu.local.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.StatFs
+import android.os.SystemClock
 import android.webkit.MimeTypeMap
 import androidx.collection.LruCache
 import com.tomclaw.cache.DiskLruCache
@@ -56,16 +57,21 @@ class LocalStorageCache(
     }
 
     /** Files already looked up: [DiskLruCache.get] rewrites its whole journal on every read. */
-    private val hotFiles = LruCache<String, File>(HOT_INDEX_SIZE)
+    private val hotFiles = LruCache<String, HotFile>(HOT_INDEX_SIZE)
+
+    private class HotFile(val file: File) {
+        val seenAt = SystemClock.elapsedRealtime()
+    }
 
     suspend operator fun get(url: String): File? = withContext(Dispatchers.IO) {
         val key = stableKey(url)
-        hotFiles[key]?.takeIfReadable() ?: run {
+        val hot = hotFiles[key]?.takeIf { SystemClock.elapsedRealtime() - it.seenAt < HOT_REFRESH_MS }
+        hot?.file?.takeIfReadable() ?: run {
             val cache = lruCache.get()
             val file = runInterruptible {
                 cache.get(key)?.takeIfReadable()
             }
-            if (file == null) hotFiles.remove(key) else hotFiles.put(key, file)
+            if (file == null) hotFiles.remove(key) else hotFiles.put(key, HotFile(file))
             file
         }
     }
@@ -83,7 +89,7 @@ class LocalStorageCache(
             val key = stableKey(url)
             runInterruptible {
                 cache.put(key, file)
-            }.also { hotFiles.put(key, it) }
+            }.also { hotFiles.put(key, HotFile(it)) }
         } finally {
             file.delete()
         }
@@ -97,7 +103,7 @@ class LocalStorageCache(
             val key = stableKey(url)
             runInterruptible {
                 cache.put(key, file)
-            }.also { hotFiles.put(key, it) }
+            }.also { hotFiles.put(key, HotFile(it)) }
         } finally {
             file.delete()
         }
@@ -132,6 +138,7 @@ class LocalStorageCache(
     private companion object {
 
         const val HOT_INDEX_SIZE = 256
+        const val HOT_REFRESH_MS = 60_000L
     }
 }
 

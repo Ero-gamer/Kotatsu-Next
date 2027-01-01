@@ -418,8 +418,8 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
 
     private fun searchCondition(query: String, keywords: LibraryKeywords): String {
         val condition = librarySearchCondition(query, keywords) { pattern ->
-            "EXISTS(SELECT 1 FROM favourite_categories c WHERE c.category_id = favourites.category_id " +
-                "AND c.deleted_at = 0 AND c.title LIKE $pattern)"
+            "EXISTS(SELECT 1 FROM favourites f JOIN favourite_categories c ON c.category_id = f.category_id " +
+                "WHERE f.manga_id = manga.manga_id AND f.deleted_at = 0 AND c.deleted_at = 0 AND c.title LIKE $pattern)"
         }
         ScreenFilterLog.condition("favourites", condition)
         return condition

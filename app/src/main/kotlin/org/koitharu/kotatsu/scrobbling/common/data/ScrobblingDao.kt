@@ -20,6 +20,12 @@ abstract class ScrobblingDao {
     @Query("SELECT * FROM scrobblings WHERE scrobbler = :scrobbler")
     abstract fun observe(scrobbler: Int): Flow<List<ScrobblingEntity>>
 
+    @Query(
+        "SELECT manga_id FROM history WHERE deleted_at = 0 " +
+            "UNION SELECT manga_id FROM favourites WHERE deleted_at = 0",
+    )
+    abstract suspend fun findLibraryMangaIds(): List<Long>
+
     @Query("SELECT manga_id FROM scrobblings WHERE scrobbler = :scrobbler")
     abstract suspend fun findLinkedMangaIds(scrobbler: Int): List<Long>
 

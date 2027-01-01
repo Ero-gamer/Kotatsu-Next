@@ -1,6 +1,7 @@
 package org.koitharu.kotatsu.history.data
 
 import dagger.Reusable
+import org.koitharu.kotatsu.core.db.LibraryKeywords
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.db.entity.toManga
 import org.koitharu.kotatsu.core.db.entity.toMangaTags
@@ -22,7 +23,9 @@ class HistoryLocalObserver @Inject constructor(
         order: ListSortOrder,
         filterOptions: Set<ListFilterOption>,
         limit: Int,
-    ) = db.getHistoryDao().observeAll(order, filterOptions, limit).mapToLocal()
+        searchQuery: String,
+        keywords: LibraryKeywords,
+    ) = db.getHistoryDao().observeAll(order, filterOptions, limit, searchQuery, keywords).mapToLocal()
 
     override fun toManga(e: HistoryWithManga) = e.manga.toManga(e.tags.toMangaTags(), null)
 
