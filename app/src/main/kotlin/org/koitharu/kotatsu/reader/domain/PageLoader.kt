@@ -27,6 +27,8 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -135,6 +137,9 @@ constructor(
     @Volatile
     private var tuning = settings.readerTuning
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val predecodeDispatcher = Dispatchers.IO.limitedParallelism(1)
+
     private val slots = DownloadSlots().also { applyTuningLimits(it) }
 
     private fun applyTuningLimits(target: DownloadSlots) {
@@ -230,6 +235,7 @@ constructor(
             override fun onTrimMemory(level: Int) {
                 if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
                     loaderScope.launch { prefetchLock.withLock { prefetchQueue.clear() } }
+                    DecodedPageCache.clear()
                 }
             }
 
@@ -239,9 +245,15 @@ constructor(
             override fun onLowMemory() = onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
         }
 
+    private var predecodeJob: Job? = null
+
     init {
         context.registerComponentCallbacks(trimCallbacks)
-        lifecycle.addOnClearedListener { context.unregisterComponentCallbacks(trimCallbacks) }
+        configurePredecode()
+        lifecycle.addOnClearedListener {
+            context.unregisterComponentCallbacks(trimCallbacks)
+            DecodedPageCache.clear()
+        }
     }
 
     @Volatile
@@ -267,6 +279,51 @@ constructor(
             !context.isPowerSaveMode() &&
             !networkState.isRestricted() &&
             sampledRamAvailable() > FileSize.MEGABYTES.convert(minRamMb, FileSize.BYTES)
+    }
+
+    private fun configurePredecode() {
+        DecodedPageCache.configure(
+            limitBytes = if (settings.isReaderPredecodeEnabled) {
+                FileSize.MEGABYTES.convert(settings.readerPredecodeMemoryMb.toLong(), FileSize.BYTES)
+            } else {
+                0L
+            },
+            maxWaitMs = settings.readerPredecodeWaitMs,
+        )
+    }
+
+    /**
+     * Decodes the next pages nothing shows yet, if the user turned that on. Only what is already on the device or on
+     * its way is used: this never starts a download.
+     */
+    @AnyThread
+    fun predecode(pages: List<ReaderPage>) {
+        configurePredecode()
+        predecodeJob?.cancel()
+        if (!DecodedPageCache.isEnabled) return
+        val count = settings.readerPredecodePages
+        predecodeJob = loaderScope.launch(predecodeDispatcher) {
+            var done = 0
+            for (page in pages) {
+                if (done >= count) break
+                // A bound page is being decoded by its own view already
+                if (synchronized(tasks) { boundPages[page.id] != null }) continue
+                done++
+                val uri = runCatchingCancellable {
+                    synchronized(tasks) { tasks[page.id] }?.await() ?: localUriOf(page.toMangaPage())
+                }.getOrNull() ?: continue
+                ensureActive()
+                if (synchronized(tasks) { boundPages[page.id] == null }) {
+                    DecodedPageCache.predecode(context, uri)
+                }
+            }
+        }
+    }
+
+    private suspend fun localUriOf(page: MangaPage): Uri? {
+        val url = pageUrls.get(page.id) ?: page.url
+        val uri = url.toUri()
+        return if (uri.isZipUri() || uri.isFileUri()) uri else cache.get(url)?.toUri()
     }
 
     /** The page on screen goes first for everything: its download, then its check. */
@@ -498,6 +555,8 @@ constructor(
         }
         failedUntil.clear()
         pageUrls.evictAll()
+        predecodeJob?.cancel()
+        DecodedPageCache.clear()
         prefetchLock.withLock { prefetchQueue.clear() }
         loaderScope.cancelChildrenAndJoin()
         if (clearCache) {

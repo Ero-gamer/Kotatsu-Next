@@ -44,6 +44,7 @@ import org.koitharu.kotatsu.core.prefs.ReaderMode
 import org.koitharu.kotatsu.core.util.MediatorStateFlow
 import org.koitharu.kotatsu.core.util.ext.processLifecycleScope
 import org.koitharu.kotatsu.reader.domain.CropOverrides
+import org.koitharu.kotatsu.reader.domain.DecodedPageCache
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
 import org.koitharu.kotatsu.reader.ui.erase.MaskedRegionDecoder
 
@@ -229,12 +230,18 @@ data class ReaderSettings(
         val configChanged = current.bitmapConfig != config
         val gpuWasActive = current is GpuFilteringDecoder.Factory
         val gpuToggled = gpuWasActive != gpu.isAnyActive
-        val factoryChanged = configChanged || gpuToggled
+        // A view may still hold the library's own default, which would never read a page decoded ahead
+        val isCacheMissing = DecodedPageCache.isEnabled && !gpuWasActive && current !is DecodedPageCache.RegionFactory
+        val factoryChanged = configChanged || gpuToggled || isCacheMissing
 
         if (factoryChanged) {
             // JPEG XL natively, still AVIF through libavif in memory (below Android 12), the rest as before
-            val baseFactory = NativeAwareRegionDecoder.Factory(AvifAwareRegionDecoder.Factory(LiJpegTurboRegionDecoder.Factory(quality)))
-            val baseImageFactory = NativeAwareImageDecoder.Factory(AvifAwareImageDecoder.Factory(SkiaImageDecoder.Factory(quality)))
+            val baseFactory = DecodedPageCache.RegionFactory(
+                NativeAwareRegionDecoder.Factory(AvifAwareRegionDecoder.Factory(LiJpegTurboRegionDecoder.Factory(quality))),
+            )
+            val baseImageFactory = DecodedPageCache.ImageFactory(
+                NativeAwareImageDecoder.Factory(AvifAwareImageDecoder.Factory(SkiaImageDecoder.Factory(quality))),
+            )
             var newImageFactory: DecoderFactory<out ImageDecoder> = baseImageFactory
             val newFactory: DecoderFactory<out ImageRegionDecoder> =
                 if (gpu.isAnyActive) {

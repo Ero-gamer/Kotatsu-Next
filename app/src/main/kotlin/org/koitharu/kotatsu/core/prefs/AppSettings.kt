@@ -1009,6 +1009,18 @@ constructor(
         get() = prefs.getBoolean(KEY_READER_AUTOSCROLL_FAB, true)
         set(value) = prefs.edit { putBoolean(KEY_READER_AUTOSCROLL_FAB, value) }
 
+    val isReaderPredecodeEnabled: Boolean
+        get() = prefs.getBoolean(KEY_READER_PREDECODE, false)
+
+    val readerPredecodePages: Int
+        get() = prefs.getString(KEY_READER_PREDECODE_PAGES, null)?.toIntOrNull()?.coerceIn(1, 3) ?: 1
+
+    val readerPredecodeMemoryMb: Int
+        get() = prefs.getString(KEY_READER_PREDECODE_MEMORY, null)?.toIntOrNull()?.coerceIn(16, 192) ?: 48
+
+    val readerPredecodeWaitMs: Long
+        get() = prefs.getString(KEY_READER_PREDECODE_WAIT, null)?.toLongOrNull()?.coerceIn(0L, 5_000L) ?: 2_000L
+
     val isPagesPreloadEnabled: Boolean
         get() {
             if (isBackgroundNetworkRestricted()) {
@@ -1388,6 +1400,10 @@ constructor(
         const val KEY_PNG_DECODER = "reader_png_decoder"
         const val KEY_SCREENSHOTS_POLICY = "screenshots_policy"
         const val KEY_PAGES_PRELOAD = "pages_preload"
+        const val KEY_READER_PREDECODE = "reader_predecode"
+        const val KEY_READER_PREDECODE_PAGES = "reader_predecode_pages"
+        const val KEY_READER_PREDECODE_MEMORY = "reader_predecode_memory"
+        const val KEY_READER_PREDECODE_WAIT = "reader_predecode_wait"
         const val KEY_SUGGESTIONS = "suggestions"
         const val KEY_SUGGESTIONS_WIFI_ONLY = "suggestions_wifi"
         const val KEY_SUGGESTIONS_EXCLUDE_NSFW = "suggestions_exclude_nsfw"

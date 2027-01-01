@@ -1055,4 +1055,9 @@
     <string name="manga_stats_pages_footer">aktif gün başına okunan sayfa</string>
     <string name="manga_stats_minutes_footer">aktif gün başına okuma dakikası</string>
     <string name="sources_catalog_show_all_languages">Tüm dilleri göster</string>
+    <string name="reader_predecode">Sayfaları önceden çöz</string>
+    <string name="reader_predecode_summary">Sonraki sayfaları bellekte hazırlar; daha hızlı görünürler ve iki kez çözülmezler. Daha fazla RAM ve pil kullanır. Düşük RAM’li cihazlarda kullanılmaz</string>
+    <string name="reader_predecode_pages">Önceden çözülecek sayfa sayısı</string>
+    <string name="reader_predecode_memory">Bellek sınırı</string>
+    <string name="reader_predecode_wait">Hazırlanan sayfa için en uzun bekleme</string>
 </resources>

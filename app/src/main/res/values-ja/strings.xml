@@ -984,4 +984,9 @@
     <string name="manga_stats_pages_footer">読んだ日ごとのページ数</string>
     <string name="manga_stats_minutes_footer">読んだ日ごとの分数</string>
     <string name="sources_catalog_show_all_languages">すべての言語を表示</string>
+    <string name="reader_predecode">ページを先にデコード</string>
+    <string name="reader_predecode_summary">次のページをメモリに準備して、表示を速くし、二重デコードを防ぎます。RAMと電池の消費が増えます。RAMの少ない端末では使われません</string>
+    <string name="reader_predecode_pages">先にデコードするページ数</string>
+    <string name="reader_predecode_memory">メモリの上限</string>
+    <string name="reader_predecode_wait">準備中のページを待つ最長時間</string>
 </resources>

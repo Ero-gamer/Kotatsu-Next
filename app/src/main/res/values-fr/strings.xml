@@ -1109,4 +1109,9 @@
     <string name="manga_stats_pages_footer">pages lues par jour actif</string>
     <string name="manga_stats_minutes_footer">minutes de lecture par jour actif</string>
     <string name="sources_catalog_show_all_languages">Afficher toutes les langues</string>
+    <string name="reader_predecode">Décoder les pages à l’avance</string>
+    <string name="reader_predecode_summary">Prépare les pages suivantes en mémoire pour qu’elles s’affichent plus vite et ne soient pas décodées deux fois. Utilise plus de RAM et de batterie. Inactif sur les appareils avec peu de RAM</string>
+    <string name="reader_predecode_pages">Pages à décoder à l’avance</string>
+    <string name="reader_predecode_memory">Limite de mémoire</string>
+    <string name="reader_predecode_wait">Attente maximale d’une page en préparation</string>
 </resources>

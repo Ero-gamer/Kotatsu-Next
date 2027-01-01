@@ -950,4 +950,9 @@
     <string name="manga_stats_pages_footer">الصفحات المقروءة في كل يوم نشط</string>
     <string name="manga_stats_minutes_footer">دقائق القراءة في كل يوم نشط</string>
     <string name="sources_catalog_show_all_languages">إظهار كل اللغات</string>
+    <string name="reader_predecode">فك ترميز الصفحات مسبقًا</string>
+    <string name="reader_predecode_summary">يجهّز الصفحات التالية في الذاكرة لتظهر أسرع ولا يُفك ترميزها مرتين. يستهلك ذاكرة وبطارية أكثر. لا يُستخدم على الأجهزة ذات الذاكرة المحدودة</string>
+    <string name="reader_predecode_pages">عدد الصفحات المفكوكة مسبقًا</string>
+    <string name="reader_predecode_memory">حد الذاكرة</string>
+    <string name="reader_predecode_wait">أقصى انتظار لصفحة قيد التجهيز</string>
 </resources>

@@ -1035,4 +1035,9 @@
     <string name="manga_stats_pages_footer">每个活跃日阅读页数</string>
     <string name="manga_stats_minutes_footer">每个活跃日阅读分钟数</string>
     <string name="sources_catalog_show_all_languages">显示所有语言</string>
+    <string name="reader_predecode">提前解码页面</string>
+    <string name="reader_predecode_summary">在内存中准备后续页面，使其显示更快且不会重复解码。会占用更多内存和电量。低内存设备上不使用</string>
+    <string name="reader_predecode_pages">提前解码页数</string>
+    <string name="reader_predecode_memory">内存上限</string>
+    <string name="reader_predecode_wait">等待页面准备的最长时间</string>
 </resources>
