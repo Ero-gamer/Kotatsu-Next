@@ -491,7 +491,7 @@ private fun TimeTile(state: StatsUiState, tones: HueTones, badge: HueTones, modi
         Spacer(Modifier.height(8.dp))
         val sublabel = if (state.range == StatsRange.DAY) {
             val prev = state.previousMinutes ?: 0
-            if (prev > 0) "Yesterday ${formatDuration(prev)}" else "Today's total"
+            if (prev > 0) "${stringResource(R.string.yesterday)} ${formatDuration(prev)}" else stringResource(R.string.today)
         } else {
             "≈ ${formatDuration(state.dailyAverageMinutes)} a day"
         }

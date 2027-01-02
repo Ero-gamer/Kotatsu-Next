@@ -16,15 +16,19 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.runInterruptible
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.nav.MangaIntent
+import org.koitharu.kotatsu.core.network.OfflineInterceptor.Companion.isLocalHost
 import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.parser.CachingMangaRepository
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.parser.MangaRepository
+import org.koitharu.kotatsu.core.parser.ParserMangaRepository
 import org.koitharu.kotatsu.core.parser.bundle.ParsersUpdater
 import org.koitharu.kotatsu.core.ui.model.MangaOverride
+import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.sanitize
 import org.koitharu.kotatsu.details.data.MangaDetails
 import org.koitharu.kotatsu.explore.domain.RecoverMangaUseCase
@@ -127,6 +131,9 @@ class DetailsLoadUseCase @Inject constructor(
         override: MangaOverride?,
         force: Boolean,
     ) = coroutineScope {
+        if (!force && emitOffline(manga, override)) {
+            return@coroutineScope
+        }
         val remoteDeferred = async {
             getDetails(manga, force)
         }
@@ -170,6 +177,48 @@ class DetailsLoadUseCase @Inject constructor(
         emit(mangaDetails)
         mangaDataRepository.updateChapters(mangaDetails.toManga())
         mangaDataRepository.updateCover(remoteDetails)
+    }
+
+    /**
+     * With no network, shows the chapters already held (cached, stored or downloaded) instead of trying the site.
+     * False when there is nothing to show, or the site is on the local network and may still answer.
+     */
+    private suspend fun FlowCollector<MangaDetails>.emitOffline(manga: Manga, override: MangaOverride?): Boolean {
+        if (networkState.isOnline()) {
+            return false
+        }
+        // a parser that fails to initialize must not keep the downloaded chapters away
+        val repository = runCatchingCancellable { mangaRepositoryFactory.create(manga.source) }.getOrNull()
+        val host = runCatchingCancellable {
+            // a configured domain may carry a port
+            (repository as? ParserMangaRepository)?.domain?.let { "http://$it".toHttpUrlOrNull()?.host }
+        }.getOrNull()
+        if (host?.isLocalHost() == true) {
+            return false
+        }
+        val cached = (repository as? CachingMangaRepository)?.peekDetails(manga)
+        val known = cached ?: manga
+        val localManga = localMangaRepository.findSavedManga(manga, withDetails = true)
+        if (known.chapters.isNullOrEmpty() && localManga?.manga?.chapters.isNullOrEmpty()) {
+            return false
+        }
+        val details = MangaDetails(
+            manga = known,
+            localManga = localManga,
+            override = override,
+            description = (known.description ?: localManga?.manga?.description)?.parseAsHtml(withImages = false),
+            isLoaded = true,
+        )
+        emit(details)
+        if (cached != null) {
+            // The memory cache does not outlive the process. Not the merged list, whose downloaded chapters point
+            // at local files; and a full disk must not fail what is already shown
+            runCatchingCancellable {
+                mangaDataRepository.updateChapters(cached)
+                mangaDataRepository.updateCover(cached)
+            }.onFailure { it.printStackTraceDebug() }
+        }
+        return true
     }
 
     private suspend fun getDetails(seed: Manga, force: Boolean) = runCatchingCancellable {

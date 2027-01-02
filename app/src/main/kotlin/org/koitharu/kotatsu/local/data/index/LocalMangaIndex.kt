@@ -81,11 +81,22 @@ class LocalMangaIndex @Inject constructor(
         }
     }
 
-    /** Points the entry at a file again, leaving the stored title as it is. */
+    /** Points the entry at a file again. Of a stored local title only the location follows, not its metadata. */
     suspend fun restorePath(manga: LocalManga) = mutex.withLock {
         db.withTransaction {
             // The index row needs its manga row, which a file that was only ever listed does not have yet
             mangaDataRepository.storeManga(manga.manga, replaceExisting = false)
+            val stored = db.getMangaDao().find(manga.manga.id)?.manga
+            if (stored != null && stored.source == manga.manga.source.name) {
+                db.getMangaDao().update(
+                    stored.copy(
+                        url = manga.manga.url,
+                        publicUrl = manga.manga.publicUrl,
+                        coverUrl = manga.manga.coverUrl.orEmpty(),
+                        largeCoverUrl = manga.manga.largeCoverUrl,
+                    ),
+                )
+            }
             db.getLocalMangaIndexDao().upsert(manga.toEntity())
         }
     }

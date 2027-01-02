@@ -1050,4 +1050,9 @@
     <string name="manga_stats_pages_footer">страниц за активный день</string>
     <string name="manga_stats_minutes_footer">минут за активный день</string>
     <string name="sources_catalog_show_all_languages">Показать все языки</string>
+    <string name="reader_predecode">Декодировать страницы заранее</string>
+    <string name="reader_predecode_summary">Готовит следующие страницы в памяти, чтобы они появлялись быстрее и не декодировались дважды. Расходует больше ОЗУ и заряда. Не используется на устройствах с малым объёмом ОЗУ</string>
+    <string name="reader_predecode_pages">Сколько страниц декодировать заранее</string>
+    <string name="reader_predecode_memory">Лимит памяти</string>
+    <string name="reader_predecode_wait">Максимальное ожидание готовящейся страницы</string>
 </resources>

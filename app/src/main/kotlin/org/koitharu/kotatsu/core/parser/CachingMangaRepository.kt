@@ -40,6 +40,9 @@ abstract class CachingMangaRepository(
         }.await()
 
     /** What is already in memory, without asking the site. */
+    fun peekDetails(manga: Manga): Manga? = cache.peekDetails(source, manga.url)
+
+    /** What is already in memory, without asking the site. */
     suspend fun getCachedRelated(seed: Manga): List<Manga>? = cache.getRelatedManga(source, seed.url)
 
     final override suspend fun getRelated(seed: Manga): List<Manga> = relatedMangaMutex

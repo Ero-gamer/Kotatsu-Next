@@ -68,13 +68,16 @@ class WebViewExecutor @Inject constructor(
     // Avoids the "burst of failed images each triggers its own 12 s WebView attempt" cascade.
     private val recentFailureUntil = ConcurrentHashMap<String, Long>()
 
-    val defaultUserAgent: String? by lazy {
-        runCatching {
+    // A failure is not remembered: the WebView provider may only be updating right now
+    @Volatile
+    private var cachedUserAgent: String? = null
+
+    val defaultUserAgent: String?
+        get() = cachedUserAgent ?: runCatching {
             WebSettings.getDefaultUserAgent(context).sanitizeHeaderValue().trim().nullIfEmpty()
         }.onFailure { e ->
             e.printStackTraceDebug()
-        }.getOrNull()
-    }
+        }.getOrNull().also { cachedUserAgent = it }
 
     suspend fun evaluateJs(
         baseUrl: String?,

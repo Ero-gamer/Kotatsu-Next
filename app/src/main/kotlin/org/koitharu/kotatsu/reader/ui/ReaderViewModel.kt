@@ -86,6 +86,7 @@ import java.time.Instant
 import javax.inject.Inject
 
 private const val BOUNDS_PAGE_OFFSET = 2
+private const val PREDECODE_LOOKAHEAD = 6
 private const val NEIGHBOUR_WAIT_MS = 1500L
 
 @HiltViewModel
@@ -551,6 +552,8 @@ class ReaderViewModel @Inject constructor(
                 val behind = pages.trySublist((lowerPos - plan.behind).coerceAtLeast(0), lowerPos).asReversed()
                 pageLoader.prefetch(pages.trySublist(upperPos + 1, upperPos + 1 + plan.ahead) + behind)
             }
+            // Apart from the prefetch: local chapters have nothing to fetch but can still be decoded ahead
+            pageLoader.predecode(pages.trySublist(upperPos + 1, upperPos + 1 + PREDECODE_LOOKAHEAD))
             // Only a run that got all the way here counts as handled; early exits are retried by the next tick.
             handledLower = lowerPos
             handledUpper = upperPos

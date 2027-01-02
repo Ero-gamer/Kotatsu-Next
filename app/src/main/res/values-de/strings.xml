@@ -844,4 +844,9 @@
     <string name="manga_stats_pages_footer">gelesene Seiten pro aktivem Tag</string>
     <string name="manga_stats_minutes_footer">Leseminuten pro aktivem Tag</string>
     <string name="sources_catalog_show_all_languages">Alle Sprachen anzeigen</string>
+    <string name="reader_predecode">Seiten im Voraus dekodieren</string>
+    <string name="reader_predecode_summary">Bereitet die nächsten Seiten im Speicher vor, damit sie schneller erscheinen und nicht doppelt dekodiert werden. Verbraucht mehr RAM und Akku. Nicht auf Geräten mit wenig RAM</string>
+    <string name="reader_predecode_pages">Im Voraus dekodierte Seiten</string>
+    <string name="reader_predecode_memory">Speicherlimit</string>
+    <string name="reader_predecode_wait">Längste Wartezeit auf eine Seite in Vorbereitung</string>
 </resources>

@@ -23,12 +23,14 @@ import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
 import okio.IOException
 import org.koitharu.kotatsu.core.exceptions.resolve.ExceptionResolver
+import org.koitharu.kotatsu.core.image.ImageFormat
 import org.koitharu.kotatsu.core.image.codecs.NativeCodecsUnavailableException
 import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.throttle
 import org.koitharu.kotatsu.parsers.model.MangaPage
+import org.koitharu.kotatsu.reader.domain.DecodedPageCache
 import org.koitharu.kotatsu.reader.domain.PageLoader
 import org.koitharu.kotatsu.reader.domain.erase.PageMask
 import org.koitharu.kotatsu.reader.domain.erase.PageVisibility
@@ -176,8 +178,9 @@ class PageViewModel(
         // Decide outside update{}: its lambda may run more than once under contention and must not launch work.
         val current = state.value as? PageState.Loaded ?: return
         val uri = (current.source as? ImageSource.Uri)?.uri
-        if (!current.isConverted && uri != null && e is IOException) {
-            if (state.compareAndSet(current, PageState.Converting())) tryConvert(uri, e)
+        // IllegalStateException is how the system decoder reports a region it cannot read, as for some AVIF files
+        if (!current.isConverted && uri != null && (e is IOException || e is IllegalStateException)) {
+            if (state.compareAndSet(current, PageState.Converting())) tryConvert(uri, e as Exception)
         } else {
             state.compareAndSet(current, PageState.Error(e))
         }
@@ -196,6 +199,10 @@ class PageViewModel(
             prevJob?.join()
             state.value = PageState.Converting()
             try {
+                if (e !is IOException && DecodedPageCache.probe(uri).format != ImageFormat.AVIF) {
+                    state.value = PageState.Error(e)
+                    return@launch
+                }
                 val newUri = loader.convertBimap(uri)
                 rawUri = newUri
                 // The check before this could not read the image, which is why it needed converting

@@ -38,6 +38,7 @@ import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.reader.data.erase.HiddenImageEntity
 import org.koitharu.kotatsu.reader.data.erase.HiddenImagesRepository
 import org.koitharu.kotatsu.reader.data.erase.PageScan
+import org.koitharu.kotatsu.reader.domain.DecodedPageCache
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 
@@ -183,7 +184,9 @@ class ImageHider @Inject constructor(
             inPreferredConfig = Bitmap.Config.ARGB_8888
             inSampleSize = sample
         }
-        val bitmap = BitmapFactory.decodeFile(path, options) ?: return null
+        val bitmap = DecodedPageCache.copyOf(uri, Bitmap.Config.ARGB_8888, sample)
+            ?: BitmapFactory.decodeFile(path, options)
+            ?: return null
         try {
             return toDetailedLuma(bitmap, bounds.outWidth, bounds.outHeight, sample)
         } finally {
@@ -263,7 +266,9 @@ class ImageHider @Inject constructor(
             inPreferredConfig = Bitmap.Config.RGB_565
             inSampleSize = PageLuma.sampleSizeFor(bounds.outWidth, bounds.outHeight)
         }
-        val bitmap = BitmapFactory.decodeFile(path, options) ?: return null
+        val bitmap = DecodedPageCache.copyOf(uri, Bitmap.Config.RGB_565, options.inSampleSize)
+            ?: BitmapFactory.decodeFile(path, options)
+            ?: return null
         try {
             return toLuma(bitmap, bounds.outWidth, bounds.outHeight, withChroma)
         } finally {
