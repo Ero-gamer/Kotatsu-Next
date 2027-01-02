@@ -125,6 +125,8 @@ class SearchSuggestionViewModel @Inject constructor(
 
     fun onQueryChanged(newQuery: String) {
         query.value = newQuery
+        // The type chips are gone with the text, so the selection must not linger unseen
+        if (newQuery.isEmpty()) contentType.value = null
         // Typing again is a new intent; collapse back to the single entry.
         areListsExpanded.value = false
         if (isScoped.value && newQuery.isEmpty()) {

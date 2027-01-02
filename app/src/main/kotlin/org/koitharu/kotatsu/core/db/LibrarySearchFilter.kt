@@ -93,14 +93,32 @@ private fun termCondition(
     categoryCondition: (pattern: String) -> String,
 ): String {
     // % and _ typed by the user are text, not wildcards
-    val escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    val pattern = sqlEscapeString("%$escaped%") + " ESCAPE '\\'"
+    val pattern = likePattern(term)
+    // LIKE folds case for ASCII only, so other scripts are tried in their usual casings
+    val titles = caseVariants(term).joinToString(" OR ") {
+        val variant = likePattern(it)
+        "manga.title LIKE $variant OR IFNULL(manga.alt_title, '') LIKE $variant"
+    }
     val state = keywords.state(term)?.let { "OR IFNULL(manga.state, '') = ${sqlEscapeString(it.name)} " }.orEmpty()
     val type = keywords.type(term)?.let { "OR ${contentTypeCondition(it)} " }.orEmpty()
     // IFNULL keeps NOT(...) from dropping rows whose column is empty
-    return "(manga.title LIKE $pattern OR IFNULL(manga.alt_title, '') LIKE $pattern " +
+    return "($titles " +
         "OR IFNULL(manga.author, '') LIKE $pattern ${sourceCondition(term)}$state$type" +
         "OR EXISTS(SELECT 1 FROM manga_tags mt JOIN tags t ON t.tag_id = mt.tag_id " +
         "WHERE mt.manga_id = manga.manga_id AND t.title LIKE $pattern) " +
         "OR ${categoryCondition(pattern)})"
+}
+
+private fun likePattern(term: String): String {
+    // % and _ typed by the user are text, not wildcards
+    val escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return sqlEscapeString("%$escaped%") + " ESCAPE '\\'"
+}
+
+/** [term] as typed and, when it leaves ASCII, in lower, upper and capitalized form. */
+internal fun caseVariants(term: String): Set<String> {
+    if (term.all { it.code < 128 }) return setOf(term)
+    val lower = term.lowercase()
+    val capitalized = lower.split(' ').joinToString(" ") { word -> word.replaceFirstChar { it.uppercaseChar() } }
+    return linkedSetOf(term, lower, term.uppercase(), lower.replaceFirstChar { it.uppercaseChar() }, capitalized)
 }
