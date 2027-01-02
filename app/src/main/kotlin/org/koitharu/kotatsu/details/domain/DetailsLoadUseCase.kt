@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.runInterruptible
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.nav.MangaIntent
@@ -185,24 +186,34 @@ class DetailsLoadUseCase @Inject constructor(
         if (networkState.isOnline()) {
             return false
         }
-        val repository = mangaRepositoryFactory.create(manga.source)
-        if ((repository as? ParserMangaRepository)?.domain?.isLocalHost() == true) {
+        // a parser that fails to initialize must not keep the downloaded chapters away
+        val repository = runCatchingCancellable { mangaRepositoryFactory.create(manga.source) }.getOrNull()
+        val host = runCatchingCancellable {
+            // a configured domain may carry a port
+            (repository as? ParserMangaRepository)?.domain?.let { "http://$it".toHttpUrlOrNull()?.host }
+        }.getOrNull()
+        if (host?.isLocalHost() == true) {
             return false
         }
-        val known = (repository as? CachingMangaRepository)?.peekDetails(manga) ?: manga
+        val cached = (repository as? CachingMangaRepository)?.peekDetails(manga)
+        val known = cached ?: manga
         val localManga = localMangaRepository.findSavedManga(manga, withDetails = true)
         if (known.chapters.isNullOrEmpty() && localManga?.manga?.chapters.isNullOrEmpty()) {
             return false
         }
-        emit(
-            MangaDetails(
-                manga = known,
-                localManga = localManga,
-                override = override,
-                description = (known.description ?: localManga?.manga?.description)?.parseAsHtml(withImages = false),
-                isLoaded = true,
-            ),
+        val details = MangaDetails(
+            manga = known,
+            localManga = localManga,
+            override = override,
+            description = (known.description ?: localManga?.manga?.description)?.parseAsHtml(withImages = false),
+            isLoaded = true,
         )
+        emit(details)
+        if (cached != null) {
+            // the memory cache does not outlive the process
+            mangaDataRepository.updateChapters(details.toManga())
+            mangaDataRepository.updateCover(cached)
+        }
         return true
     }
 

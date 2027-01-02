@@ -511,7 +511,8 @@ class SearchViewModel @Inject constructor(
             if (row.titleResId == 0) {
                 row.takeIf { it.source.matches() }
             } else {
-                val items = row.list.filter { it.manga.source.matches() }
+                // downloads have no source type, in a library row as much as in their own
+                val items = row.list.filter { it.manga.source == LocalMangaSource || it.manga.source.matches() }
                 if (items.isEmpty()) null else row.copy(list = items)
             }
         }

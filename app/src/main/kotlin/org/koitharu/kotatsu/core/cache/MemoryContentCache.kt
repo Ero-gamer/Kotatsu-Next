@@ -28,6 +28,9 @@ class MemoryContentCache @Inject constructor(application: Application) : Compone
 
     suspend fun getDetails(source: MangaSource, url: String): Manga? = detailsCache[Key(source, url)]?.awaitOrNull()
 
+    /** Finished details only: a request still running is not waited for. */
+    fun peekDetails(source: MangaSource, url: String): Manga? = detailsCache[Key(source, url)]?.completedOrNull()
+
     fun putDetails(source: MangaSource, url: String, details: SafeDeferred<Manga>) {
         detailsCache[Key(source, url)] = details
     }

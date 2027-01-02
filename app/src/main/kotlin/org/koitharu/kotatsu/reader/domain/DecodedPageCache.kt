@@ -120,8 +120,9 @@ object DecodedPageCache {
             if (info.format == ImageFormat.JPEG || info.format == ImageFormat.GIF || info.animated) return
             val pixels = info.width.toLong() * info.height
             val estimate = pixels * if (config == Bitmap.Config.RGB_565 && info.hasAlpha == false) 2 else 4
-            if (pixels !in 1..MAX_PIXELS || !makeRoom(estimate)) return
-            if (context.ramAvailable < estimate + RAM_HEADROOM_BYTES) return
+            if (pixels !in 1..MAX_PIXELS || context.ramAvailable < estimate + RAM_HEADROOM_BYTES) return
+            // last, as it evicts: nothing is given up for a page that is then not decoded
+            if (!makeRoom(estimate)) return
             val bitmap = newImageDecoder(config).decode(context, uri, 1)
             synchronized(lock) {
                 val entry = Entry(bitmap)

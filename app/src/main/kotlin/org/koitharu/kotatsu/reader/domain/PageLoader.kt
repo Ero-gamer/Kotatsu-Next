@@ -246,6 +246,7 @@ constructor(
             override fun onLowMemory() = onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
         }
 
+    @Volatile
     private var predecodeJob: Job? = null
 
     init {
@@ -298,6 +299,7 @@ constructor(
      * its way is used: this never starts a download.
      */
     @AnyThread
+    @Synchronized
     fun predecode(pages: List<ReaderPage>) {
         configurePredecode()
         predecodeJob?.cancel()
@@ -305,20 +307,37 @@ constructor(
         val count = settings.readerPredecodePages
         predecodeJob = loaderScope.launch(predecodeDispatcher) {
             var done = 0
+            val waiting = ArrayList<ReaderPage>()
             for (page in pages) {
                 if (done >= count) break
                 // A bound page is being decoded by its own view already
                 if (synchronized(tasks) { boundPages[page.id] != null }) continue
                 done++
-                // a cancelled page task must not end the whole job, which ensureActive() still does
-                val result = runCatching { awaitUri(page) }
-                ensureActive()
-                val uri = result.getOrNull() ?: continue
-                if (synchronized(tasks) { boundPages[page.id] == null }) {
-                    DecodedPageCache.predecode(context, uri)
-                }
+                // pages already on disk go first, so a slow download does not hold them back
+                if (!predecodePage(page, wait = false)) waiting.add(page)
+            }
+            waiting.forEach { predecodePage(it, wait = true) }
+        }
+    }
+
+    /** False when the page is not on disk and [wait] is off. */
+    private suspend fun predecodePage(page: ReaderPage, wait: Boolean): Boolean {
+        // a cancelled page task must not end the whole job, which ensureActive() still does
+        val result = runCatching {
+            val task = synchronized(tasks) { tasks[page.id] }
+            when {
+                wait -> awaitUri(page)
+                task == null -> localUriOf(page.toMangaPage())
+                task.isCompleted -> task.await()
+                else -> null
             }
         }
+        currentCoroutineContext().ensureActive()
+        val uri = result.getOrNull() ?: return false
+        if (synchronized(tasks) { boundPages[page.id] == null }) {
+            DecodedPageCache.predecode(context, uri)
+        }
+        return true
     }
 
     /** Where the page is on disk, waiting for it while it is queued for prefetch. */
