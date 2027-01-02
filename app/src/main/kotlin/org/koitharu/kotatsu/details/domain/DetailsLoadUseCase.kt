@@ -19,10 +19,12 @@ import kotlinx.coroutines.runInterruptible
 import org.koitharu.kotatsu.core.log.AppLog
 import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.nav.MangaIntent
+import org.koitharu.kotatsu.core.network.OfflineInterceptor.Companion.isLocalHost
 import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.parser.CachingMangaRepository
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.parser.MangaRepository
+import org.koitharu.kotatsu.core.parser.ParserMangaRepository
 import org.koitharu.kotatsu.core.parser.bundle.ParsersUpdater
 import org.koitharu.kotatsu.core.ui.model.MangaOverride
 import org.koitharu.kotatsu.core.util.ext.sanitize
@@ -127,6 +129,9 @@ class DetailsLoadUseCase @Inject constructor(
         override: MangaOverride?,
         force: Boolean,
     ) = coroutineScope {
+        if (!force && emitOffline(manga, override)) {
+            return@coroutineScope
+        }
         val remoteDeferred = async {
             getDetails(manga, force)
         }
@@ -170,6 +175,35 @@ class DetailsLoadUseCase @Inject constructor(
         emit(mangaDetails)
         mangaDataRepository.updateChapters(mangaDetails.toManga())
         mangaDataRepository.updateCover(remoteDetails)
+    }
+
+    /**
+     * With no network, shows the chapters already held (cached, stored or downloaded) instead of trying the site.
+     * False when there is nothing to show, or the site is on the local network and may still answer.
+     */
+    private suspend fun FlowCollector<MangaDetails>.emitOffline(manga: Manga, override: MangaOverride?): Boolean {
+        if (networkState.isOnline()) {
+            return false
+        }
+        val repository = mangaRepositoryFactory.create(manga.source)
+        if ((repository as? ParserMangaRepository)?.domain?.isLocalHost() == true) {
+            return false
+        }
+        val known = (repository as? CachingMangaRepository)?.peekDetails(manga) ?: manga
+        val localManga = localMangaRepository.findSavedManga(manga, withDetails = true)
+        if (known.chapters.isNullOrEmpty() && localManga?.manga?.chapters.isNullOrEmpty()) {
+            return false
+        }
+        emit(
+            MangaDetails(
+                manga = known,
+                localManga = localManga,
+                override = override,
+                description = (known.description ?: localManga?.manga?.description)?.parseAsHtml(withImages = false),
+                isLoaded = true,
+            ),
+        )
+        return true
     }
 
     private suspend fun getDetails(seed: Manga, force: Boolean) = runCatchingCancellable {
