@@ -45,6 +45,7 @@ abstract class ScrobblingDao {
             manga.source AS source
         FROM scrobblings
         INNER JOIN manga ON manga.manga_id = scrobblings.manga_id
+        ORDER BY scrobblings.manga_id, scrobblings.scrobbler, scrobblings.target_id
         """,
     )
     abstract fun observeAllWithManga(): Flow<List<ScrobblingWithManga>>

@@ -31,6 +31,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -309,14 +310,26 @@ constructor(
                 // A bound page is being decoded by its own view already
                 if (synchronized(tasks) { boundPages[page.id] != null }) continue
                 done++
-                val uri = runCatchingCancellable {
-                    synchronized(tasks) { tasks[page.id] }?.await() ?: localUriOf(page.toMangaPage())
-                }.getOrNull() ?: continue
+                // a cancelled page task must not end the whole job, which ensureActive() still does
+                val result = runCatching { awaitUri(page) }
                 ensureActive()
+                val uri = result.getOrNull() ?: continue
                 if (synchronized(tasks) { boundPages[page.id] == null }) {
                     DecodedPageCache.predecode(context, uri)
                 }
             }
+        }
+    }
+
+    /** Where the page is on disk, waiting for it while it is queued for prefetch. */
+    private suspend fun awaitUri(page: ReaderPage): Uri? {
+        while (true) {
+            synchronized(tasks) { tasks[page.id] }?.let { return it.await() }
+            localUriOf(page.toMangaPage())?.let { return it }
+            if (prefetchLock.withLock { prefetchQueue.none { it.id == page.id } }) {
+                return synchronized(tasks) { tasks[page.id] }?.await()
+            }
+            delay(PREDECODE_POLL_MS)
         }
     }
 
@@ -743,6 +756,7 @@ constructor(
         private const val PAGE_URL_CACHE_SIZE = 512
         private const val PERMITS_CONSTRAINED = 3
         private const val PREFETCH_PERMITS_CONSTRAINED = 2
+        private const val PREDECODE_POLL_MS = 100L
         private const val PREFETCH_QUEUE_HARD_LIMIT = 10
         private const val FAILURE_MEMO_MS = 2 * 60 * 1000L
         private const val PREFETCH_MIN_RAM_MB = 80L

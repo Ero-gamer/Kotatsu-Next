@@ -305,15 +305,7 @@ class ManageDownloadsViewModel @Inject constructor(
                 }
             }
             val deletedKeys = deleted.mapTo(HashSet()) { it.key }
-            // Deleting drops the index entry of the title, which another copy of it may still need
-            val deletedIds = deleted.mapTo(HashSet()) { it.localManga.manga.id }
-            _uiState.value.items
-                .filter { it.key !in deletedKeys && it.localManga.manga.id in deletedIds }
-                .forEach { item ->
-                    runCatchingCancellable {
-                        localMangaIndex.restorePath(item.localManga)
-                    }.onFailure { it.printStackTraceDebug() }
-                }
+            restoreOtherCopies(deleted)
             val freed = deleted.sumOf { it.sizeBytes }
             val message = when {
                 deleted.isEmpty() -> StatusMessage.ItemsDeleteFailed
@@ -528,6 +520,19 @@ class ManageDownloadsViewModel @Inject constructor(
         }
     }
 
+    // Deleting drops the index entry of the title, which another copy of it may still need
+    private suspend fun restoreOtherCopies(deleted: List<DownloadedItemUi>) {
+        val deletedKeys = deleted.mapTo(HashSet()) { it.key }
+        val deletedIds = deleted.mapTo(HashSet()) { it.localManga.manga.id }
+        _uiState.value.items
+            .filter { it.key !in deletedKeys && it.localManga.manga.id in deletedIds }
+            .forEach { item ->
+                runCatchingCancellable {
+                    localMangaIndex.restorePath(item.localManga)
+                }.onFailure { it.printStackTraceDebug() }
+            }
+    }
+
     private fun deleteWholeItem(item: DownloadedItemUi) {
         if (_uiState.value.isWorking) return
         actionJob?.cancel()
@@ -544,6 +549,9 @@ class ManageDownloadsViewModel @Inject constructor(
             }.onFailure {
                 it.printStackTraceDebug()
             }.getOrDefault(false)
+            if (ok) {
+                restoreOtherCopies(listOf(item))
+            }
             _uiState.update { s ->
                 s.copy(
                     isWorking = false,

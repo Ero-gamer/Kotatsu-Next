@@ -63,6 +63,9 @@ object DecodedPageCache {
     private val pending = HashMap<Key, Pending>()
     private var liveBytes = 0L
 
+    // Moves on with every clear(), so a decode that was running across one does not fill the cache again
+    private var generation = 0
+
     @Volatile
     private var maxBytes = 0L
 
@@ -87,6 +90,7 @@ object DecodedPageCache {
     }
 
     fun clear() = synchronized(lock) {
+        generation++
         val iterator = cache.values.iterator()
         while (iterator.hasNext()) {
             val entry = iterator.next()
@@ -103,8 +107,10 @@ object DecodedPageCache {
         if (!isEnabled || context.isLowRamDevice() || !(uri.isFileUri() || uri.isZipUri())) return
         val config = readerConfig
         val key = keyOf(uri, config) ?: return
+        var startGeneration = 0
         val task = synchronized(lock) {
             if (cache.containsKey(key) || pending.containsKey(key)) return
+            startGeneration = generation
             Pending(Process.myTid()).also { pending[key] = it }
         }
         val priority = Process.getThreadPriority(task.threadId)
@@ -120,7 +126,7 @@ object DecodedPageCache {
             synchronized(lock) {
                 val entry = Entry(bitmap)
                 // checked again: the real size is only known now, and the feature may have been turned off meanwhile
-                if (makeRoom(entry.bytes)) {
+                if (generation == startGeneration && makeRoom(entry.bytes)) {
                     cache[key] = entry
                     liveBytes += entry.bytes
                 } else {

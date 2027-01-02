@@ -39,6 +39,7 @@ import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.CoverBackgroundStyle
 import org.koitharu.kotatsu.core.util.ext.enqueueWith
 import org.koitharu.kotatsu.core.util.ext.getThemeColor
+import org.koitharu.kotatsu.core.util.ext.isAnimationsEnabled
 import org.koitharu.kotatsu.core.util.ext.mangaSourceExtra
 import org.koitharu.kotatsu.databinding.ActivityDetailsBinding
 import org.koitharu.kotatsu.databinding.LayoutDetailsTableBinding
@@ -317,7 +318,11 @@ internal class CoverBackgroundController(
 
         // Smoothly fade out the cover background on scroll with parallax clamped safely inside
         // the bitmap bounds so scrolling never reveals more cover behind the description/tags.
-        val parallaxFactor = if (isClassic) 0.45f else 0.22f
+        val parallaxFactor = when {
+            !bgView.context.isAnimationsEnabled -> 0f
+            isClassic -> 0.45f
+            else -> 0.22f
+        }
         val fadeDistancePx = max(dp(260).toFloat(), viewH * 0.34f)
         val maxUpwardShiftPx = (
             matrixParams.scaledHeight - topOffsetPx - blurPx * 1.5f - viewH * safeFadeEndRatio
