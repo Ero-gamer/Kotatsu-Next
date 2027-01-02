@@ -121,6 +121,6 @@ internal fun caseVariants(term: String): Set<String> {
     val lower = term.lowercase()
     val capitalized = lower.split(' ').joinToString(" ") { word -> word.replaceFirstChar { it.uppercaseChar() } }
     return linkedSetOf(term, lower, term.uppercase(), lower.replaceFirstChar { it.uppercaseChar() }, capitalized)
-        // A casing that falls into ASCII is another word: Turkish "kır" upper cases to "KIR", which matches "kir"
-        .filterTo(LinkedHashSet()) { variant -> variant.any { it.code >= 128 } }
+        // Turkish "kır" upper cases to "KIR", which LIKE would also match against "kir", a different word
+        .filterTo(LinkedHashSet()) { variant -> 'ı' !in term || variant.any { it.code >= 128 } }
 }

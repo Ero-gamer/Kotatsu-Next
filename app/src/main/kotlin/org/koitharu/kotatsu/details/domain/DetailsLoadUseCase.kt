@@ -28,6 +28,7 @@ import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.core.parser.ParserMangaRepository
 import org.koitharu.kotatsu.core.parser.bundle.ParsersUpdater
 import org.koitharu.kotatsu.core.ui.model.MangaOverride
+import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.sanitize
 import org.koitharu.kotatsu.details.data.MangaDetails
 import org.koitharu.kotatsu.explore.domain.RecoverMangaUseCase
@@ -210,9 +211,12 @@ class DetailsLoadUseCase @Inject constructor(
         )
         emit(details)
         if (cached != null) {
-            // the memory cache does not outlive the process
-            mangaDataRepository.updateChapters(details.toManga())
-            mangaDataRepository.updateCover(cached)
+            // The memory cache does not outlive the process. Not the merged list, whose downloaded chapters point
+            // at local files; and a full disk must not fail what is already shown
+            runCatchingCancellable {
+                mangaDataRepository.updateChapters(cached)
+                mangaDataRepository.updateCover(cached)
+            }.onFailure { it.printStackTraceDebug() }
         }
         return true
     }
